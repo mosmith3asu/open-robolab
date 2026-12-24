@@ -1,0 +1,28 @@
+# Open RoboLab
+
+Low-cost desktop robot arm testbed with a matching simulation. Simulation comes first, then hardware.
+
+## Where things are
+
+- `docs/spec.md`: requirements. Read only the sections your task needs.
+- `docs/decisions.md`: what was decided and why. Search it before reopening a choice.
+- `docs/glossary.md`: project terms.
+- `software/`, `firmware/`, `hardware/`: each has a README. Area rules in `.claude/rules/` load when you open files there.
+
+## Always
+
+- Do one task per session, with one output. Stop and report if it grows beyond that.
+- Don't change a requirement in `docs/spec.md` without the owner's approval. If work shows one can't be met, report it with the numbers.
+- Record each lasting choice as a new row in `docs/decisions.md`.
+- State what you tested and what you didn't. Never present an estimate as a measurement.
+- Use SI units and radians in code and data. Use millimeters in CAD. Put the unit in the name when it isn't obvious, such as `reach_m`.
+- Call the force sensor module a mock-up everywhere. It has no working electronics.
+- This repository will become public. Keep personal details, credentials and private notes out of files and commit messages.
+
+## Git
+
+- Work on a branch, keep each change to one task, and open a pull request only when asked.
+
+## Commands
+
+None yet. Add build, test and run commands here when they exist.

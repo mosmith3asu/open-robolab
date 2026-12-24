@@ -1,0 +1,27 @@
+# Open RoboLab
+
+An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-joint arm with interchangeable modules, a matching simulation, and demos you can run with or without the hardware.
+
+**Status:** early setup. Nothing here can be built or run yet.
+
+## Planned demos
+
+- Teleoperation with a small leader arm, gamepad or keyboard
+- Vision-language-action (VLA) models
+- Digital twin
+- Agentic control and classical control, in later releases
+
+## Repository layout
+
+| Folder | Contents |
+|---|---|
+| `software/` | Python package: simulation, control, teleoperation, demos |
+| `firmware/` | Code that runs on the arm's control board |
+| `hardware/` | CAD, print files, wiring and parts lists |
+| `docs/` | Spec, decisions, glossary and guides |
+
+Start with the [spec](docs/spec.md).
+
+## License
+
+Code is under [Apache 2.0](LICENSE). Hardware designs and documentation are under [CC BY 4.0](LICENSE-DESIGNS).

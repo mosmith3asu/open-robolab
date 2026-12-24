@@ -1,0 +1,25 @@
+# Decision log
+
+Add a new row at the end. Don't edit an old decision: mark it `Replaced by D-…` and add a new row.
+
+| ID | Date | Decision | Reason | Status |
+|---|---|---|---|---|
+| D-001 | 2026-12-23 | Design an original arm, larger and somewhat stronger than the SO-101 | Owner's choice | Accepted |
+| D-002 | 2026-12-23 | Target about 550 mm reach and 0.75 kg payload | Smallest option that is clearly beyond the SO-101 | Accepted, to be checked by joint load calculations |
+| D-003 | 2026-12-23 | 6 joints plus gripper, with a connector that can later take a 7th | Common industrial layout, and it tests modularity | Accepted |
+| D-004 | 2026-12-23 | Swap modules with the power off and edit a config file | Simplest and cheapest option | Accepted |
+| D-005 | 2026-12-23 | Parts for one arm with one gripper stay under $400 | Within student reach | Accepted |
+| D-006 | 2026-12-23 | First demos are teleoperation, VLA and digital twin | They cover robot learning and human-robot interaction with one data path | Accepted |
+| D-007 | 2026-12-23 | Use a small leader arm without force feedback | Standard way to collect demonstrations | Accepted |
+| D-008 | 2026-12-23 | Simulation runs on any laptop, with ROS 2 as an optional layer | Most people will only try the simulation | Accepted |
+| D-009 | 2026-12-23 | Use MuJoCo for physics | Named in the project goal, and lighter than Isaac Sim | Accepted |
+| D-010 | 2026-12-23 | Build the simulation before the hardware | Gives an early public release | Accepted |
+| D-011 | 2026-12-23 | If the arm release runs late, move the date and keep the specs | Owner's choice | Accepted |
+| D-012 | 2026-12-23 | Parts fit a 220 mm bed in PLA or PETG | Any entry-level printer can make them | Accepted |
+| D-013 | 2026-12-23 | Ship two grippers and a mock force sensor | Shows the connector's use without building a sensor | Accepted |
+| D-014 | 2026-12-23 | Apache 2.0 for code, CC BY 4.0 for designs | Wide reuse with credit | Accepted |
+| D-015 | 2026-12-23 | Get torque from gearing. Prefer direct or geared drives to belts, and print gears where feasible | Lower parts cost and a compact arm | Accepted, with a printed planetary gearbox as first candidate |
+| D-016 | 2026-12-24 | Allow servos in end effectors | Owner's choice | Accepted |
+| D-017 | 2026-12-24 | The wiring harness may run outside the arm | Bypasses the gearboxes and simplifies the design | Accepted |
+| D-018 | 2026-12-24 | Emergency stop, speed and joint limits, and defined power-loss behavior are the safety minimum | Basic protection for people and the arm | Accepted |
+| D-019 | 2026-12-24 | SI units and radians in code, millimeters in CAD | Common robotics practice, avoids unit mistakes | Set during repository setup, open to change |
