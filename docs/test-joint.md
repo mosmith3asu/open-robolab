@@ -37,10 +37,12 @@ Blue sizes come from the motor's drawing. Orange ones with a question mark are o
 - **Planets** run on 608 bearings and 8 mm steel pins. Small loose washers keep them off the carriers, so the carriers print flat. Stage 2 has two bearings in each planet, and its pins are held at both ends.
 - **Output:** two 6810 bearings, 11 mm apart, center to center.
 - **Angle sensor:** an AS5600 board on a bracket reads a magnet in the middle of the lever. It sees the output directly, so comparing it with the driver's sensor gives the slack. It resolves 0.09°, against an expected slack of 0.3° or more.
-- **Home switch:** a raised track behind the lever presses it over half the range, as in the [driver choice](driver-choice.md#finding-the-position).
+- **Home switch:** a raised track behind the lever presses it from level up to +110°, so its edge is at 0°. Positive is counterclockwise, seen from the front, which matches the firmware. The method is in the [driver choice](driver-choice.md#finding-the-position).
 - **Range:** ±110° from level, like J2, with hard stops at ±115°. They are a backup to the firmware's limits.
 
 ## Testing with it
+
+The control board runs the [test joint firmware](test-joint-firmware.md).
 
 | Torque | Weight 200 mm from the axis |
 |---|---|
@@ -135,7 +137,7 @@ uv run --python 3.12 --with build123d==0.15.0 --with matplotlib python hardware/
 All passed on 2026-12-25 on Linux. The first checks the tooth counts, gaps between parts, print sizes and stress, tests the drawn teeth for overlap, and redraws the section. It also writes the three-view sheet that the 3D model will be compared with.
 
 - **The model has no overlapping parts,** including simplified bought parts, with the lever at seven angles from -114.5° to 114.5°. The hard stops catch it at 115°.
-- **The gears were checked for overlap in one position,** not while turning.
+- **The gears turn without overlapping.** This was checked on the 2D tooth outlines of one stage, over three teeth of the ring. The 3D gears were checked in one position.
 - **The outside matches the approved drawing** in overall size and in every circle. That comparison left out the gear teeth, which are hidden there. Compared with the drawing, the stage 2 pins became 40 mm long instead of 45 mm, to keep them clear of a bearing.
 
 What is not settled:

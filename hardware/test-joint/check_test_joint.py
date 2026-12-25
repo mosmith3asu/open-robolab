@@ -326,25 +326,25 @@ def draw_gears(ax):
     ax.set_title("Stage 2 from the front (mm)", fontsize=12)
 
 
-def gears_overlap():
-    """Rebuild the drawn stage and return its worst overlap depth estimate, by point tests."""
+def gears_overlap(steps=60):
+    """Turn the stage through three ring teeth and count outline points that lie inside another gear."""
     from matplotlib.path import Path as Outline
     thin = G["backlash_per_mesh_mm"] / 2
     ring, planet, sun = tooth_outline(zr, xp, True, thin), tooth_outline(zp, xp, thin=thin), tooth_outline(zs, xs, thin=thin)
+    places = [2 * math.pi * k / n + math.pi / 2 for k in range(n)]
+    step = 2 * math.pi / zr
+    spins = [a - (a - round(a / step) * step) * zr / zp for a in places]
+    step = 2 * math.pi / zp
+    a = places[0]
+    offset = spins[0] - round((spins[0] - a - math.pi) / step) * step - a - math.pi
+    sun_spin = a - offset * zp / zs + math.pi / zs
     bad = 0
-    sun_spin = None
-    for k in range(n):
-        a = 2 * math.pi * k / n + math.pi / 2
-        step = 2 * math.pi / zr
-        spin = a - (a - round(a / step) * step) * zr / zp
-        shape = turned(planet, spin, (ORBIT * math.cos(a), ORBIT * math.sin(a)))
-        if sun_spin is None:
-            step = 2 * math.pi / zp
-            offset = spin - round((spin - a - math.pi) / step) * step - a - math.pi
-            sun_spin = a - offset * zp / zs + math.pi / zs
-        center = turned(sun, sun_spin)
-        bad += int((~Outline(ring).contains_points(shape)).sum())
-        bad += int(Outline(shape).contains_points(center).sum()) + int(Outline(center).contains_points(shape).sum())
+    for turn in np.linspace(0, 3 * 2 * math.pi / zr, steps):            # of the planet carrier
+        center = turned(sun, sun_spin + turn * STAGE)
+        for a, spin in zip(places, spins):
+            shape = turned(planet, spin - turn * (zr / zp - 1), (ORBIT * math.cos(a + turn), ORBIT * math.sin(a + turn)))
+            bad += int((~Outline(ring).contains_points(shape)).sum())
+            bad += int(Outline(shape).contains_points(center).sum()) + int(Outline(center).contains_points(shape).sum())
     return bad
 
 
@@ -435,7 +435,7 @@ def views():
 
 if __name__ == "__main__":
     gears()
-    check("drawn teeth don't overlap", gears_overlap() == 0, "sun, three planets and ring, with the tooth gaps above")
+    check("drawn teeth don't overlap", gears_overlap() == 0, "one stage turned through three ring teeth, with the tooth gaps above")
     space()
     printing()
     strength()
