@@ -16,7 +16,7 @@ Reach is as published, and each source measures it differently (see [Reach](#rea
 
 | Arm | Joints | Reach (mm) | Payload (kg) | Gearing | Shoulder motor and ratio | Cost | Tool connector |
 |---|---|---|---|---|---|---|---|
-| **Our target** | 6 | 500 | 0.75 | Printed planetary is the first candidate | NEMA-23 allowed, ratio not set | $400 for the whole testbed | One for links and tools, not designed |
+| **Our target** | 6 | 500 | 0.75 | Printed planetary is the first candidate | NEMA-23 allowed, ratio not set | About $670 for the whole testbed | One for links and tools, not designed |
 | [SO-101][so] | 5 | 441 [a][so102] | 0.15 [a][so102] | Geared servos, 1:345 | STS3215 servo, 1:345 | $122 | None documented |
 | [SO-ARM102][so102] | 5 | 483 | 0.30 | Geared servos | STS3250 servo, ratio not given | $342 for a leader and follower pair | None documented |
 | [Forte][forte] | 6 | 467 | 0.63, *tested* | Capstan (cable), belt and helical gears | NEMA-23, 18.75:1 | About $215 in a batch of 25 | None documented |
