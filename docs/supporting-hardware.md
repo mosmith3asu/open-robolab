@@ -1,27 +1,27 @@
 # Supporting hardware and budget
 
-What the [testbed](glossary.md) needs around the arm: computer, power, emergency stop, light and mounts, with sizes, positions and prices. It also splits the [testbed budget](spec.md#testbed-system) of about $400.
+What the [testbed](glossary.md) needs around the arm: computer, power, emergency stop, light and mounts, with sizes, positions and prices. It also splits the [testbed budget](spec.md#testbed-system) of about $670.
 
 Nothing here has been bought, built or measured. Prices were read from shop pages on 2026-12-25, in US dollars, many from saved copies of the page. Check them before ordering.
 
 ## Result
 
 - **Everything fits** on the 1200 × 600 mm desk of the [desk layout](desk-layout.md).
-- **The testbed does not fit $400.** It comes to about **$670** at the prices we found, or about **$535** if every part stays under a tight price cap. Both are before shipping and tax.
+- **The testbed costs about $670** before shipping and tax, at the prices we found. The first budget of $400 [was raised](decisions.md) to match. There is no reserve for price changes.
 - **About $388 of the $670 is in rows that are at least partly estimates,** and the gearing is the largest at $110. The total can move by tens of dollars.
 
 ## Budget
 
-Every part counts at full price, including parts already on hand. The computer and 3D printer are not included. *Listed* uses prices we found, for one testbed. *Cap* is the most each part may cost to reach $535, and still has to be proven when the part is chosen. The rows are in [`budget.csv`](../hardware/supporting-hardware/budget.csv).
+Every part counts at full price, including parts already on hand. The computer and 3D printer are not included. *Listed* uses prices we found, for one testbed. *Low* is what each part might cost with cheaper choices. It is a list of possible savings, not a target, and is unproven. The rows are in [`budget.csv`](../hardware/supporting-hardware/budget.csv).
 
-| Item | Listed | Cap | Basis of the listed price |
+| Item | Listed | Low | Basis of the listed price |
 |---|---|---|---|
 | Motors | $55.07 | $55.07 | [Motor choice](motor-choice.md#cost) |
 | Joint drivers | $76.64 | $76.64 | [Parts to buy](../hardware/parts-to-buy.md) |
 | Gearing: bearings, screws and filament | $110.00 | $80.00 | [Rough estimate](motor-choice.md#cost) |
 | Connectors and wiring | $44.97 | $28.00 | [Power wire][w18], [data wire][w22], [10 pairs of plugs][xt30], and $5 of ties, estimated |
 | Gripper: servo, small board, converter | $36.81 | $30.00 | [Servo][servo], [controller][pico], [CAN board][canb], [converter][buck] |
-| Filament for links and base | $27.98 | $20.00 | 2 kg, estimated, at [$13.99 a kg][petg]. Cap: [about $10 a kg in a four-pack][petg4], a sale price from March 2026 |
+| Filament for links and base | $27.98 | $20.00 | 2 kg, estimated, at [$13.99 a kg][petg]. Low: [about $10 a kg in a four-pack][petg4], a sale price from March 2026 |
 | Screws and metal inserts | $15.00 | $10.00 | Estimate |
 | Joint homing sensors | $10.00 | $5.00 | Estimate |
 | Power-loss relays | $10.00 | $5.00 | Estimate, for the [slow sinking](motor-choice.md#when-power-is-lost) |
@@ -39,11 +39,11 @@ Every part counts at full price, including parts already on hand. The computer a
 | Three 3-inch C-clamps | $17.94 | $17.94 | [$5.98 each][clamp] |
 | Lamp and bulb | $25.98 | $25.98 | [Lamp][lamp] and [bulbs][bulb] |
 | **Mounts and light** | **$43.92** | **$43.92** | |
-| **Leader arm** | **$56.80** | **$35.00** | The parts cost of [U-Arm][uarm] with seven sensed axes. Cap: our estimate with [potentiometers][pots] |
-| **Cameras and mounts** | **$97.00** | **$68.00** | $59 for the scene camera and $38 for the wrist camera, from [the cameras](cameras.md). Cap: a homemade post, and one USB extension fewer |
+| **Leader arm** | **$56.80** | **$35.00** | The parts cost of [U-Arm][uarm] with seven sensed axes. Low: our estimate with [potentiometers][pots] |
+| **Cameras and mounts** | **$97.00** | **$68.00** | $59 for the scene camera and $38 for the wrist camera, from [the cameras](cameras.md). Low: a homemade post, and one USB extension fewer |
 | **Total** | **$666.57** | **$535.01** | |
 
-- **$400 covers the arm alone,** with its power, safety parts and two clamps, and only at the caps. The leader arm, cameras and lamp, with one more clamp, add about $135.
+- **The arm with its power, safety parts and two clamps** is about $481 of the total.
 - **Not counted:** shipping, tax, a control board for the arm if one turns out to be needed (about $11), and spare parts. The relay alone adds $3.50 in shipping.
 - **A leader arm built from bus servos doesn't fit.** The [SO-101][so101] uses six at $13.89 each, $83 before a seventh for the gripper.
 

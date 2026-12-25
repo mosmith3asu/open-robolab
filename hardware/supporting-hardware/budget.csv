@@ -1,10 +1,10 @@
-group,item,listed_usd,cap_usd,basis,note
+group,item,listed_usd,low_usd,basis,note
 Arm,Motors,55.07,55.07,priced,docs/motor-choice.md
 Arm,Joint drivers,76.64,76.64,priced,hardware/parts-to-buy.md
-Arm,Gearing,110.00,80.00,estimate,docs/motor-choice.md. The cap needs bearings bought in bulk
+Arm,Gearing,110.00,80.00,estimate,docs/motor-choice.md. The low price needs bearings bought in bulk
 Arm,Connectors and wiring,44.97,28.00,part estimate,"18 AWG 12.99, CAN pair 9.99, ten plug pairs 16.99, ties 5.00 estimated"
-Arm,Gripper with servo and board,36.81,30.00,priced,"servo 18.58, Pico 2 5.75, CAN board 4.99, converter 7.49. The cap needs a cheaper servo"
-Arm,Filament for links and base,27.98,20.00,part estimate,"2 kg estimated, at 13.99 a kg. The cap uses about 10 a kg in a four-pack"
+Arm,Gripper with servo and board,36.81,30.00,priced,"servo 18.58, Pico 2 5.75, CAN board 4.99, converter 7.49. The low price needs a cheaper servo"
+Arm,Filament for links and base,27.98,20.00,part estimate,"2 kg estimated, at 13.99 a kg. The low price uses about 10 a kg in a four-pack"
 Arm,Screws and inserts,15.00,10.00,estimate,
 Arm,Joint homing sensors,10.00,5.00,estimate,Type is chosen in task 9.1
 Arm,Power-loss relays,10.00,5.00,estimate,Shorts the J2 and J3 windings. See D-036
@@ -19,5 +19,5 @@ Power and safety,Start button and diodes,3.00,3.00,estimate,
 Power and safety,Screws for the power box,3.00,2.00,estimate,
 Mounts and light,Three 3-inch C-clamps,17.94,17.94,priced,Two for the arm and one for the leader arm
 Mounts and light,Lamp and bulb,25.98,25.98,priced,
-Leader arm,Leader arm,56.80,35.00,part estimate,"Listed: cost of U-Arm with seven axes. Cap: our estimate with potentiometers"
-Cameras,Cameras and mounts,97.00,68.00,part estimate,"From task 4.2: scene camera 59, wrist camera 38. The cap needs a homemade post and one USB extension fewer"
+Leader arm,Leader arm,56.80,35.00,part estimate,"Listed: cost of U-Arm with seven axes. Low: our estimate with potentiometers"
+Cameras,Cameras and mounts,97.00,68.00,part estimate,"From task 4.2: scene camera 59, wrist camera 38. The low price needs a homemade post and one USB extension fewer"
