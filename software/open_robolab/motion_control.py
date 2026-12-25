@@ -163,6 +163,11 @@ class MotionControl:
         """The newest status, without waiting."""
         return self._status
 
+    @property
+    def running(self) -> bool:
+        """Whether the arm's loop runs. After an error in it, leaving the `with` block raises that error."""
+        return self._thread is not None and self._thread.is_alive()
+
     # The loop
 
     def update(self) -> MotionStatus:
@@ -567,7 +572,7 @@ def main(arguments=None):
     sys.setswitchinterval(0.0005)
     try:
         with (PhysicsArm(settings.arm_description()) as arm,
-              Viewer(arm, settings, arm.object_poses) as viewer,
+              Viewer(arm, settings, arm.object_poses, for_steering=True) as viewer,
               GamepadInput(settings.max_finger_opening_m, make_ready(arm).finger_opening_m) as operator,
               MotionControl(arm, settings) as motion):
             print(f"The 3D view is at {viewer.url}. Steer from the controls window, and close it to stop.", flush=True)

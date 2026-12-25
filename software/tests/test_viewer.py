@@ -161,3 +161,15 @@ def test_the_example_runs(capsys):
     assert main(["--no-browser", "--seconds", "0.5"]) == 0
     assert "http://" in capsys.readouterr().out
     assert "missing.json" in main(["missing.json"])
+
+
+def test_marks_the_spot_below_the_grasp_point_for_steering():
+    kinematics, arm = Kinematics(SETTINGS.arm), ReadOnlyArm((0.4, 0.3, 1.5, 0.2, 1.0, 0.1))
+    with Viewer(arm, SETTINGS, for_steering=True) as viewer:
+        wait_for_new_picture(arm)
+        line, spot = viewer._aim
+        grasp = kinematics.forward(arm.position_rad)[0]
+        assert line.points[0] == pytest.approx(np.array([grasp, [*grasp[:2], 0]]), abs=1e-5)
+        assert spot.position == pytest.approx([*grasp[:2], 0], abs=1e-6)
+    with Viewer(arm, SETTINGS) as viewer:
+        assert viewer._aim is None

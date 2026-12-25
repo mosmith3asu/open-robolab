@@ -27,7 +27,7 @@ The rest of the software works without it.
 
 ## Record
 
-This records what you do with the keyboard or a gamepad. Close the controls window to end and save the session.
+The [teleoperation demo](teleoperation.md#record) records with a button. To build recording into your own program, start from this. It records what you do with the keyboard or a gamepad. Close the controls window to end and save the session.
 
 ```python
 import time
@@ -56,8 +56,6 @@ with PhysicsArm(settings.arm_description()) as arm, Viewer(arm, settings, arm.ob
         recorder.keep()
         print("Saving")
 ```
-
-A proper demo program comes later.
 
 - **`begin(task)`** starts a session. Say in words what is being done, because the VLA learns from that text.
 - **`keep()`** ends and saves it, **`drop()`** ends and forgets it. Neither makes you wait.

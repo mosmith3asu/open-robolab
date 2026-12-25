@@ -18,7 +18,7 @@ python -m open_robolab.motion_control
 
 A window with the controls and a 3D view in the browser open. Click the controls window, then steer with the [keyboard or a gamepad](gamepad-input.md#controls). The terminal says when something limits the arm, such as the desk. Close the controls window to stop.
 
-If the arm presses an object against something for half a second, it stops for good and the program ends. Start it again. A proper demo program comes later.
+If the arm presses an object against something for half a second, it stops for good and the program ends. Start it again. The [teleoperation demo](teleoperation.md) does the same, and adds buttons to go on, reset and record.
 
 ## Use it in your code
 

@@ -17,7 +17,7 @@ import pygame
 
 from open_robolab.gamepad_input import (
     ANGULAR_SPEED_RAD_S, CONTROLS, DEAD_ZONE, FINGER_SPEED_M_S, LINEAR_SPEED_M_S, LONGEST_STEP_S, PAD_INPUTS,
-    SLOW_FACTOR, GamepadInput, InputError, main,
+    SLOW_FACTOR, Button, GamepadInput, InputError, main,
 )
 
 WIDEST_M = 0.08
@@ -245,6 +245,29 @@ def test_a_closed_window_is_really_gone(monkeypatch):
     with GamepadInput(WIDEST_M) as operator:
         operator.read()
     assert destroyed == [operator._window]
+
+
+def test_buttons_count_once_per_press():
+    button, other = Button("Start", "return", "start"), Button("Reset", "backspace", "back")
+    with GamepadInput(WIDEST_M, buttons=(button, other)) as operator:
+        operator.messages = [("A long text for the operator. " * 10, True), ("", False)]
+        gamepad = VirtualGamepad()
+        operator.read()
+        for press, release in ((lambda: key("return"), lambda: key("return", down=False)),
+                               (lambda: gamepad.press("start"), gamepad.release),
+                               (lambda: key("enter"), lambda: key("enter", down=False))):
+            press()
+            assert [operator.read() and operator.pressed for _ in range(3)] == [(button,), (), ()]
+            release()
+            operator.read()
+            assert operator.pressed == ()
+
+
+def test_finger_opening_can_be_set(operator):
+    operator.finger_opening_m = 0.01
+    assert operator.read().finger_opening_m == 0.01
+    operator.finger_opening_m = 1.0
+    assert operator.finger_opening_m == WIDEST_M
 
 
 def test_test_screen_runs():

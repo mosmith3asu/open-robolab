@@ -32,7 +32,7 @@ Directions are as you see them from your seat, behind the arm. The up, down, lef
 - **Full speed** is 0.20 m/s, 1 rad/s for turning, and 0.08 m/s for the finger opening. *Slow* is a quarter of that. The arm is designed for [0.25 m/s](joint-loads.md).
 - **Sticks and triggers are gradual.** Their first 15% does nothing, because sticks rarely rest at exactly zero.
 - **Turning is about the point between the fingertips,** so that point stays where it is.
-- **The other gamepad buttons** are free. They show up beside *Pressed*.
+- **Four more buttons** belong to the [demos](teleoperation.md#buttons). The rest are free, and show up beside *Pressed*.
 
 ## Good to know
 
@@ -59,6 +59,7 @@ with GamepadInput(load_settings().max_finger_opening_m) as operator:
 - **The target** is a [`GripperVelocity`](../software/open_robolab/motion_target.py), along the axes of the arm's [base frame](joint-layout.md). All zeros means hold still.
 - **Read it in the main thread, and run the arm's loop in another.** Windows delivers keys only to the thread that opened the window. Drawing takes about 5 ms, and in the arm's own loop it caused gaps of up to 20 ms between updates.
 - **An old target counts as a stop** in motion control. `time_s` says when it was read. Reading can pause while someone drags the window on Windows.
+- **For your own buttons,** pass `buttons`, a list of `Button("Reset the scene", "backspace", "back")`. After each `read()`, `pressed` holds the ones just pressed. The window then shows your `messages` instead of the speeds.
 - **Give `finger_opening_m`** the present opening. Otherwise the first target opens the fingers fully.
 
 ## How it was checked

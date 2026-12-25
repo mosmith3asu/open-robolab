@@ -40,6 +40,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Move every simulated joint and time the updates: `python -m open_robolab.sim.check_arm`. Needs the installed package.
 - Lift an object in the simulation: `python software/scripts/lift_object.py`. Needs the installed package.
 - Check a settings file: `python -m open_robolab.settings my_testbed.json`. Needs the installed package.
+- Run the teleoperation demo: `python -m open_robolab.teleoperation`. Needs `pip install -e software` and a screen. Add `--record` to offer recording.
 - Steer a simulated arm with a gamepad or the keyboard: `python -m open_robolab.motion_control`. Needs `pip install -e software`.
 - Play back recorded sessions on the simulated arm: `python -m open_robolab.playback <folder>`. Recording and playback need `pip install -e "software[record]"` (up to 6 GB, Python 3.12 to 3.14).
 - Watch a simulated arm in the web browser: `python -m open_robolab.viewer`. Needs `pip install -e software`.

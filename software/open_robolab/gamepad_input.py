@@ -54,6 +54,15 @@ class Control:
     sign: int = 1
 
 
+@dataclass(frozen=True)
+class Button:
+    """Something that a demo offers besides motion, such as resetting the scene. It counts once per press."""
+
+    does: str
+    key: str  # as pygame names it
+    pad: str  # a name from read_gamepad
+
+
 CONTROLS = (
     Control("Move away from you", "w", "left stick up", "linear", 0, +1),
     Control("Move toward you", "s", "left stick down", "linear", 0, -1),
@@ -129,11 +138,17 @@ class GamepadInput:
     max_finger_opening_m: from the settings. 0 if no gripper is fitted.
     finger_opening_m: where the fingers are now. Left out, the first target opens them fully.
     mark_tried: show in green what has been used at least once.
+    buttons: what the demo offers besides motion. After each `read`, `pressed` has the ones just pressed.
+        The window then lists them, and shows `messages` in place of the speeds.
     """
 
-    def __init__(self, max_finger_opening_m, finger_opening_m=None, mark_tried=False):
+    def __init__(self, max_finger_opening_m, finger_opening_m=None, mark_tried=False, buttons=()):
+        self._gone = False
         self.closed = False  # true once the operator closed the window
         self.gamepad_name = None
+        self.pressed = ()
+        self.messages = ()  # pairs of a text for the operator and whether it is a warning
+        self._buttons = tuple(buttons)
         self._widest_m = max_finger_opening_m
         self._opening_m = max_finger_opening_m if finger_opening_m is None else finger_opening_m
         self._mark_tried = mark_tried
@@ -141,10 +156,11 @@ class GamepadInput:
         self._pad, self._pad_values, self._unknown_pads = None, {}, {}
         self._last_read_s = time.perf_counter()
         self._next_screen_s = 0.0
+        height = _SIZE[1] + len(self._buttons) * _ROW
         try:
             pygame.display.init()
             # On top, so that it stays visible beside the 3D view
-            self._window = pygame.Window("Open RoboLab controls", _SIZE, always_on_top=True)
+            self._window = pygame.Window("Open RoboLab controls", (_SIZE[0], height), always_on_top=True)
             self._screen = self._window.get_surface()
         except pygame.error as error:
             pygame.display.quit()
@@ -178,7 +194,11 @@ class GamepadInput:
         if self.closed:
             self._keys.clear()
             tapped.clear()
+        pad_before = self._pad_values
         self._pad_values = read_gamepad(self._pad) if self._pad and not self.closed else {}
+        self.pressed = tuple(
+            button for button in self._buttons
+            if button.key in tapped or (self._pad_values.get(button.pad) and not pad_before.get(button.pad)))
         keys = self._keys | tapped
         self._tried |= keys | {name for name, value in self._pad_values.items() if value}
 
@@ -197,8 +217,20 @@ class GamepadInput:
             self._next_screen_s = now_s + 1 / SCREEN_RATE_HZ
         return target
 
+    @property
+    def finger_opening_m(self) -> float:
+        """The opening asked for. Set it when something else moved the fingers, such as a reset of the scene."""
+        return self._opening_m
+
+    @finger_opening_m.setter
+    def finger_opening_m(self, opening_m):
+        self._opening_m = min(max(opening_m, 0.0), self._widest_m)
+
     def close(self) -> None:
         self.closed = True
+        if self._gone:
+            return
+        self._gone = True
         # Without this, pygame destroys the window again when Python frees it. By then a new window may be
         # in the same place in memory, and drawing in that one crashes
         self._window.destroy()
@@ -248,6 +280,13 @@ class GamepadInput:
             write_input(control.key, _COLUMNS[1], y, float(control.key in keys), _KEY_TITLES.get(control.key))
             write_input(control.pad, _COLUMNS[2], y, self._pad_values.get(control.pad, 0.0))
 
+        y += 10 if self._buttons else 0
+        for button in self._buttons:
+            y += _ROW
+            write(button.does, _COLUMNS[0], y)
+            write_input(button.key, _COLUMNS[1], y, float(button.key in keys), _KEY_TITLES.get(button.key))
+            write_input(button.pad, _COLUMNS[2], y, self._pad_values.get(button.pad, 0.0))
+
         y += _ROW + 10
         if focused:
             write("Keyboard: on", _COLUMNS[0], y)
@@ -262,6 +301,14 @@ class GamepadInput:
         else:
             write("Gamepad: none found", _COLUMNS[0], y)
         y += _ROW
+        if self._buttons:
+            y += 10
+            for text, warning in self.messages:
+                for line in self._wrap(text):
+                    write(line, _COLUMNS[0], y, _WARNING if warning else _TEXT)
+                    y += _ROW
+            self._window.flip()
+            return
         pressed = [*sorted(keys), *(name for name, value in self._pad_values.items() if value)]
         write("Pressed: " + (", ".join(pressed) or "nothing"), _COLUMNS[0], y)
         y += _ROW + 10
@@ -274,19 +321,29 @@ class GamepadInput:
         write(f"Finger opening: {1000 * target.finger_opening_m:.0f} mm", _COLUMNS[0], y)
         self._window.flip()
 
+    def _wrap(self, text):
+        lines = [""]
+        for word in text.split():
+            longer = f"{lines[-1]} {word}".strip()
+            if self._font.size(longer)[0] <= _SIZE[0] - 2 * _COLUMNS[0]:
+                lines[-1] = longer
+            else:
+                lines.append(word)
+        return lines
+
 
 _SIZE = (620, 590)
 _ROW = 24
 _COLUMNS = (16, 290, 420)
 _INPUT_WIDTH = 124
-_KEY_TITLES = {"left shift": "Shift", **{name: f"{name.capitalize()} arrow" for name in ("up", "down", "left", "right")}}
+_KEY_TITLES = {"left shift": "Shift", "return": "Enter", **{name: f"{name.capitalize()} arrow" for name in ("up", "down", "left", "right")}}
 _BACKGROUND, _TEXT, _FAINT = (28, 30, 34), (235, 235, 235), (160, 164, 170)
 _ACTIVE, _TRIED, _WARNING = (32, 104, 190), (110, 215, 130), (255, 184, 77)
 
 
 def _key_name(key):
     name = pygame.key.name(key)
-    return "left shift" if name == "right shift" else name  # both do the same
+    return {"right shift": "left shift", "enter": "return"}.get(name, name)  # both do the same
 
 
 def main(arguments=None):

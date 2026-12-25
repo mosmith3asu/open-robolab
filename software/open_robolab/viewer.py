@@ -27,9 +27,14 @@ from open_robolab.sim.scene import GRIPPER, load_scene
 
 VIEW_RATE_HZ = 60.0
 READINGS_RATE_HZ = 10.0  # faster numbers can't be read
+AIM_COLOR = (255, 120, 0)
+AIM_RADIUS_M = 0.008
 GUESSED_OPACITY = 0.3  # for an arm whose joint angles aren't known
 DESK_THICKNESS_M = 0.02  # only for looks
 DESK_COLOR = (196, 178, 154)
+# Where the picture is taken from and what it looks at, in the arm's base frame
+FRONT_VIEW = (0.8, -0.65, 0.5), (0.15, -0.05, 0.17)
+OPERATOR_VIEW = (-0.16, -0.40, 0.48), (0.24, 0.0, 0.05)
 # The example's sweep. Each joint has its own pace, so that they can be told apart
 EXAMPLE_MIDDLE_RAD = np.array([0.0, 0.1, 1.4, 0.0, 1.0, 0.0])
 EXAMPLE_REACH_RAD = np.array([0.7, 0.3, 0.4, 0.8, 0.5, 1.2])
@@ -43,10 +48,12 @@ class Viewer:
         {body name: (position_m, quaternion)}, in the arm's base frame and with
         quaternions as w, x, y, z. The viewer's thread calls it for every
         picture. Objects that it leaves out aren't shown.
+    for_steering: look from the operator's side, so that left on the desk is left in the picture, and mark the
+        spot on the desk below the grasp point, because a flat picture doesn't show how far away things are.
     port: the first one to try. `url` has the one in use.
     """
 
-    def __init__(self, arm: RobotArm, settings: Settings, get_objects=None, port: int = 8080):
+    def __init__(self, arm: RobotArm, settings: Settings, get_objects=None, for_steering: bool = False, port: int = 8080):
         self._arm, self._get_objects = arm, get_objects or dict
         # MuJoCo only places the shapes here: nothing calls its physics step
         self._has_gripper = arm.description.max_finger_opening_m > 0
@@ -58,7 +65,10 @@ class Viewer:
         self.url = f"http://127.0.0.1:{self._server.get_port()}"
         self._links, self._objects = {}, {}  # frames to move, by body number and by object name
         self._arm_shapes = []
+        self._server.initial_camera.position, self._server.initial_camera.look_at = (
+            OPERATOR_VIEW if for_steering else FRONT_VIEW)
         self._add_scene(settings)
+        self._aim = self._add_aim() if for_steering else None
         self._add_readings()
 
         self._stop = threading.Event()
@@ -80,8 +90,6 @@ class Viewer:
     def _add_scene(self, settings):
         scene = self._server.scene
         scene.set_up_direction("+z")
-        self._server.initial_camera.position = (0.8, -0.65, 0.5)
-        self._server.initial_camera.look_at = (0.15, -0.05, 0.17)
 
         low, high = np.array(settings.desk_min_m), np.array(settings.desk_max_m)
         scene.add_box("/desk", DESK_COLOR, (*(high - low), DESK_THICKNESS_M),
@@ -119,6 +127,13 @@ class Viewer:
         if kind == mujoco.mjtGeom.mjGEOM_BOX:
             return scene.add_box(name, dimensions=tuple(2 * size), **look)
         raise ValueError(f"the viewer can only draw boxes and cylinders, not {name}")
+
+    def _add_aim(self):
+        """A line from the grasp point straight down, and the spot where it meets the desk."""
+        line = self._server.scene.add_line_segments("/aim/line", np.zeros((1, 2, 3)), AIM_COLOR,
+                                                     thickness=2.5, thickness_units="screen")
+        spot = self._server.scene.add_cylinder("/aim/spot", radius=AIM_RADIUS_M, height=0.001, color=AIM_COLOR)
+        return line, spot
 
     def _add_readings(self):
         gui = self._server.gui
@@ -159,6 +174,12 @@ class Viewer:
             for name, frame in self._objects.items():
                 if frame.visible != (name in objects):
                     frame.visible = name in objects
+            if self._aim:
+                line, spot = self._aim
+                grasp = self._data.site("grasp").xpos
+                below = np.array([grasp[0], grasp[1], 0.0])
+                line.points = np.array([[grasp, below]], dtype=np.float32)
+                spot.position = below
             self._show_as_known(state.position_known)
 
     def _show_as_known(self, known):
