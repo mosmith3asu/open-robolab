@@ -20,9 +20,12 @@ class NoPhysicsArm(SimulatedArm):
         start = np.zeros(description.joint_count) if start_rad is None else np.array(start_rad, dtype=float)
         if start.shape != (description.joint_count,):
             raise ValueError(f"start_rad needs {description.joint_count} values")
-        self._position = np.clip(start, description.min_position_rad, description.max_position_rad)
+        self._start = np.clip(start, description.min_position_rad, description.max_position_rad)
+        self._put_back()
         self._velocity = np.zeros(description.joint_count)
-        self._opening = 0.0
+
+    def _put_back(self):
+        self._position, self._opening = self._start, 0.0
 
     def _reading(self):
         return JointState(self._time_s, self._position, self._velocity, self._opening,

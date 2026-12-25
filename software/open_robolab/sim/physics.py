@@ -45,7 +45,6 @@ class PhysicsArm(SimulatedArm):
         self._speed_at = np.array([joint.dofadr[0] for joint in joints])
         gripper = mujoco.mj_name2id(model, mujoco.mjtObj.mjOBJ_ACTUATOR, "gripper")
         self._gripper = gripper if gripper >= 0 else None
-        self._opening = 0.0
         loose = model.jnt_bodyid[model.jnt_type == mujoco.mjtJoint.mjJNT_FREE]
         self._objects = {model.body(body).name: body for body in loose}
 
@@ -57,7 +56,6 @@ class PhysicsArm(SimulatedArm):
         self._kp, self._kv = model.actuator_gainprm[self._motors, 0], -model.actuator_biasprm[self._motors, 2]
         self._lead_s = self._kv / self._kp
         self._inertia = np.zeros((len(names), len(names)))
-        self._torque = np.zeros(len(names))  # N*m in the last physics step
         self._acceleration = description.max_velocity_rad_s / RAMP_TIME_S
 
         self._period_s = 1.0 / description.update_rate_hz
@@ -71,10 +69,18 @@ class PhysicsArm(SimulatedArm):
             raise ValueError(f"start_rad needs {description.joint_count} values")
         self._data.qpos[self._at] = start
         mujoco.mj_forward(self.model, self._data)
-        self._set_position, self._set_velocity = start, np.zeros(len(start))
+        self._start = copy.copy(self._data)  # everything, so that each reset gives exactly the same scene
+        self._put_back()
+        self._set_velocity = np.zeros(len(start))
         self._frozen = None  # the last reading before a fault
+
+    def _put_back(self):
+        self._data = copy.copy(self._start)
+        self._set_position = self._data.qpos[self._at]
+        self._opening = 0.0  # only used when the model has no gripper
+        self._torque = np.zeros(len(self._at))  # N*m in the last physics step
         self._new_for = 0  # updates for which the last command still counts as new
-        self._previous_velocity = np.zeros(len(start))  # from the command before it
+        self._previous_velocity = np.zeros(len(self._at))  # from the command before it
 
     def copy_scene(self) -> mujoco.MjData:
         """The whole simulated scene at this moment, to draw with `model`. Any thread may call this."""
