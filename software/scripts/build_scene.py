@@ -151,6 +151,8 @@ def build_desk_xml():
     desk, zones = layout["desk"], layout["zones"]
     base, task = zones["arm base"], zones["task area"]
     out = header("desk", "SI units, in the arm's base frame: x forward, y left, desktop at z = 0. Object masses are estimates.") + [
+        '  <asset><texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.70 0.76 0.82" width="256" height="256"/></asset>',
+        "",
         "  <worldbody>",
         '    <light name="lamp" pos="0.3 -0.3 1.2" dir="-0.1 0.25 -1" diffuse="0.7 0.7 0.7"/>',
         f'    <geom name="floor" type="plane" pos="0 0 {num(-DESK_HEIGHT_M)}" size="2 2 0.1" rgba="0.55 0.57 0.60 1"/>',

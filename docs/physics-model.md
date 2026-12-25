@@ -2,7 +2,7 @@
 
 A [MuJoCo](https://mujoco.org) model of the 500 mm arm, made of simple shapes. Masses are estimates and motor torques are calculated, so the simulated arm is only as accurate as those. Nothing has been compared with a real arm.
 
-The model is [`arm.xml`](../software/open_robolab/sim/arm.xml). It is generated, so don't edit it by hand. It holds the arm only, without the gripper, desk or objects.
+The model is [`arm.xml`](../software/open_robolab/sim/arm.xml). It is generated, so don't edit it by hand. It holds the arm only. The [simulated scene](simulated-scene.md) adds the gripper, desk and objects.
 
 ![The simulated arm in the zero pose and in a working pose](images/arm-model.png)
 
@@ -68,6 +68,7 @@ After a change to the layout, masses or motors, run from the repository root:
 ```
 pip install -e "software[dev]"
 python software/scripts/build_arm_model.py
+python software/scripts/build_scene.py
 python software/scripts/build_settings.py
 pytest software
 ```
