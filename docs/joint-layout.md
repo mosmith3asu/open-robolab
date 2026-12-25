@@ -101,4 +101,4 @@ What the check leaves out:
 - **Clearances use rough shapes with estimated sizes.** Radii are 60 mm for the base, 45 mm for the upper arm, 35 mm for the forearm and 40 mm for the hand, with 50 mm fingers. Real parts will change the inner edge of the workspace.
 - **Neighboring links are not compared.** Their clearances above are worked out by hand from the same estimates.
 - **Wiring and objects on the desk** are not included.
-- **Loads** are not covered. The joint load calculation comes next, and may change the lengths.
+- **Loads** are not covered here. See the [joint loads](joint-loads.md).
