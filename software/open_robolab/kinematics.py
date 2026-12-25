@@ -12,13 +12,12 @@ Only joint limits are checked. A returned pose can still touch the desk or the
 arm itself, so the caller has to check `points` for that.
 """
 
-import json
 import math
-from pathlib import Path
 
 import numpy as np
 
-LAYOUT_PATH = Path(__file__).resolve().parents[2] / "hardware/joint-layout/layout.json"
+from open_robolab.settings import load_settings
+
 JOINT_NAMES = ("J1", "J2", "J3", "J4", "J5", "J6")
 
 # The joint axes this module's equations are written for.
@@ -31,16 +30,17 @@ _ON_AXIS_M = 1e-9
 _STRAIGHT_WRIST_RAD = 1e-8
 
 
-def load_layout(path=LAYOUT_PATH):
-    """Read the arm's lengths and joint limits."""
-    return json.loads(Path(path).read_text(encoding="utf-8"))
+def load_layout():
+    """The lengths and joint ranges of the arm as designed, from the testbed settings."""
+    return load_settings().arm
 
 
 class Kinematics:
     """Forward and inverse kinematics for one set of lengths and joint limits.
 
-    layout: the contents of layout.json. For a module that makes the tool
-        longer, such as the mock sensor, add its length to "flange_to_grasp".
+    layout: the contents of layout.json, or `arm` of the testbed settings. For
+        a module that makes the tool longer, such as the mock sensor, add its
+        length to "flange_to_grasp".
     limits_rad: narrower limits by joint name, such as a desk's working limits:
         {"J1": (-0.873, 0.873)}. Joints left out keep the layout's limits.
     """

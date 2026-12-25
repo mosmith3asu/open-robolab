@@ -3,15 +3,17 @@
 import copy
 import json
 import math
+from pathlib import Path
 
 import mujoco
 import numpy as np
 import pytest
-from open_robolab.kinematics import JOINT_NAMES, LAYOUT_PATH, Kinematics, load_layout
+from open_robolab.kinematics import JOINT_NAMES, Kinematics, load_layout
 
-DESK_LAYOUT_PATH = LAYOUT_PATH.parents[1] / "desk-layout/desk_layout.json"
+REPO = Path(__file__).resolve().parents[2]
+DESK_LAYOUT_PATH = REPO / "hardware/desk-layout/desk_layout.json"
 POSES = 2000
-MODEL_PATH = LAYOUT_PATH.parents[2] / "software/open_robolab/sim/arm.xml"
+MODEL_PATH = REPO / "software/open_robolab/sim/arm.xml"
 TOOL_DOWN = (0.0, 0.0, 1.0, 0.0)  # Half a turn about y
 
 
@@ -232,7 +234,8 @@ def test_agrees_with_the_physics_model(arm):
 
 def test_other_lengths(layout):
     longer = copy.deepcopy(layout)
-    longer["lengths_m"].update(layout["fallback_lengths_m"], elbow_to_wrist=0.140)
+    hardware = json.loads((REPO / "hardware/joint-layout/layout.json").read_text(encoding="utf-8"))
+    longer["lengths_m"].update(hardware["fallback_lengths_m"], elbow_to_wrist=0.140)
     longer["lengths_m"]["flange_to_grasp"] += 0.030  # Mock sensor
     arm = Kinematics(longer)
     assert arm.forward(np.zeros(6))[0] == pytest.approx((0, 0, 0.170 + 0.125 + 0.140 + 0.060 + 0.120))

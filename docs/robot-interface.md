@@ -18,15 +18,9 @@ import math
 
 import numpy as np
 
-from open_robolab.robot import ArmDescription, JointCommand, make_ready
+from open_robolab.robot import JointCommand, make_ready
+from open_robolab.settings import load_settings
 from open_robolab.sim.no_physics import NoPhysicsArm
-
-# Made-up limits, the same for all six joints
-description = ArmDescription(
-    joint_names=["J1", "J2", "J3", "J4", "J5", "J6"],
-    min_position_rad=[-1.5] * 6, max_position_rad=[1.5] * 6,
-    max_velocity_rad_s=[1.0] * 6, max_finger_opening_m=0.08,
-)
 
 
 def turn_base(arm):  # works for any arm
@@ -41,7 +35,7 @@ def turn_base(arm):  # works for any arm
     print("J1 is at", round(float(state.position_rad[0]), 3), "rad")
 
 
-with NoPhysicsArm(description) as arm:
+with NoPhysicsArm(load_settings().arm_description()) as arm:
     turn_base(arm)
 ```
 
@@ -51,7 +45,7 @@ Demos don't send joint commands like this themselves. They send motion targets t
 
 | Call | What it does | Who uses it |
 |---|---|---|
-| `description` | Joint names, limits in force, widest finger opening, update rate | Anyone |
+| `description` | Joint names, limits in force, widest finger opening, update rate. Built from the [testbed settings](settings.md) | Anyone |
 | `next_state()` | Waits for the next reading (C9) and returns it. Sets the pace of the control loop | One loop only: S6 |
 | `latest_state()` | Newest reading, without waiting | Anyone |
 | `status()` | Newest arm status (C10), without waiting | Anyone |
