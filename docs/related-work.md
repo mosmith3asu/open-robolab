@@ -4,15 +4,12 @@ How our planned paper compares with published work, and which claim it can suppo
 
 ## Result
 
-**The claim in the [spec](spec.md#paper) is too broad.** It reads "an open, modular, low-cost arm with a matching simulation". Published arms already cover each part of it, and several cover most of it at once.
+**The claim in the [spec](spec.md#paper) stays as written:** "an open, modular, low-cost arm with a matching simulation". The owner decided this on 2026-12-25 (D-093 in the [decision log](decisions.md)), after a narrower claim was proposed.
 
-**Proposed claim, waiting for the owner's approval:**
-
-> An open desktop arm for about 0.5 m reach and 0.75 kg payload, whose links, grippers and added modules share one documented connector. We measure what swapping a module does to its accuracy, and how far its simulation is from the real arm, next to its payload and the cost of the whole testbed.
-
-- **What is new is the measurement, not the parts.** No paper reviewed here reports, for an open low-cost arm, how far the tool moves after a module is removed and refitted.
+- **None of its parts is new by itself.** Published arms already cover each one, and several cover most of them at once. The paper must therefore say plainly what it adds, and not present the combination as a first.
+- **[HELENE](#open-low-cost-arms) is the paper reviewers will compare us with:** open, printed, about the same size, with a simulation model and a measured repeatability.
 - **The claim depends on results we don't have yet.** See [What we must measure](#what-we-must-measure).
-- **If the swap test fails or is dropped,** the paper becomes another low-cost arm, and [HELENE](#open-low-cost-arms) is already published at this size.
+- **A possible addition is measuring what a module swap does to accuracy.** No paper reviewed here reports, for an open low-cost arm, how far the tool moves after a module is removed and refitted. The claim doesn't need it.
 
 Phrases to avoid:
 
@@ -86,13 +83,13 @@ URDF is a common file format for robot models.
 
 ## What we must measure
 
-Input for the paper's experiments. Rows marked *new* go beyond the evidence listed in the [spec](spec.md#paper).
+Input for the paper's experiments. The claim needs accuracy, payload, cost and demonstrated swaps, as the [spec](spec.md#paper) lists. It also needs a figure for the simulation error, because "matching" says the two agree. Rows marked *optional* would strengthen the paper but aren't planned.
 
 | Measurement | How | Compare with |
 |---|---|---|
-| **Position shift after a swap** (*new*) | Remove and refit a gripper, and separately a link, at least 30 times. Record position and angle each time, without recalibrating. | Our 0.5 mm target in the [connector requirements](connector-requirements.md), and Hart's method |
-| **Swap time** (*new*) | Time each swap, including the plug and the config file, with more than one person | 259 s for a TinyARM-X joint |
-| **Simulation error** (*new*) | Send the same commands to both arms. Report joint and tool position error, with and without load. | No comparable arm figure found |
+| **Position shift after a swap** (*optional*) | Remove and refit a gripper, and separately a link, at least 30 times. Record position and angle each time, without recalibrating. | Our 0.5 mm target in the [connector requirements](connector-requirements.md), and Hart's method |
+| **Swap time** (*optional*) | Time each swap, including the plug and the config file, with more than one person | 259 s for a TinyARM-X joint |
+| **Simulation error** | Send the same commands to both arms. Report joint and tool position error, with and without load. | No comparable arm figure found |
 | **Accuracy and repeatability** | [ISO 9283][iso] with 30 cycles. State load, speed and measuring instrument. | HELENE 8.4 mm and 0.87 mm |
 | **Payload** | Test over the workspace and at full reach, not in one pose | HELENE 0.5 kg everywhere, Forte 0.63 kg |
 | **Cost** | Single-unit prices, listing what is and isn't included, for the arm alone and for the testbed | Arm alone: the table above. Testbed: VLA-REPLICA. |
