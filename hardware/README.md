@@ -7,3 +7,4 @@ CAD sources, print files, wiring and parts lists.
 - [`gearbox-comparison/`](gearbox-comparison/): the script that checks gearbox types for strength, size and ratio. Explained in [the gearbox comparison](../docs/gearbox-comparison.md).
 - [`connector/`](connector/): the inputs and script behind the common connector's requirements. Explained in [the connector requirements](../docs/connector-requirements.md).
 - [Parts on hand](parts-on-hand.md): motors, electronics and other parts already available for the build.
+- [Parts to buy](parts-to-buy.md): candidate drivers and power supply with prices. Provisional until the motors are chosen.

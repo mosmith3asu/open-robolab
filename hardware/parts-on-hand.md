@@ -27,11 +27,13 @@ Parts already available for the build. The testbed budget still counts each one 
 
 | Model | Count | Key specs | Source |
 |---|---|---|---|
+| Model not known yet | 1 | To be checked against the [candidate](parts-to-buy.md#checking-a-part-already-owned) | unconfirmed |
 
 ## Power supplies
 
 | Model | Count | Voltage (V) | Current (A) | Source |
 |---|---|---|---|---|
+| Model not known yet | 1 | 24 | Not known yet | unconfirmed |
 
 ## Servos
 
