@@ -39,11 +39,13 @@ Parts already available for the build. The testbed budget still counts each one 
 
 | Model | Count | Key specs | Source |
 |---|---|---|---|
+| Model not known yet, from a [RoboGrok](https://robogrok.com/Parts.php) course kit | Not known yet | The kit page lists five actuators but no servo model | unconfirmed |
 
 ## Cameras and sensors
 
 | Model | Count | Key specs | Source |
 |---|---|---|---|
+| USB webcam, model not known yet | Not known yet | 1080p | unconfirmed |
 
 ## Bearings, fasteners and other parts
 
