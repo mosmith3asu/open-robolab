@@ -38,5 +38,6 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Rebuild the simulated gripper and desk after a change to the gripper, layout, masses or desk: `python software/scripts/build_scene.py`. Needs only Python.
 - Lift an object in the simulation: `python software/scripts/lift_object.py`. Needs the installed package.
 - Check a settings file: `python -m open_robolab.settings my_testbed.json`. Needs the installed package.
+- Watch a simulated arm in the web browser: `python -m open_robolab.viewer`. Needs `pip install -e software`.
 
 Add build, test and run commands here when they exist.
