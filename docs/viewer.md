@@ -58,7 +58,7 @@ Objects that the function leaves out aren't shown. Without the function there ar
 ## Good to know
 
 - **It is a web page from your own computer.** It works without internet, and other computers can't open it.
-- **Why the browser:** MuJoCo's own viewer needs a [special launcher on a Mac](https://mujoco.readthedocs.io/en/3.11.0/python.html), so the same command wouldn't work everywhere. The page is drawn by [viser](https://pypi.org/project/viser/), a Python library for 3D views.
+- **Why the browser:** the same command works on every system with a browser. The page is drawn by [viser](https://pypi.org/project/viser/), a Python library for 3D views.
 - **It draws boxes and cylinders only,** like the present models. Another gripper with other shapes gives an error that names the shape.
 - **It has six joints built in,** from the arm's model. A 7th joint needs a new model first.
 
@@ -71,6 +71,6 @@ On 2026-12-25, on one Linux computer without a graphics card:
 - **In a real browser (Chromium):** the picture and numbers followed the arm, with about 60 updates a second received. Nothing was loaded from the internet.
 - **Load:** the example, with the simulated arm, used about 15% of one processor core and 90 MB of memory, without the browser.
 
-It also starts on [Windows and Mac](../software/README.md#where-it-was-tested), where no browser was opened.
+It also starts on [Windows](../software/README.md#where-it-was-tested), where no browser was opened.
 
-**Not tested:** a browser on Windows or Mac, a laptop, other browsers, or a real arm.
+**Not tested:** a browser on Windows, a laptop, other browsers, or a real arm.

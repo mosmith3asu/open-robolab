@@ -10,7 +10,6 @@ license = "Apache-2.0"
 requires-python = ">=3.11"
 dependencies = [
     "mujoco>=3.3",
-    "mujoco<3.11; sys_platform == 'darwin' and platform_machine == 'x86_64'",  # the last made for Intel Macs
     "numpy",
     "viser>=1.1,<2",
 ]

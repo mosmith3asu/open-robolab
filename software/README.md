@@ -13,19 +13,19 @@ Python package for the simulation, control, teleoperation and demos.
 
 ## Install
 
-You need Python 3.11 or newer on Windows, Mac or Linux. From the repository root, make an environment for the project, so that it can't disturb your other Python programs:
+You need Python 3.11 or newer on Windows or Linux. From the repository root, make an environment for the project, so that it can't disturb your other Python programs:
 
 ```
 python -m venv .venv
 ```
 
-On some Macs and Linux computers the command is `python3`. Then switch it on, in every new terminal:
+On some Linux computers the command is `python3`. Then switch it on, in every new terminal:
 
 | System | Command |
 |---|---|
 | Windows, PowerShell | `.venv\Scripts\Activate.ps1` |
 | Windows, Command Prompt | `.venv\Scripts\activate.bat` |
-| Mac and Linux | `source .venv/bin/activate` |
+| Linux | `source .venv/bin/activate` |
 
 Install the package, run its tests, and see whether your computer keeps up:
 
@@ -35,8 +35,7 @@ pytest software
 python -m open_robolab.sim.check_arm
 ```
 
-- **Intel Macs:** use Python 3.11 to 3.14. MuJoCo 3.10 is the last version with a ready-made package for them, and `pip` picks it by itself.
-- **Windows on ARM processors:** MuJoCo has no package for ARM Python there. The normal (x64) Python may work, but nobody has tried it.
+On Windows with an ARM processor, MuJoCo has no package for ARM Python there. The normal (x64) Python may work, but nobody has tried it.
 
 ## Where it was tested
 
@@ -48,7 +47,5 @@ On 2026-12-25 it installed, and all 166 tests passed, on every system below. The
 |---|---|---|---|
 | Ubuntu, x64 | 3.11, 3.15 | 4.2.0 | 200.0, 200.0 |
 | Windows Server 2025, x64 | 3.11, 3.15 | 4.2.0 | 199.9, 200.0 |
-| macOS 26, Apple processor | 3.15 | 4.2.0 | 71 |
-| macOS 15, Intel processor | 3.14 | 3.10.0 | 125 |
 
-What the speeds mean, and why the Macs are open, is in [simulated control](../docs/simulated-control.md#speed-on-your-computer).
+More on the speeds is in [simulated control](../docs/simulated-control.md#speed-on-your-computer).

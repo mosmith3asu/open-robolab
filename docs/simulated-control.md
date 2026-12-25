@@ -78,21 +78,17 @@ Two things can still spoil it:
 - **Other busy Python threads in the same program.** One thread that calculated nonstop cut the rate to 4 per second, because Python hands over between threads only every 5 ms. Calling `sys.setswitchinterval(0.0005)` at the start of the program avoids this: at 0.001 the rate was about 197, and at 0.0002 it was 200. Or run heavy work as a separate program.
 - **Waits that end late.** The program waits for the start of each update, and the system decides how exactly it wakes up. This is why Python 3.10 isn't supported: on Windows its waiting is coarser than in [3.11 and later][sleep], and it made only 73 updates per second.
 
-### Windows and Mac
+### Windows
 
-Measured on 2026-12-25 on [GitHub's shared virtual machines](../software/README.md#where-it-was-tested). **No laptop and no real Mac was timed.**
+Measured on 2026-12-25 on [GitHub's shared virtual machines](../software/README.md#where-it-was-tested). **No laptop was timed.**
 
 | Machine | Updates per second | Physics, typical | Start of an update, typically late by |
 |---|---|---|---|
 | Windows, 2 threads, Python 3.15 | 200.0 | 0.46 ms | 0.33 ms |
 | Windows, 2 threads, Python 3.11 | 199.9, and 193 in another run | 0.30 ms | 0.32 ms |
-| Mac, Apple processor, Python 3.15 | 71, and 57 in another run | 1.48 ms | 9.63 ms |
-| Mac, Intel processor, Python 3.14 | 125 | 1.22 ms | 3.17 ms |
 
 - **Windows keeps up.** The run with 193 had pauses of up to 90 ms, which can happen on a shared machine.
-- **The hosted Macs don't, because they wake up late.** On the Apple one, a wait of 5 ms typically ended about 30 ms late, even with a high priority. A loop that watched the clock without sleeping was exact on the same machine, so the processor wasn't too busy.
-- **A real Mac may behave differently.** Late waking could come from the virtual machine. Run `check_arm` on one to find out. If it is late there too, the last part of each wait can watch the clock instead, which keeps one processor core busy.
-- **A slow computer still moves the arm correctly.** Every joint reached its target on all of them, with fewer and larger steps.
+- **A slow computer still moves the arm correctly.** With Python 3.10, every joint reached its target at 73 updates per second, in fewer and larger steps.
 
 If a program pauses, the simulation catches up by at most 0.1 s, and the arm stands still for the rest.
 

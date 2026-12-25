@@ -1,5 +1,5 @@
 # Installs the package on each system and tests it there. See software/README.md.
-# In a private repository each run uses the account's included minutes, and Macs cost ten times as much as Linux.
+# In a private repository each run uses the account's included minutes.
 name: Test installation
 
 on:
@@ -21,8 +21,6 @@ jobs:
           - { system: ubuntu-latest, python: "3.15" }
           - { system: windows-latest, python: "3.11" }
           - { system: windows-latest, python: "3.15" }
-          - { system: macos-latest, python: "3.15" }
-          - { system: macos-15-intel, python: "3.14" }  # no MuJoCo for Intel Macs on 3.15
     name: ${{ matrix.system }}, Python ${{ matrix.python }}
     runs-on: ${{ matrix.system }}
     timeout-minutes: 10

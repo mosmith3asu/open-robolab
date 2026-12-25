@@ -2,7 +2,7 @@
 
     python software/scripts/lift_object.py               # the red block
     python software/scripts/lift_object.py weight        # the full 0.75 kg payload
-    python software/scripts/lift_object.py --view        # watch it (on a Mac, start it with mjpython)
+    python software/scripts/lift_object.py --view        # watch it
 
 It writes joint targets straight to the MuJoCo model, 200 times per second, and
 reads the object's position from the simulation. It is a check of the scene, not

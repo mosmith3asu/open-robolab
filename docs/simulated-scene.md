@@ -21,7 +21,7 @@ python software/scripts/lift_object.py weight
 python -m open_robolab.sim.scene
 ```
 
-The first line lifts an object: `red_block` (the default), `blue_cylinder` or `weight`. Add `--view` to watch it. On a Mac, `--view` needs `mjpython` in place of `python`. The second line opens the scene in MuJoCo's own viewer.
+The first line lifts an object: `red_block` (the default), `blue_cylinder` or `weight`. Add `--view` to watch it. The second line opens the scene in MuJoCo's own viewer.
 
 In your own code:
 
@@ -85,7 +85,7 @@ python software/scripts/build_settings.py
 pytest software
 ```
 
-The checks passed on 2026-12-25 on Linux, with MuJoCo 3.3.0 and 4.2.0, and on [Windows and Mac](../software/README.md#where-it-was-tested). They cover:
+The checks passed on 2026-12-25 on Linux, with MuJoCo 3.3.0 and 4.2.0, and on [Windows](../software/README.md#where-it-was-tested). They cover:
 
 - The files match the hardware data, and the arm is the same with and without the scene.
 - Objects stay still on the desk, and the fingers move together at the set speed.
