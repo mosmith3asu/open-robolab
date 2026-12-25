@@ -1,0 +1,29 @@
+# Installs the package on each system and tests it there. See software/README.md.
+name: Test installation
+
+on:
+  push:
+    branches: [claude/project-thread-a9f7f9]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { system: ubuntu-latest, python: "3.10" }
+          - { system: windows-latest, python: "3.10" }
+          - { system: windows-latest, python: "3.11" }
+          - { system: windows-latest, python: "3.15" }
+    name: ${{ matrix.system }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python software/scripts/check_install.py --allow-slow

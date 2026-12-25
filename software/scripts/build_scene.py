@@ -67,6 +67,7 @@ def build_gripper_xml():
     layout, loads = read("joint-layout/layout.json")["lengths_m"], read("joint-loads/loads.json")
     gripper = read("gripper/gripper.json")
     max_opening, force, finger_mass = (gripper[k] for k in ("max_opening_m", "grip_force_n", "finger_mass_kg"))
+    pad_friction, finger_speed = gripper["pad_friction"], gripper["finger_speed_m_s"]
     part = next(p for p in loads["parts"] if p["name"] == "gripper")
     mass = part["mass_kg"][loads["mass_cases"].index("middle")]
     center = part["along_m"] - layout["wrist_to_flange"]
@@ -87,10 +88,10 @@ def build_gripper_xml():
         '    <default class="gripper_shell"><geom type="box" mass="0" rgba="0.85 0.87 0.90 1"/></default>',
         "    <!-- priority: the pad's friction counts, whatever it touches. -->",
         f'    <default class="pad"><geom type="box" mass="0" rgba="0.20 0.20 0.22 1" priority="1" condim="4" '
-        f'friction="{num(gripper['pad_friction'])} 0.005 0.0001" solref="{num(PAD_CONTACT_S)} 1"/></default>',
+        f'friction="{num(pad_friction)} 0.005 0.0001" solref="{num(PAD_CONTACT_S)} 1"/></default>',
         "    <!-- The damping stands in for the servo's top speed. -->",
         f'    <default class="finger"><joint type="slide" range="0 {num(max_opening / 2)}" '
-        f'damping="{num(force / gripper['finger_speed_m_s'])}" armature="{num(FINGER_ARMATURE_KG)}"/></default>',
+        f'damping="{num(force / finger_speed)}" armature="{num(FINGER_ARMATURE_KG)}"/></default>',
         "  </default>",
         "",
         "  <worldbody>",

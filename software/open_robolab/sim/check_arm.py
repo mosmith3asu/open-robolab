@@ -6,7 +6,7 @@
 It moves each joint to a target and back through the robot interface, in real time, with physics, a gripper
 and objects on the desk. Then it reports how far each joint ended from its target, and whether this
 computer kept up 200 updates per second. It takes about 25 seconds. The exit code is 1 if a joint missed
-its target or the computer was too slow.
+its target, and 3 if the joints were fine but the computer was too slow.
 """
 
 import argparse
@@ -116,7 +116,7 @@ def main(arguments=None):
     print(f"Kinematics per update: {1000 * np.median(work_times_s):.2f} ms typical")
     print("Every joint reached its target." if not missed else "FAILED: a joint missed its target.")
     print("This computer keeps up." if share >= LEAST_RATE else "FAILED: this computer doesn't keep up.")
-    return int(missed or share < LEAST_RATE)
+    return 1 if missed else 3 if share < LEAST_RATE else 0
 
 
 if __name__ == "__main__":
