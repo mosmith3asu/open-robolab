@@ -60,14 +60,16 @@ def targets(description, home_rad):
 
 
 class TimedArm(PhysicsArm):
-    """Notes how long each update takes to calculate, without the waiting."""
+    """Notes how long each update takes to calculate, without the waiting, and how late it started."""
 
     def __init__(self, *arguments, **options):
         super().__init__(*arguments, **options)
         self.move_times_s = []
+        self.late_s = []
 
     def _move(self, step_s):
         began = time.perf_counter()
+        self.late_s.append(began - self._time_s - 1 / self.description.update_rate_hz)
         super()._move(step_s)
         self.move_times_s.append(time.perf_counter() - began)
 
@@ -96,6 +98,7 @@ def main(arguments=None):
             webbrowser.open(viewer.url)
         home = make_ready(arm).position_rad
         arm.move_times_s.clear()
+        arm.late_s.clear()
         began_s = time.perf_counter()
         for name, target in zip(arm.description.joint_names, targets(arm.description, home)):
             state = move_to(arm, target, kinematics_work)
@@ -109,10 +112,13 @@ def main(arguments=None):
         rate = arm.description.update_rate_hz
         updates = len(arm.move_times_s)
         times_ms = 1000 * np.array(arm.move_times_s)
+        late_ms = 1000 * np.array(arm.late_s)
     share = updates / (passed_s * rate)
     print(f"Updates: {updates} in {passed_s:.1f} s, {updates / passed_s:.1f} per second of the {rate:.0f} wanted")
     print(f"Physics per update: {np.median(times_ms):.2f} ms typical, {np.percentile(times_ms, 99):.2f} ms for the "
           f"slowest 1%, {times_ms.max():.2f} ms at worst. There are {1000 / rate:.0f} ms for each")
+    print(f"Start of each update: {np.median(late_ms):.2f} ms late typically, {np.percentile(late_ms, 99):.2f} ms for "
+          f"the latest 1%, {late_ms.max():.2f} ms at worst")
     print(f"Kinematics per update: {1000 * np.median(work_times_s):.2f} ms typical")
     print("Every joint reached its target." if not missed else "FAILED: a joint missed its target.")
     print("This computer keeps up." if share >= LEAST_RATE else "FAILED: this computer doesn't keep up.")

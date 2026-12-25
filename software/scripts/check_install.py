@@ -47,7 +47,7 @@ def main():
         pip = [python, "-m", "pip", "--disable-pip-version-check", "--quiet"]
         if run("Build the package", *pip, "wheel", "--no-deps", "--wheel-dir", folder, folder / "source"):
             shutil.rmtree(folder / "source")
-            if run("Install it", *pip, "install", "--only-binary", ":all:", *folder.glob("*.whl"), "pytest"):
+            if run("Install it", *pip, "install", *folder.glob("*.whl"), "pytest"):
                 run("Find it in the new environment", python, "-c",
                     "import open_robolab, sys; print(open_robolab.__file__); "
                     "sys.exit(not open_robolab.__file__.startswith(sys.prefix))")
