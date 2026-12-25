@@ -78,7 +78,7 @@ The finished project supports five applications, each with its own demo of equal
 ### Testbed system
 
 - The testbed is the whole desk setup: arm, leader arm, cameras, task area, computer, power and emergency stop.
-- **Budget:** about $400 for the whole testbed at single-unit prices, including the arm with one gripper, leader arm, cameras, lighting, mounts, power and emergency stop. The 3D printer and computer are not included.
+- **Budget:** about $670 for the whole testbed at single-unit prices, before shipping and tax, including the arm with one gripper, leader arm, cameras, lighting, mounts, power and emergency stop. The 3D printer, computer and monitor are not included, and the project does not source them.
 - Its layout and module structure are set before the simulation is built.
 - **Testbed diagram:** shows the full setup with dimensions, including camera positions.
 - **Block diagram:** shows every hardware and software module with its scope, purpose, inputs and outputs.

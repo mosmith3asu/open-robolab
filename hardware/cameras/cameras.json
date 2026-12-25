@@ -1,0 +1,32 @@
+{
+  "about": "Camera positions and the views they need. SI units and radians. Same frame as desk_layout.json: origin on the desk under the J1 axis, x forward and away from the operator, y left, z up. Explained in docs/cameras.md. The webcams are assumed, not measured.",
+  "assumed_webcam": {
+    "about": "Published values for a Logitech C920e, used as a typical 1080p webcam",
+    "width_px": 1920, "height_px": 1080, "hfov_rad": 1.229, "vfov_rad": 0.756
+  },
+  "scene": {
+    "lens_m": [0.440, 0.390, 0.750],
+    "aim_m": [0.260, 0.000, 0.000],
+    "post_m": [0.470, 0.420],
+    "post_radius_m": 0.020,
+    "camera_radius_m": 0.060
+  },
+  "wrist": {
+    "about": "Fixed to the gripper's mounting face, so it turns with J6. Offset is along the tool's -x axis, away from the base when J6 is 0. Along is from the tool face toward the grasp point.",
+    "offset_m": 0.080,
+    "along_m": 0.010,
+    "camera_radius_m": 0.045,
+    "mass_kg": 0.100
+  },
+  "tags": {
+    "about": "AprilTag 36h11 printed on paper. Size is the outer edge of the black square, 8 cells across.",
+    "cells": 8,
+    "min_cell_px": 5.0,
+    "object_size_m": 0.040,
+    "object_height_m": 0.040,
+    "reference_size_m": 0.040,
+    "reference_centers_m": [[0.130, 0.195], [0.130, -0.195], [0.325, 0.195], [0.325, -0.195]]
+  },
+  "park_pose_rad": [0.0, -0.175, 1.920, 0.0, 1.396, 0.0],
+  "error_model": {"corner_noise_px": 0.5, "reference_placement_m": 0.0005, "object_height_error_m": 0.001}
+}

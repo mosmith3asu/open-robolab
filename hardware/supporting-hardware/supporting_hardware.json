@@ -1,0 +1,28 @@
+{
+  "about": "Sizes and positions of the supporting hardware. SI units, in the arm's base frame of ../desk-layout/desk_layout.json. Explained in docs/supporting-hardware.md. 'replaces' maps the layout's zones to the ones here. Items must fit inside the desk's edges unless listed in 'may_overhang'. A zone below -0.040 hangs under a 40 mm desktop.",
+  "zones": {
+    "emergency stop":     {"min_m": [-0.100, -0.420, 0.0],    "max_m": [-0.020, -0.340, 0.100]},
+    "power box":          {"min_m": [-0.020, 0.125, -0.110],  "max_m": [0.110, 0.445, -0.040]},
+    "USB-to-CAN adapter": {"min_m": [0.120, 0.125, -0.070],   "max_m": [0.200, 0.165, -0.040]},
+    "arm clamp, left":    {"min_m": [-0.130, 0.030, -0.170],  "max_m": [-0.060, 0.055, 0.035]},
+    "arm clamp, right":   {"min_m": [-0.130, -0.055, -0.170], "max_m": [-0.060, -0.030, 0.035]},
+    "leader clamp":       {"min_m": [-0.145, -0.6225, -0.170], "max_m": [-0.075, -0.5975, 0.030]},
+    "lamp foot":          {"min_m": [0.450, -0.450, 0.0],     "max_m": [0.500, -0.400, 0.100]},
+    "lamp pole":          {"min_m": [0.475, -0.435, 0.100],   "max_m": [0.500, -0.410, 0.750]},
+    "lamp head":          {"min_m": [0.310, -0.490, 0.750],   "max_m": [0.490, -0.310, 0.900]},
+    "monitor stand":      {"min_m": [0.300, -0.790, 0.0],     "max_m": [0.500, -0.550, 0.020]},
+    "monitor":            {"min_m": [0.410, -0.940, 0.100],   "max_m": [0.470, -0.400, 0.450]}
+  },
+  "may_overhang": ["arm clamp, left", "arm clamp, right", "leader clamp", "lamp head", "monitor stand", "monitor"],
+  "replaces": {"emergency stop": "emergency stop", "electronics": "power box", "screen": "monitor stand"},
+  "clearance_m": 0.030,
+  "close_items": {"arm clamp, left": 0.010, "arm clamp, right": 0.010},
+  "clamp": {
+    "tip_front_m": 0.100,
+    "tip_side_m": 0.100,
+    "grip_x_m": -0.080,
+    "grip_y_m": 0.0425,
+    "rated_force_n": 3290
+  },
+  "lamp": {"head_m": [0.40, -0.40, 0.80], "aim_m": [0.22, 0.0, 0.0], "lumens": 800, "shade_efficiency": 0.8}
+}

@@ -6,7 +6,7 @@
 | Arm | The 6-joint robot arm that does the work |
 | Leader arm | A small arm a person moves by hand. The main arm copies it. |
 | End effector | The tool at the end of the arm, such as a gripper |
-| Module | A part of the testbed with one job and defined inputs and outputs. Hardware modules can be swapped. |
+| Module | A part of the testbed with one job and defined inputs and outputs. Hardware modules can be swapped. Listed in [modules](modules.md) |
 | Connector | The common mechanical and electrical joint between hardware modules |
 | Mock sensor | A dummy module that shows where a force sensor would go. It measures nothing. |
 | Digital twin | A simulation linked live to the real arm and tracked objects, in both directions |

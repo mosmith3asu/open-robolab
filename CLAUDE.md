@@ -26,5 +26,11 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 ## Commands
 
 - Check the joint layout and redraw its plot: `python hardware/joint-layout/check_layout.py`. Needs `numpy` and `matplotlib`; `mujoco` is optional.
+- Check the desk layout and redraw its plot: `python hardware/desk-layout/check_desk_layout.py`. Needs `numpy` and `matplotlib`.
+- Check the cameras and redraw their views: `python hardware/cameras/check_cameras.py`. Needs `numpy` and `matplotlib`.
+- Check the supporting hardware and add up the budget: `python hardware/supporting-hardware/check_supporting_hardware.py`. Needs `numpy`.
+- Draw the full testbed and check the layout tables: `python hardware/testbed-diagram/draw_testbed.py`. Needs `numpy` and `matplotlib`.
+- Check that module inputs and outputs fit together: `python docs/module-io/check_module_io.py`. Add `--write` to refresh the tables in `docs/module-io.md`.
+- Draw the block diagram and check it against the module list: `python docs/block-diagram/draw_block_diagram.py`. Needs `matplotlib`.
 
 Add build, test and run commands here when they exist.

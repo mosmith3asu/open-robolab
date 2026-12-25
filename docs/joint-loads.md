@@ -146,7 +146,7 @@ Each value is an estimate in kg. Only the payload is a requirement.
 
 The spec sets no speed, so these are choices, not requirements.
 
-- **Tool speed is 0.25 m/s, provisionally.** The owner hasn't confirmed it. If NEMA-17 motors fall short, the arm moves slower with the full payload, and reach and payload stay. An older robot safety class for small arms used [this speed as its limit][speed]. Citing it here doesn't mean the arm meets any safety standard.
+- **Tool speed is 0.25 m/s,** confirmed by the owner. Where the motors fall short, the arm moves slower with the full payload, and reach and payload stay. See [the elbow's margins](motor-choice.md#elbow). An older robot safety class for small arms used [this speed as its limit][speed]. Citing it here doesn't mean the arm meets any safety standard.
 - **Tool acceleration is 1 m/s²,** so it reaches full speed in a quarter of a second.
 - **J4, J5 and J6 can turn the tool a quarter turn per second.** This sets the speed of all three.
 - **In the worst-pose torques,** one joint speeds up at a time, and no joint alone moves the tool faster than the values above. In the working area, all joints move together.
