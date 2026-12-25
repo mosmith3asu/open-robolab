@@ -30,6 +30,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Check the cameras and redraw their views: `python hardware/cameras/check_cameras.py`. Needs `numpy` and `matplotlib`.
 - Check the supporting hardware and add up the budget: `python hardware/supporting-hardware/check_supporting_hardware.py`. Needs `numpy`.
 - Draw the full testbed and check the layout tables: `python hardware/testbed-diagram/draw_testbed.py`. Needs `numpy` and `matplotlib`.
+- Check the motor drivers, control board and home switches: `python hardware/driver-choice/check_driver_choice.py`. Needs only Python.
 - Check that module inputs and outputs fit together: `python docs/module-io/check_module_io.py`. Add `--write` to refresh the tables in `docs/module-io.md`.
 - Draw the block diagram and check it against the module list: `python docs/block-diagram/draw_block_diagram.py`. Needs `matplotlib`.
 - Install the Python package: `pip install -e "software[dev]"`. Test it: `pytest software`.
