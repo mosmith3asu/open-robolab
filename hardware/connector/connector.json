@@ -1,0 +1,35 @@
+{
+  "about": "Inputs for the common connector's requirements. SI units. Explained in docs/connector-requirements.md. Masses, efficiencies and power allowances are estimates.",
+  "design_factor": 2.0,
+  "design_bending_nm": 40.0,
+  "design_torsion_nm": 20.0,
+  "added_modules": {
+    "mock sensor": {"thickness_m": 0.030, "mass_kg": [0.10, 0.10, 0.10]},
+    "7th joint": {"thickness_m": 0.080, "mass_kg": [0.45, 0.60, 0.75], "radius_m": 0.040, "limit_rad": 2.967, "speed_rad_s": 1.571}
+  },
+  "flange": {
+    "outer_diameter_m": 0.063,
+    "bolt_circle_m": 0.050,
+    "bolts": 4,
+    "pin_diameter_m": 0.006,
+    "arm_side_thickness_m": 0.008,
+    "preload_per_bolt_n": 1000,
+    "washer_outer_m": 0.012,
+    "bolt_hole_m": 0.0064,
+    "allowed_tilt_rad": 0.001745
+  },
+  "other_bolt_circles_m": [0.0315, 0.040],
+  "plug_radius_m": 0.040,
+  "power": {
+    "supply_v": 24.0,
+    "heat_per_stepper_w": 11.0,
+    "steppers_past_base": 6,
+    "gearbox_and_driver_efficiency": 0.6,
+    "gripper_w": 40.0,
+    "electronics_per_device_w": 1.0,
+    "rated_current_a": 10.0,
+    "wire_ohm_per_m": 0.021,
+    "wire_length_m": 1.0
+  },
+  "bus": {"bit_rate": 1000000, "bits_per_frame": 135, "updates_per_s": 200, "frames_per_drive": 2, "drives": 8, "sensor_frames": 2}
+}
