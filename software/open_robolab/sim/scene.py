@@ -50,10 +50,16 @@ def build_spec(gripper=GRIPPER, desk=DESK):
 
 def load_scene(gripper=GRIPPER, desk=DESK):
     """The compiled model, and its data with the arm parked and the gripper open."""
-    with warnings.catch_warnings():
-        # Newer versions of MuJoCo warn about saving models whose parts have no name prefix.
-        warnings.filterwarnings("ignore", message=".*empty prefix.*")
-        model = build_spec(gripper, desk).compile()
+    # Newer versions of MuJoCo warn that parts without a name prefix may not save
+    # correctly, and also write that to a log file in the working folder.
+    handler = mujoco.get_mju_user_warning()
+    mujoco.set_mju_user_warning(lambda message: None)
+    try:
+        with warnings.catch_warnings():
+            warnings.filterwarnings("ignore", message=".*empty prefix.*")
+            model = build_spec(gripper, desk).compile()
+    finally:
+        mujoco.set_mju_user_warning(handler)
     data = mujoco.MjData(model)
     reset(model, data)
     return model, data
