@@ -41,7 +41,7 @@ The margins use the maker's 24 V torque-speed graphs, read by eye to within abou
 
 - **Why this motor:** the 23HE22-2804S has the same torque, current and size as the similar [23HP22-2804S][n23p] ($18.07) and [23HS22-2804S][n23s] ($13.37), and costs $10.72.
 - **Limit its current to about 85%.** At full current and 36:1, a blocked shoulder pushes with 36 to 45 N·m, which can pass the connector's [40 N·m](connector-requirements.md#loads). At 85% it pushes with 30 to 38 N·m. The margins above include this limit.
-- **Make the last stage's teeth wider,** about 30 mm instead of [18 mm](gearbox-comparison.md#tooth-strength). A blocked shoulder then loads them to about 21 to 26 MPa. Printed gears have survived 18 MPa for hours and failed at 63 MPa, so this is acceptable for a short time only. The driver should cut power when a joint is blocked.
+- **Make the last stage's teeth wider,** about 30 mm instead of [18 mm](gearbox-comparison.md#tooth-strength). A blocked shoulder then loads them to about 21 to 26 MPa. Printed gears have survived 18 MPa for hours and failed at 63 MPa, so this is acceptable for a short time only. The joint firmware should then [stop pushing and hold](driver-choice.md#what-happens-when-something-goes-wrong), because cutting the motor's power would drop the arm.
 - **With a [7th joint](connector-requirements.md#loads)** the margin is 1.3 at full current. The arm then moves slower or carries less.
 
 ## Elbow

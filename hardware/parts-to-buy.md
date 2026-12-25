@@ -26,6 +26,8 @@ Ask the seller about the last two. If the answer is no, choose a different motor
 
 ## Drivers
 
+The [driver choice](../docs/driver-choice.md) checks these and proposes a control board and home switches to go with them. It also lists what to do if a rear shaft can't be reached.
+
 - They mount on the back of the motor, share one CAN bus at up to 1 Mbit/s, and read the motor's position with a magnet on its rear shaft ([manual][manual]). This fits one driver per joint and the 4-contact plug in the [connector requirements](../docs/connector-requirements.md).
 - Current limits are 3.0 A and 5.2 A. That covers every chosen motor: at most 2.0 A on the NEMA-17 joints and 2.8 A at the shoulder.
 - **The rated input is 12 to 24 V, so 24 V is the top of the range.** Set the supply to 24.0 V and don't turn it up. Check for voltage spikes when the arm brakes, in the single-joint test.

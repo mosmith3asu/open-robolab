@@ -6,6 +6,7 @@ CAD sources, print files, wiring and parts lists.
 - [`joint-loads/`](joint-loads/): the masses and motion assumed for the arm, and the script that calculates each joint's torque and speed. Explained in [the joint loads](../docs/joint-loads.md).
 - [`gearbox-comparison/`](gearbox-comparison/): the script that checks gearbox types for strength, size and ratio. Explained in [the gearbox comparison](../docs/gearbox-comparison.md).
 - [`motor-choice/`](motor-choice/): the motor and gear ratio chosen for each joint, and the script that checks them. Explained in [motors and gearing](../docs/motor-choice.md).
+- [`driver-choice/`](driver-choice/): the proposed motor drivers, control board and home switches, and the script that checks them. Explained in [motor drivers and joint sensing](../docs/driver-choice.md).
 - [`connector/`](connector/): the inputs and script behind the common connector's requirements. Explained in [the connector requirements](../docs/connector-requirements.md).
 - [`gripper/`](gripper/): the first gripper's sizes and strength, assumed until it is designed. Explained in [the simulated scene](../docs/simulated-scene.md#gripper).
 - [`desk-layout/`](desk-layout/): where the arm, task area, leader arm and other items sit on the desk, and the script that checks them. Explained in [the desk layout](../docs/desk-layout.md).
