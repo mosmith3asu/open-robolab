@@ -8,13 +8,16 @@ version = "0.0.1"
 description = "Control and simulation of a low-cost desktop robot arm"
 license = "Apache-2.0"
 requires-python = ">=3.10"
-dependencies = ["numpy"]
+dependencies = ["mujoco>=3.3", "numpy"]
 
 [project.optional-dependencies]
 dev = ["pytest"]
 
 [tool.setuptools.packages.find]
 include = ["open_robolab*"]
+
+[tool.setuptools.package-data]
+"open_robolab.sim" = ["*.xml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
