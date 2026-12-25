@@ -1,0 +1,19 @@
+{
+  "about": "Chosen motor and gearing for each joint. Explained in docs/motor-choice.md. Torque is at the motor, before gearing. Prices are single-unit list prices in USD read on 2026-12-25, without shipping. current_limit is the driver setting as a share of the motor's rated current, to protect the printed teeth.",
+  "gearbox_efficiency": 0.80,
+  "supply_v": 24,
+  "motors": {
+    "23HE22-2804S":  {"size": "NEMA-23", "holding_nm": 1.24, "current_a": 2.8, "resistance_ohm": 0.9, "inductance_mh": 2.6, "rotor_inertia_kg_m2": 2.6e-5, "mass_kg": 0.70, "price_usd": 10.72, "curve_from": "HT23-598"},
+    "17HS19-2004S1": {"size": "NEMA-17", "holding_nm": 0.59, "current_a": 2.0, "resistance_ohm": 1.6, "inductance_mh": 3.0, "rotor_inertia_kg_m2": 8.2e-6, "mass_kg": 0.39, "price_usd": 9.62, "curve_from": "HT17-275"},
+    "17HS4401":      {"size": "NEMA-17", "holding_nm": 0.40, "current_a": 1.7, "resistance_ohm": 1.5, "inductance_mh": 2.8, "rotor_inertia_kg_m2": 5.7e-6, "mass_kg": 0.22, "price_usd": null, "curve_from": "HT17-271"},
+    "17HS08-1004S":  {"size": "NEMA-17 pancake", "holding_nm": 0.16, "current_a": 1.0, "resistance_ohm": 3.7, "inductance_mh": 4.5, "rotor_inertia_kg_m2": 3.8e-6, "mass_kg": 0.14, "price_usd": 7.99, "curve_from": "HT17-268"}
+  },
+  "joints": {
+    "J1": {"motor": "17HS19-2004S1", "ratio": 8,  "gearing": "plain gear pair, 15 and 120 teeth"},
+    "J2": {"motor": "23HE22-2804S",  "ratio": 36, "current_limit": 0.6, "gearing": "two-stage printed planetary, 6:1 then 6:1"},
+    "J3": {"motor": "17HS19-2004S1", "ratio": 36, "current_limit": 0.7, "gearing": "two-stage printed planetary, 6:1 then 6:1"},
+    "J4": {"motor": "17HS4401",      "ratio": 16, "gearing": "two-stage printed planetary, 4:1 then 4:1"},
+    "J5": {"motor": "17HS08-1004S",  "ratio": 36, "gearing": "two-stage printed planetary, 6:1 then 6:1"},
+    "J6": {"motor": "17HS08-1004S",  "ratio": 4,  "gearing": "one printed planetary stage"}
+  }
+}

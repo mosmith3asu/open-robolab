@@ -12,7 +12,7 @@ Which gearbox types suit each joint, given the [joint loads](joint-loads.md). So
 - **The elbow falls a little short on a NEMA-17.** Its best margin at 0.25 m/s is 1.1 to 1.3, against our target of 1.5. See [Ratio](#ratio).
 - **Plan a brake or another way to hold the arm.** None of the recommended types can be trusted to hold it when power is lost.
 
-This is a recommendation. The motor, type and ratio for each joint are chosen in the next step.
+The motor and ratio chosen for each joint, checked with closer motor data, are in [motors and gearing](motor-choice.md). Use its margins where they differ from the ones here, which come from example motors.
 
 ## Terms
 
