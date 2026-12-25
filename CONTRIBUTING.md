@@ -1,6 +1,6 @@
 # Contributing to Open RoboLab
 
-The project is in early setup, so there is nothing to build or run yet. The [README](README.md) describes the project, and the [glossary](docs/glossary.md) defines its terms.
+The project is in early development. The simulation runs: try it with the [quick start](docs/quick-start.md), and [install it with its tests](software/README.md#install) to work on the code. The [README](README.md) describes the project, and the [glossary](docs/glossary.md) defines its terms.
 
 ## Propose a change
 
