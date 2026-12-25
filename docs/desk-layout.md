@@ -47,7 +47,7 @@ The emergency stop, screen and electronics spaces are placeholders until the sup
 What this means when you set up:
 
 - **Leave 50 mm free behind the desk.** The stretched arm passes the rear edge by 33 mm.
-- **Keep 750 mm above the desk clear** of shelves, lamps and cameras.
+- **Keep the space up to 750 mm above the desk clear** of shelves and lamps. The [scene camera](cameras.md) stands in the rear left corner, which the arm can't reach.
 - **Leave about 150 mm free to the right of the desk.** The operator's hand passes that edge.
 - **Don't stand or lean behind the arm base.** The folded arm can pass the front edge by 93 mm there. The operator sits to the right, behind the leader arm.
 - **Keep hands off the leader arm's side of the sweep when the arm runs by itself.** The leader arm's reach and the arm's sweep overlap on this desk. They only stay apart while the arm follows the leader.
@@ -63,8 +63,9 @@ The arm's [full joint limits](joint-layout.md#joints) would let it reach the ope
 | J3 | 20 to 135 | 32 to 129 |
 | J4 | ±90 | 0 |
 | J5 | 0 to 110 | 22 to 88 |
-| J6 | ±180 | 0 |
+| J6 | ±120 | 0 |
 
+- J6 stops at ±120° so that the [wrist camera](cameras.md#wrist-camera) can't hit the forearm. That still covers every direction for a two-finger gripper, which looks the same after half a turn.
 - They belong in the config file, so that another desk can use others.
 - Teleoperation must also stop the arm when it falls more than 20° behind the leader's base turn.
 
@@ -104,4 +105,5 @@ What the check leaves out:
 
 - **The link sizes are estimates,** the same ones as in the [joint layout](joint-layout.md#how-it-was-checked). Held objects, wiring and the base plate aren't included.
 - **The leader arm isn't designed yet.** The check assumes half the arm's scale, the same joints and limits, and a hand of 50 mm radius.
-- **Cameras and lights** have no positions yet.
+- **Cameras** aren't part of this check. They have [their own](cameras.md#how-it-was-checked).
+- **Lights** have no positions yet.
