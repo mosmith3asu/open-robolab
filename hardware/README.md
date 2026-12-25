@@ -8,4 +8,4 @@ CAD sources, print files, wiring and parts lists.
 - [`motor-choice/`](motor-choice/): the motor and gear ratio chosen for each joint, and the script that checks them. Explained in [motors and gearing](../docs/motor-choice.md).
 - [`connector/`](connector/): the inputs and script behind the common connector's requirements. Explained in [the connector requirements](../docs/connector-requirements.md).
 - [Parts on hand](parts-on-hand.md): motors, electronics and other parts already available for the build.
-- [Parts to buy](parts-to-buy.md): candidate drivers and power supply with prices. Provisional until the motors are chosen.
+- [Parts to buy](parts-to-buy.md): candidate motors, drivers and power supply with prices. Not ordered.
