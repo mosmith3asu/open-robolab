@@ -32,6 +32,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Draw the full testbed and check the layout tables: `python hardware/testbed-diagram/draw_testbed.py`. Needs `numpy` and `matplotlib`.
 - Check the motor drivers, control board and home switches: `python hardware/driver-choice/check_driver_choice.py`. Needs only Python.
 - Check the shoulder test joint and redraw its section: `python hardware/test-joint/check_test_joint.py`. Needs `numpy` and `matplotlib`.
+- Rebuild the print files of the shoulder test joint after changing its sizes: `uv run --python 3.12 --with build123d==0.15.0 --with matplotlib python hardware/test-joint/test_joint_model.py`. Check them with `check_test_joint_model.py` in the same folder, run the same way.
 - Check that module inputs and outputs fit together: `python docs/module-io/check_module_io.py`. Add `--write` to refresh the tables in `docs/module-io.md`.
 - Draw the block diagram and check it against the module list: `python docs/block-diagram/draw_block_diagram.py`. Needs `matplotlib`.
 - Install the Python package: `pip install -e "software[dev]"`. Test it: `pytest software`.

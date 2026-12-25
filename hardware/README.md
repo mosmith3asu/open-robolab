@@ -13,4 +13,4 @@ CAD sources, print files, wiring and parts lists.
 - [`cameras/`](cameras/): where the cameras go, and the script that checks what they see. Explained in [the cameras](../docs/cameras.md).
 - [`supporting-hardware/`](supporting-hardware/): the supporting hardware's sizes and positions, the budget, and the script that checks them. Explained in [supporting hardware](../docs/supporting-hardware.md).
 - [`testbed-diagram/`](testbed-diagram/): the script that draws the full testbed from the files above. Shown in [the testbed diagram](../docs/testbed.md).
-- [`test-joint/`](test-joint/): the proposed sizes of the single shoulder joint to be tested first, and the script that checks and draws it. Explained in [the shoulder test joint](../docs/test-joint.md).
+- [`test-joint/`](test-joint/): the single shoulder joint to be tested first: its sizes, 3D model, print files and the scripts that check them. Explained in [the shoulder test joint](../docs/test-joint.md).

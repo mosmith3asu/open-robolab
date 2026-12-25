@@ -1,4 +1,4 @@
-"""Check the proposed shoulder test joint and draw it.
+"""Check the shoulder test joint and draw it.
 
 Reads test_joint.json. Checks that the gears can be assembled, that parts clear
 each other, that every printed part fits the bed, and estimates the stress in
@@ -90,8 +90,10 @@ def space():
              math.sqrt(ORBIT ** 2 + R["output_bolts"] ** 2 - 2 * ORBIT * R["output_bolts"] * math.cos(math.radians(15)))
              - p["diameter"] / 2 - nut, 1)
     at_least("output nuts inside the journal", b["output"]["bore"] / 2 - R["output_bolts"] - nut, 2)
-    span = S["carrier 2 front plate"][1] - S["carrier 2 rear plate"][0]
-    check("stage 2 pins span both plates", span == p["stage_2_length"], f"{span} mm")
+    pin_0 = p["stage_2_from"]
+    pin_1 = pin_0 + p["stage_2_length"]
+    at_least("stage 2 pins inside the rear plate", S["carrier 2 rear plate"][1] - pin_0, 4)
+    at_least("stage 2 pins inside the front plate", pin_1 - S["carrier 2 front plate"][0], 4)
     check("stage 1 pins fit", S["carrier 1"][1] - S["planets 1"][0] >= p["stage_1_length"],
           f"{S['carrier 1'][1] - S['planets 1'][0]} mm for {p['stage_1_length']} mm")
     at_least("housing wall around the output bearings", R["housing_barrel"] - b["output"]["outside"] / 2, 5)
@@ -149,7 +151,7 @@ def strength():
             check(f"sun teeth, {stage}, {load} {torque:g} N*m", stress <= limit,
                   f"{stress:.1f} MPa, limit {limit:g}, {force:.0f} N on a tooth")
         pin = torque * 1000 / n / ORBIT * LOAD_SHARE
-        plate = S["carrier 2 rear plate"][1] - S["carrier 2 rear plate"][0]
+        plate = S["carrier 2 rear plate"][1] - D["pins_mm"]["stage_2_from"]
         print(f"        planet pin {pin:.0f} N, pressing on the plastic with {pin / 2 / (D['pins_mm']['diameter'] * plate):.1f} MPa")
         twist = 16 * torque * 1000 / STAGE / math.sqrt(EFFICIENCY) / (math.pi * (2 * SUN_ROOT) ** 3)
         print(f"        sun 2 twisting stress {twist:.1f} MPa, before its steel core bolt")
@@ -262,7 +264,7 @@ def draw_section(ax):
     for r0, r1, span in ((3.175, 5, (2, 12)), (3.175, 11, (12, 14))):
         box(span, r0, r1, "#bdbdbd")
     ax.add_patch(Rectangle((20, ORBIT - pin), 20, 2 * pin, fc=C["steel"], ec="#222", lw=0.8))
-    ax.add_patch(Rectangle((41, ORBIT - pin), 45, 2 * pin, fc=C["steel"], ec="#222", lw=0.8))
+    ax.add_patch(Rectangle((43, ORBIT - pin), 40, 2 * pin, fc=C["steel"], ec="#222", lw=0.8))
     ax.add_patch(Rectangle((38, -2.5), 40, 5, fc=C["steel"], ec="#222", lw=0.8))
     ax.add_patch(Rectangle((80, -R["output_bolts"] - 2.5), 40, 5, fc=C["steel"], ec="#222", lw=0.8))
     ax.plot([-90, 140], [0, 0], color="#c00", lw=0.7, ls="-.")
