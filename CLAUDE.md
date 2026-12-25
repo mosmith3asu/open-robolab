@@ -43,6 +43,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Run the teleoperation demo: `python -m open_robolab.teleoperation`. Needs `pip install -e software` and a screen. Add `--record` to offer recording, and `--vla-tasks` for the VLA's numbered scenes.
 - Steer a simulated arm with a gamepad or the keyboard: `python -m open_robolab.motion_control`. Needs `pip install -e software`.
 - Play back recorded sessions on the simulated arm: `python -m open_robolab.playback <folder>`. Recording and playback need `pip install -e "software[record]"` (up to 6 GB, Python 3.12 to 3.14).
+- Check recorded sessions of the VLA's tasks before training: `python -m open_robolab.check_sessions <folder>`. Needs the same install as recording.
 - Watch a simulated arm in the web browser: `python -m open_robolab.viewer`. Needs `pip install -e software`.
 - Try the gamepad and keyboard in a window: `python -m open_robolab.gamepad_input`. Needs `pip install -e software` and a screen.
 
