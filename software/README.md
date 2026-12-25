@@ -16,6 +16,7 @@ Python package for the simulation, control, teleoperation and demos.
 - [`open_robolab/teleoperation.py`](open_robolab/teleoperation.py): the teleoperation demo. Run it with `python -m open_robolab.teleoperation`. It starts through [`open_robolab/launcher.py`](open_robolab/launcher.py), which every demo uses. Explained in [the teleoperation demo](../docs/teleoperation.md).
 - [`open_robolab/tasks.py`](open_robolab/tasks.py): the tasks, commands and numbered scenes for the VLA. Explained in [VLA tasks](../docs/vla-tasks.md).
 - [`scripts/check_vla.py`](scripts/check_vla.py): measures whether your graphics card can run the VLA. Explained in [the graphics card check](../docs/vla-check.md).
+- [`open_robolab/check_sessions.py`](open_robolab/check_sessions.py): says which recorded sessions of these tasks are good enough to train on. Explained in [the session check](../docs/session-check.md).
 - [`open_robolab/kinematics.py`](open_robolab/kinematics.py): converts joint angles to the gripper's pose and back. It checks joint limits, but not whether the arm touches the desk or itself.
 - [`open_robolab/collisions.py`](open_robolab/collisions.py): checks whether a pose or motion makes the arm touch the desk, its clamps or itself. Explained in [the collision check](../docs/collision-check.md).
 

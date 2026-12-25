@@ -64,13 +64,23 @@ def load_session(folder, number: int = -1) -> Session:
     count = count_sessions(folder)
     if not -count <= number < count:
         raise PlaybackError(f"there is no session {number}. {folder} holds {count}, counted from 0")
+    return split_sessions(open_dataset(folder, [number % count]))[0]
+
+
+def open_dataset(folder, numbers=None):
+    """The folder as a LeRobotDataset, with only the sessions in `numbers` if given."""
     try:
         from lerobot.datasets.lerobot_dataset import LeRobotDataset
     except ImportError as error:
         raise PlaybackError(f"{MISSING} ({error})") from None
-    number %= count
-    dataset = LeRobotDataset(f"local/{Path(folder).name}", root=folder, episodes=[number], download_videos=False)
+    return LeRobotDataset(f"local/{Path(folder).name}", root=folder, episodes=numbers, download_videos=False)
+
+
+def split_sessions(dataset) -> list[Session]:
+    """All sessions that were opened, in order, without their pictures."""
     rows = dataset.hf_dataset.with_format("numpy")
+    owner = np.array(rows["episode_index"])
+    position, command = (np.stack(rows[name]).astype(float) for name in ("observation.state", "action"))
     names = dataset.meta.features["action"]["names"]
     objects = {}
     if "object_poses" in dataset.meta.features:
@@ -78,14 +88,14 @@ def load_session(folder, number: int = -1) -> Session:
         columns = dataset.meta.features["object_poses"]["names"]
         for at in range(0, len(columns), 7):
             objects[columns[at].removesuffix(".x_m")] = poses[:, at:at + 3], poses[:, at + 3:at + 7]
-    return Session(
-        task=dataset.meta.episodes[number]["tasks"][0],
+    return [Session(
+        task=dataset.meta.episodes[int(number)]["tasks"][0],
         rows_per_s=dataset.fps,
         joint_names=tuple(name.removesuffix("_rad") for name in names[:-1]),
-        position=np.stack(rows["observation.state"]).astype(float),
-        command=np.stack(rows["action"]).astype(float),
-        objects=objects,
-    )
+        position=position[owner == number],
+        command=command[owner == number],
+        objects={name: (place[owner == number], turn[owner == number]) for name, (place, turn) in objects.items()},
+    ) for number in np.unique(owner)]
 
 
 def put_objects_back(arm, session: Session) -> None:

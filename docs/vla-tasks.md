@@ -35,6 +35,7 @@ python -m open_robolab.teleoperation --vla-tasks --record
 
 - **Only finished tasks are saved.** Before *Done*, Enter doesn't save.
 - **Stop whenever you like.** The next start with the same folder goes on with the next scene. Recordings go to `recordings/vla-tasks`, or to the folder you name after `--record`.
+- **Check your recordings** with `python -m open_robolab.check_sessions`, first after four scenes. It says which to [record again](session-check.md).
 - **Record 48 scenes to begin with,** 12 of each kind below. LeRobot [recommends about 50][smolvla] as a starting point for [SmolVLA](vla-model.md), the VLA chosen here, and found 25 too few. Two commands may need more.
 - **`--scene 7`** starts with scene 7. Without `--record`, a reset after *Done* leads to the next scene.
 
