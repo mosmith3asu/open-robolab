@@ -1,0 +1,21 @@
+name: Mac timing (temporary)
+on:
+  push:
+    branches: [claude/project-thread-a9f7f9]
+    paths: [".github/workflows/mac-timing.yml"]
+permissions:
+  contents: read
+jobs:
+  timing:
+    runs-on: macos-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - run: python .github/mac_timing.py
+      - run: |
+          pip install -q ./software
+          sysctl -n machdep.cpu.brand_string hw.ncpu; uptime
+          python .github/mac_timing.py arm

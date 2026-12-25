@@ -1,9 +1,12 @@
 # Installs the package on each system and tests it there. See software/README.md.
+# In a private repository each run uses the account's included minutes, and Macs cost ten times as much as Linux.
 name: Test installation
 
 on:
   push:
-    branches: [claude/project-thread-a9f7f9]
+    branches: [main]
+    paths: ["software/**", "hardware/**", ".github/workflows/test-install.yml"]
+  workflow_dispatch:
 
 permissions:
   contents: read
