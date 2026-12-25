@@ -27,5 +27,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 
 - Check the joint layout and redraw its plot: `python hardware/joint-layout/check_layout.py`. Needs `numpy` and `matplotlib`; `mujoco` is optional.
 - Check the desk layout and redraw its plot: `python hardware/desk-layout/check_desk_layout.py`. Needs `numpy` and `matplotlib`.
+- Check the cameras and redraw their views: `python hardware/cameras/check_cameras.py`. Needs `numpy` and `matplotlib`.
+- Check the supporting hardware and add up the budget: `python hardware/supporting-hardware/check_supporting_hardware.py`. Needs `numpy`.
 
 Add build, test and run commands here when they exist.

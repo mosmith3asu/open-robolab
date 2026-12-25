@@ -1,5 +1,5 @@
 {
-  "about": "Sizes and positions of the supporting hardware. SI units, in the arm's base frame of ../desk-layout/desk_layout.json. Explained in docs/supporting-hardware.md. 'fixed' items must fit inside the desk's edges unless listed in 'may_overhang'. A zone below -0.040 hangs under a 40 mm desktop.",
+  "about": "Sizes and positions of the supporting hardware. SI units, in the arm's base frame of ../desk-layout/desk_layout.json. Explained in docs/supporting-hardware.md. 'replaces' maps the layout's zones to the ones here. Items must fit inside the desk's edges unless listed in 'may_overhang'. A zone below -0.040 hangs under a 40 mm desktop.",
   "zones": {
     "emergency stop":     {"min_m": [-0.100, -0.420, 0.0],    "max_m": [-0.020, -0.340, 0.100]},
     "power box":          {"min_m": [-0.020, 0.125, -0.110],  "max_m": [0.110, 0.445, -0.040]},

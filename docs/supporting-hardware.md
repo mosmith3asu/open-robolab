@@ -40,7 +40,7 @@ Every part counts at full price, including parts already on hand. The computer a
 | Lamp and bulb | $25.98 | $25.98 | [Lamp][lamp] and [bulbs][bulb] |
 | **Mounts and light** | **$43.92** | **$43.92** | |
 | **Leader arm** | **$56.80** | **$35.00** | The parts cost of [U-Arm][uarm] with seven sensed axes. Cap: our estimate with [potentiometers][pots] |
-| **Cameras and mounts** | **$97.00** | **$68.00** | $59 for the scene camera and $38 for the wrist camera, from the camera choice. Cap: a homemade post, and one USB extension fewer |
+| **Cameras and mounts** | **$97.00** | **$68.00** | $59 for the scene camera and $38 for the wrist camera, from [the cameras](cameras.md). Cap: a homemade post, and one USB extension fewer |
 | **Total** | **$666.57** | **$535.01** | |
 
 - **$400 covers the arm alone,** with its power, safety parts and two clamps, and only at the caps. The leader arm, cameras and lamp, with one more clamp, add about $135.
@@ -49,7 +49,7 @@ Every part counts at full price, including parts already on hand. The computer a
 
 ## Positions and sizes
 
-Positions use the arm's base frame, as in the [desk layout](desk-layout.md#positions-and-sizes): x points away from the operator, y points left. The emergency stop, power box and monitor stand replace that layout's reserved spaces. Numbers for code are in [`supporting_hardware.json`](../hardware/supporting-hardware/supporting_hardware.json).
+Positions use the arm's base frame, as in the [desk layout](desk-layout.md#positions-and-sizes): x points away from the operator, y points left. Numbers for code are in [`supporting_hardware.json`](../hardware/supporting-hardware/supporting_hardware.json).
 
 | Item | x (mm) | y (mm) | Size, x × y × height (mm) | Gap to the moving arm (mm) |
 |---|---|---|---|---|
@@ -111,7 +111,7 @@ The stop button has to cut 24 V to the [whole arm](connector-requirements.md#ele
 
 ## Light
 
-One lamp with a 7-inch shade and an 800 lumen, 5000 K bulb, clamped to the rear edge on the right, behind the monitor, and pointed at the task area. We estimate 160 to 270 lux from the lamp alone, added to normal room light. The camera's exposure decides whether that is enough. The rear left corner is kept for the camera. Seen from there, the lamp's reflection on a flat desk falls behind the task area. A 1600 lumen bulb doubles it, for about $5 more.
+One lamp with a 7-inch shade and an 800 lumen, 5000 K bulb, clamped to the rear edge on the right, behind the monitor, and pointed at the task area. We estimate 160 to 270 lux from the lamp alone, added to normal room light. The camera's exposure decides whether that is enough. The rear left corner is kept for the [scene camera](cameras.md). Seen from there, the lamp's reflection on a flat desk falls behind the task area. A 1600 lumen bulb doubles it, for about $5 more.
 
 The [lamp's page][lamp] doesn't give its arm length. Check that its head reaches 800 mm above the desk.
 
@@ -127,7 +127,7 @@ It passed on 2026-12-25 on Linux. It tests that items don't overlap, stay clear 
 
 What it leaves out:
 
-- **Arm and leader arm shapes are estimates,** the same ones as in the [desk layout](desk-layout.md#how-it-was-checked). Cables and held objects aren't included.
+- **Arm and leader arm shapes are estimates,** the same ones as in the [desk layout](desk-layout.md#how-it-was-checked). Cables, held objects and the wrist camera aren't included, so the arm clamps' 11 mm gap may shrink.
 - **Clamp forces assume a stiff base plate** and ignore the arm's weight, which helps.
 - **Light is a simple calculation** that treats the lamp as a flat disc and assumes the shade passes 80% of the bulb's light.
 

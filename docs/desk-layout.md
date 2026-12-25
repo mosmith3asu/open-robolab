@@ -23,11 +23,11 @@ Positions are in the arm's base frame: the origin is on the desk under the J1 ax
 | Arm base plate | −100 to 100 | −100 to 100 | 200 × 200, shoulder axis at 170 | Estimate, fits a 220 mm print bed |
 | **Task area** | 150 to 290 | −150 to 150 | 140 × 300 × 100 | Set by the arm's reach |
 | Leader arm base | −60 to 60 | −670 to −550 | 120 × 120 × 85 | Estimate, half the arm's scale |
-| Emergency stop | −100 to −20 | −420 to −340 | 80 × 80 × 80 | Reserved space |
-| Screen or laptop | 320 to 500 | −750 to −480 | 180 × 270 × 450 | Reserved space |
-| Electronics | −20 to 100 | 160 to 400 | 120 × 240 × 80, **under** the desktop | Reserved space |
+| Emergency stop | −100 to −20 | −420 to −340 | 80 × 80 × 100 | [Supporting hardware](supporting-hardware.md#positions-and-sizes) |
+| Screen, the part over the desk | 410 to 500 | −750 to −400 | 90 × 350 × 450 | [Supporting hardware](supporting-hardware.md#positions-and-sizes) |
+| Electronics | −20 to 110 | 125 to 445 | 130 × 320 × 70, **under** the desktop | [Power box](supporting-hardware.md#power) |
 
-The emergency stop, screen and electronics spaces are placeholders until the supporting hardware is chosen.
+The clamps, lamp, monitor stand and power are in [supporting hardware](supporting-hardware.md), and the [cameras](cameras.md) have their own page.
 
 ## Clearances
 
@@ -38,16 +38,16 @@ The emergency stop, screen and electronics spaces are placeholders until the sup
 | Highest point of the arm | 703 mm |
 | Arm to leader arm base | 141 mm |
 | Arm to emergency stop | 44 mm |
-| Arm to screen | 49 mm |
+| Arm to screen | 40 mm |
 | Arm to the operator's hand on the leader arm, both arms in the same pose | 326 mm |
 | Same, with the leader's base turn 20° ahead | 271 mm |
 | Operator's hand on the leader arm to the emergency stop | 12 mm |
-| Operator's hand on the leader arm to the screen | 24 mm |
+| Operator's hand on the leader arm to the screen | 114 mm |
 
 What this means when you set up:
 
 - **Leave 50 mm free behind the desk.** The stretched arm passes the rear edge by 33 mm.
-- **Keep 750 mm above the desk clear** of shelves, lamps and cameras.
+- **Keep the space up to 750 mm above the desk clear** of shelves and lamps. The [scene camera](cameras.md) stands in the rear left corner, which the arm can't reach.
 - **Leave about 150 mm free to the right of the desk.** The operator's hand passes that edge.
 - **Don't stand or lean behind the arm base.** The folded arm can pass the front edge by 93 mm there. The operator sits to the right, behind the leader arm.
 - **Keep hands off the leader arm's side of the sweep when the arm runs by itself.** The leader arm's reach and the arm's sweep overlap on this desk. They only stay apart while the arm follows the leader.
@@ -63,8 +63,9 @@ The arm's [full joint limits](joint-layout.md#joints) would let it reach the ope
 | J3 | 20 to 135 | 32 to 129 |
 | J4 | ±90 | 0 |
 | J5 | 0 to 110 | 22 to 88 |
-| J6 | ±180 | 0 |
+| J6 | ±120 | 0 |
 
+- J6 stops at ±120° so that the [wrist camera](cameras.md#wrist-camera) can't hit the forearm. That still covers every direction for a two-finger gripper, which looks the same after half a turn.
 - They belong in the config file, so that another desk can use others.
 - Teleoperation must also stop the arm when it falls more than 20° behind the leader's base turn.
 
@@ -78,7 +79,7 @@ The arm's [full joint limits](joint-layout.md#joints) would let it reach the ope
 
 ## Clamping the base
 
-The largest calculated shoulder load is 13.0 N·m, [with heavy parts](joint-loads.md#result). With the clamps 180 mm behind the front of the plate, they must hold about 72 N in total. At the [connector's 40 N·m limit](connector-requirements.md), that is 222 N. This ignores the arm's own weight, which helps.
+The largest calculated shoulder load is 13.0 N·m, [with heavy parts](joint-loads.md#result). With the clamps 180 mm behind the front of the plate, they must hold about 72 N in total. At the [connector's 40 N·m limit](connector-requirements.md), that is 222 N. One clamp alone can carry [most of it](supporting-hardware.md#clamps) when the arm turns sideways. This ignores the arm's own weight, which helps.
 
 ## Limits of this layout
 
@@ -104,4 +105,5 @@ What the check leaves out:
 
 - **The link sizes are estimates,** the same ones as in the [joint layout](joint-layout.md#how-it-was-checked). Held objects, wiring and the base plate aren't included.
 - **The leader arm isn't designed yet.** The check assumes half the arm's scale, the same joints and limits, and a hand of 50 mm radius.
-- **Cameras and lights** have no positions yet.
+- **Cameras** aren't part of this check. They have [their own](cameras.md#how-it-was-checked).
+- **The lamp, clamps and monitor stand** are checked in [supporting hardware](supporting-hardware.md#how-it-was-checked).
