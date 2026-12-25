@@ -6,62 +6,62 @@ The choices are in [`drives.json`](../hardware/motor-choice/drives.json). Motor 
 
 ## Result
 
-| Joint | Motor | Gearing | Ratio | Margin, matching graph | Margin, weaker graph |
+| Joint | Motor | Gearing | Ratio | Margin | Cross-check |
 |---|---|---|---|---|---|
-| J1 Base turn | [17HS19-2004S1][m19], NEMA-17 | Plain gear pair, 15 and 120 teeth | 8:1 | 1.6 | 1.4 |
-| **J2 Shoulder** | **[23HE22-2804S][n23], NEMA-23** | Two-stage planetary | 36:1 | 1.6 | 1.6 |
-| J3 Elbow | [17HS19-2004S1][m19], NEMA-17 | Two-stage planetary | 36:1 | **1.2** | **0.95** |
-| J4 Forearm roll | 17HS4401, NEMA-17 | Two-stage planetary | 16:1 | 2.2 | 1.7 |
-| J5 Wrist pitch | [17HS08-1004S][m08], pancake NEMA-17 | Two-stage planetary | 36:1 | 1.6 | 1.7 |
-| J6 Tool roll | [17HS08-1004S][m08], pancake NEMA-17 | One planetary stage | 4:1 | 2.2 | 2.2 |
+| J1 Base turn | [17HS19-2004S1][m19], NEMA-17 | Plain gear pair, 15 and 120 teeth | 8:1 | 1.8 | 1.4 |
+| **J2 Shoulder** | **[23HE22-2804S][n23], NEMA-23** | Two-stage planetary | 36:1 | 1.7 | 1.7 |
+| J3 Elbow | [17HS19-2004S1][m19], NEMA-17 | Two-stage planetary | 36:1 | **1.1** | **0.95** |
+| J4 Forearm roll | 17HS4401, NEMA-17 | Two-stage planetary | 16:1 | 2.0 | 1.7 |
+| J5 Wrist pitch | [17HS08-1004S][m08], pancake NEMA-17 | Two-stage planetary | 36:1 | 2.3 | 1.7 |
+| J6 Tool roll | [17HS08-1004S][m08], pancake NEMA-17 | One planetary stage | 4:1 | 1.9 | 2.2 |
 
-*Margin* is the motor's torque divided by the torque it needs. Below 1 the motor stalls, and we aim for 1.5. This table is for the full 0.75 kg at 0.25 m/s, on 24 V, with the heavy part masses and an 80% efficient gearbox. With the middle masses, the shoulder has 2.0 and the elbow 1.5 (1.2 on the weaker graph).
+*Margin* is the motor's torque divided by the torque it needs. Below 1 the motor stalls, and we aim for 1.5. This table is for the full 0.75 kg at 0.25 m/s, on 24 V, with the heavy part masses and an 80% efficient gearbox. With the middle masses, the shoulder has 2.0 and the elbow 1.3. *Margin* uses the maker's torque graph. The *cross-check* uses a weaker graph of a similar motor.
 
-- **The arm works on 24 V with one NEMA-23.** The elbow is the weakest joint. See [Elbow](#elbow).
+- **The arm works on 24 V with one NEMA-23.** The elbow is the weakest joint, and misses the target at full load and full speed. See [Elbow](#elbow).
 - **One gear design serves three joints.** J2, J3 and J5 use two 6:1 stages with the same tooth counts. The teeth and widths differ in size.
 - **Still to buy:** one 23HE22-2804S and two 17HS08-1004S. The [motors on hand](../hardware/parts-on-hand.md) cover J1, J3 and J4, with one 17HS19-2004S1 to spare.
 
 ## How good the numbers are
 
-We could not read a torque-speed graph for any chosen motor. So each one borrows the published 24 V graph of an Applied Motion motor with closely matching electrical values:
+The margins use the maker's 24 V torque-speed graphs, read by eye to within about 0.01 N·m for the small motors and 0.02 N·m for the NEMA-23:
 
-| Our motor | Holding torque (N·m) | Current (A) | Inductance (mH) | Borrowed from | Its values |
-|---|---|---|---|---|---|
-| 23HE22-2804S | 1.24 | 2.8 | 2.6 | [HT23-598][ht598], parallel | 1.12 N·m, 4.24 A, 1.4 mH |
-| 17HS19-2004S1 | 0.59 | 2.0 | 3.0 | [HT17-275][ht275], parallel | 0.55 N·m, 1.70 A, 3.2 mH |
-| 17HS4401 | 0.40 | 1.7 | 2.8 | [HT17-271][ht271], parallel | 0.37 N·m, 1.70 A, 3.0 mH |
-| 17HS08-1004S | 0.16 | 1.0 | 4.5 | [HT17-268][ht268], parallel | 0.22 N·m, 1.34 A, 2.5 mH |
+| Our motor | Graph | Similar motor for the cross-check |
+|---|---|---|
+| 23HE22-2804S | [Maker's][g23] | [HT23-598][ht598] |
+| 17HS19-2004S1 | [Maker's][g19] | [HT17-275][ht275] |
+| 17HS4401 | None. Uses the [17HS16-2004S1's][g16], scaled down by holding torque | [HT17-271][ht271] |
+| 17HS08-1004S | [Maker's][g08], at only 0.65 A | [HT17-268][ht268] |
 
-- **The elbow motor's match is the closest.** Its rotor inertia is the same too, 82 g·cm².
-- **Two graphs for the same motor differ.** The maker published one with its [STR2 drive][str2] and one with its [STR4 drive][str4]. At 10 turns per second, the HT17-275 gives 0.28 N·m in one and 0.22 N·m in the other. The STR4 graph also covers an older version of the motor. The table shows both, as *matching* and *weaker*.
-- **Adjustment:** a motor with more inductance times current loses torque sooner, so its speed axis is shrunk by that ratio. Torque is scaled down when our motor holds less, and never scaled up.
-- **Graphs were read by eye,** to within about 1 oz-in (0.007 N·m) for the NEMA-17 motors and 3 oz-in (0.02 N·m) for the NEMA-23.
-- **The maker lists a torque graph for the 17HS19-2004S1 and the 17HS08-1004S.** Read those before the first joint test.
+- **The elbow motor's graph stops at 12.5 turns per second,** but the elbow needs 17.4 at 0.25 m/s. We assume that torque keeps falling in step with speed, which gives 0.17 N·m there. This is the least certain margin in the table.
+- **Torque dips near 1 turn per second** on the NEMA-17 graphs, from 0.43 to 0.30 N·m for the 17HS19-2004S1. The graphs were made in half steps. Finer steps usually smooth this out, but we haven't checked it.
+- **The similar motors** are from Applied Motion, with close electrical values. Their graphs come from the [STR2][str2] and [STR4][str4] drive manuals, and we use the weaker one for each motor. The speed axis is shrunk for a motor with more inductance times current.
+- **The two makers' graphs agree within about 15% at the shoulder and elbow,** which gives a feel for how far off these numbers can be.
 
 ## Shoulder
 
 - **Why this motor:** the 23HE22-2804S has the same torque, current and size as the similar [23HP22-2804S][n23p] ($18.07) and [23HS22-2804S][n23s] ($13.37), and costs $10.72.
-- **Limit its current to about 60%.** At full current and 36:1, a blocked shoulder pushes with 36 to 45 N·m, over the connector's [40 N·m](connector-requirements.md#loads) and about three times what the [18 mm wide teeth](gearbox-comparison.md#tooth-strength) are sized for. At 60% it pushes with 21 to 27 N·m, about twice that size. The margins above include this limit.
-- **Make the last stage's teeth wider as well,** about 30 mm instead of 18 mm. That brings a blocked shoulder's stress close to the 15 to 18 MPa that printed gears have survived for hours.
-- **With a [7th joint](connector-requirements.md#loads)** the margin is 1.4, or 1.2 on the weaker graph. The arm then moves slower or carries less.
+- **Limit its current to about 85%.** At full current and 36:1, a blocked shoulder pushes with 36 to 45 N·m, which can pass the connector's [40 N·m](connector-requirements.md#loads). At 85% it pushes with 30 to 38 N·m. The margins above include this limit.
+- **Make the last stage's teeth wider,** about 30 mm instead of [18 mm](gearbox-comparison.md#tooth-strength). A blocked shoulder then loads them to about 21 to 26 MPa. Printed gears have survived 18 MPa for hours and failed at 63 MPa, so this is acceptable for a short time only. The driver should cut power when a joint is blocked.
+- **With a [7th joint](connector-requirements.md#loads)** the margin is 1.3 at full current. The arm then moves slower or carries less.
 
 ## Elbow
 
-Margin at the elbow for the full payload, at 36:1 with the current limited to 70%:
+Margin at the elbow for the full payload, at 36:1 with the current limited to 80%:
 
-| Tool speed (m/s) | Middle masses | Heavy masses | Heavy masses, weaker graph |
+| Tool speed (m/s) | Middle masses | Heavy masses | Heavy masses, cross-check |
 |---|---|---|---|
-| **0.25** | 1.50 | 1.23 | 0.95 |
-| 0.22 | 1.73 | 1.42 | 1.14 |
-| 0.20 | 1.89 | 1.54 | 1.27 |
-| 0.15 | 2.03 | 1.70 | 1.39 |
-| 0.10 | 2.11 | 1.77 | 1.54 |
+| **0.25** | 1.32 | 1.08 | 0.95 |
+| 0.22 | 1.50 | 1.23 | 1.14 |
+| 0.20 | 1.65 | 1.35 | 1.27 |
+| 0.18 | 1.84 | 1.50 | 1.33 |
+| 0.15 | 1.90 | 1.59 | 1.39 |
 
-- **0.25 m/s is realistic if the parts come out near the middle masses.** If they come out heavy, about 0.20 m/s keeps the target margin.
-- **This is only for the full 0.75 kg.** Lighter objects leave more margin.
-- **The weak spot is the working area close to the base,** where the elbow turns fastest. A higher ratio doesn't help there.
-- **Gearbox losses matter as much as the motor.** With heavy masses at 0.25 m/s, a 65% efficient gearbox gives 1.0 and a 90% one gives 1.4.
-- **At 70% current,** a blocked elbow pushes with 12 to 15 N·m. Its teeth were sized for 6.2 N·m, so make them about twice as wide, 28 mm.
+- **The top speed is 0.25 m/s, and the arm slows down with heavy loads when it has to.** This is the [owner's choice](decisions.md). With the full 0.75 kg, the target margin allows about 0.22 m/s if the parts come out near the middle masses, and 0.18 m/s if they come out heavy.
+- **Lighter objects leave more margin.**
+- **The weak spot is the working area close to the base,** where the elbow turns fastest. No ratio from 20:1 to 45:1 does better than 1.14 with heavy masses at 0.25 m/s.
+- **36:1 or 25:1?** They are nearly equal at full speed. The higher ratio is better when the arm is stretched out, sinks more slowly without power, and shares the shoulder's design.
+- **Gearbox losses matter as much as the motor.** With heavy masses at 0.25 m/s, a 65% efficient gearbox gives 0.9 and a 90% one gives 1.2.
+- **At 80% current,** a blocked elbow pushes with 14 to 17 N·m. Its teeth were sized for 6.2 N·m, so make them about twice as wide, 28 mm.
 
 ## Wrist
 
@@ -105,13 +105,13 @@ Single-unit prices without shipping. The [testbed budget](spec.md#testbed-system
 
 | Joint | Motor's rated current per phase (A) | Driver setting (A) |
 |---|---|---|
-| J1, J3 | 2.0 | J1 2.0, J3 1.4 |
-| J2 | 2.8 | 1.7, or 2.8 with a 7th joint |
+| J1, J3 | 2.0 | J1 2.0, J3 1.6 |
+| J2 | 2.8 | 2.4, or 2.8 with a 7th joint |
 | J4 | 1.7 | 1.7 |
 | J5, J6 | 1.0 | 1.0 |
 
 - **All six motors fit the provisional drivers,** which allow 3.0 A on the NEMA-17 joints and 5.2 A on the NEMA-23.
-- **The arm needs about 7 A from the 24 V supply** with every joint and the gripper at full load. That is 48 W of motor heat at these settings, plus 72 W of motion, 40 W for the gripper and 8 W of electronics, taken from the [connector's power estimate](connector-requirements.md#power-estimate). It is below the 8.0 A planned there.
+- **The arm needs about 7.3 A from the 24 V supply** with every joint and the gripper at full load. That is 55 W of motor heat at these settings, plus 72 W of motion, 40 W for the gripper and 8 W of electronics, taken from the [connector's power estimate](connector-requirements.md#power-estimate). It is below the 8.0 A planned there.
 - **The drivers read a magnet on the motor's rear shaft end.** Check that each motor has a reachable one before ordering. None of the shop pages settles it.
 
 ## How it was checked
@@ -126,9 +126,9 @@ It ran on 2026-12-25 on Linux, and prints every margin, stall torque and sinking
 
 What it leaves out or assumes:
 
-- **Real torque-speed graphs, gearbox efficiency and part masses.** All three can move the elbow margin by 20% or more.
-- **Rotor inertia** comes from the maker only for the 17HS19-2004S1. The others use their matching motor's value.
-- **Current limits** assume that torque falls in step with current.
+- **Measured motor torque, gearbox efficiency and part masses.** All three can move the elbow margin by 20% or more.
+- **Rotor inertia** comes from the maker for the 23HE22-2804S and 17HS19-2004S1. The others use their matching motor's value.
+- **Current limits** assume that low-speed torque falls in step with current. The drivers may state current differently from the motor maker, so check that when setting them.
 - **Heat.** Motors get hot next to printed parts. The lower current helps, but nobody has checked it here.
 - **Most shop pages were read through a summarizing fetch tool.** Check the price and rear shaft before ordering.
 
@@ -146,3 +146,7 @@ What it leaves out or assumes:
 [ht268]: https://s3.amazonaws.com/applied-motion-pdf/HT17-268.pdf
 [str2]: https://appliedmotion.s3.amazonaws.com/STR2-Hardware-Manual-920-0059C.pdf
 [str4]: https://applied-motion.s3.amazonaws.com/documents/Manuals/STR4-8%20Hardware%20Manual%20920-0030L_0.pdf
+[g23]: https://files.omc-stepperonline.com/23HE22-2804S_Torque_Curve.pdf
+[g19]: https://files.omc-stepperonline.com/17HS19-2004S1_Torque_Curve.pdf
+[g16]: https://files.omc-stepperonline.com/17HS16-2004S1_Torque_Curve.pdf
+[g08]: https://files.omc-stepperonline.com/17HS08-1004S_Torque_Curve.pdf
