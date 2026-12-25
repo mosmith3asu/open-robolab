@@ -15,3 +15,5 @@ CLAUDE.local.md
 *.safetensors
 outputs/
 recordings/
+# Rebuilt by test_joint_model.py
+hardware/test-joint/*.step
