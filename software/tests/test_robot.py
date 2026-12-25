@@ -47,10 +47,10 @@ class TestWiredArm(RobotArmContract):
 def test_real_time_arm_keeps_the_computers_clock():
     with NoPhysicsArm(example_description()) as arm:
         make_ready(arm)
-        start_s = time.monotonic()
+        start_s = time.perf_counter()
         state = hold(arm, 0.5)
-        assert time.monotonic() - start_s >= 0.5
-        assert abs(state.time_s - time.monotonic()) < 0.1
+        assert time.perf_counter() - start_s >= 0.5
+        assert abs(state.time_s - time.perf_counter()) < 0.1
 
 
 def test_other_threads_can_read_while_one_loop_runs():

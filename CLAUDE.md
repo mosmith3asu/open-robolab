@@ -36,6 +36,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Rebuild the simulated arm after a change to the layout, masses or motors: `python software/scripts/build_arm_model.py`. Needs `numpy`.
 - Rebuild the arm model and the testbed settings after a change to the data files in `hardware/`: `python software/scripts/build_arm_model.py` and `python software/scripts/build_settings.py`. Both need `numpy`.
 - Rebuild the simulated gripper and desk after a change to the gripper, layout, masses or desk: `python software/scripts/build_scene.py`. Needs only Python.
+- Move every simulated joint and time the updates: `python -m open_robolab.sim.check_arm`. Needs the installed package.
 - Lift an object in the simulation: `python software/scripts/lift_object.py`. Needs the installed package.
 - Check a settings file: `python -m open_robolab.settings my_testbed.json`. Needs the installed package.
 

@@ -7,7 +7,7 @@ The code is in [`robot.py`](../software/open_robolab/robot.py). It carries signa
 ## Result
 
 - **One class, `RobotArm`.** The simulated testbed (S3) and the real arm driver (S4) each fill it in.
-- **The same tests run on every arm.** Today they pass on a simulated arm without physics and on a [stand-in for the real one](#how-it-was-checked). No real arm exists yet.
+- **The same tests run on every arm.** Today they pass on the simulated arm, [with physics](simulated-control.md) and without, and on a [stand-in for the real one](#how-it-was-checked). No real arm exists yet.
 
 ## Example
 
@@ -93,7 +93,7 @@ Joint values are arrays with one value per joint, from the base to the tool. A 7
 5. **Leaving *ready* drops the target.** The arm never goes back to an old one.
 6. **Readings never stop.** In a fault, `next_state()` keeps its pace and returns the last known angles with `position_known` false.
 7. **Calls return at once,** except `next_state()`. After a request, watch `status()`.
-8. **Time belongs to the arm.** It is the computer's `time.monotonic()` clock, unless a simulation runs faster than real time and counts its own. Take times from the readings, and don't compare two arms unless both run in real time.
+8. **Time belongs to the arm.** It is the computer's `time.perf_counter()` clock, unless a simulation runs faster than real time and counts its own. Take times from the readings, and don't compare two arms unless both run in real time.
 
 ## Not part of it
 
@@ -107,11 +107,11 @@ Subclass `RobotArm`, then test it by subclassing `RobotArmContract` from [`robot
 
 ## How it was checked
 
-- **The same tests, unchanged, pass on two arms.** One is the [simulated arm without physics](../software/open_robolab/sim/no_physics.py), with 6 and 7 joints. The other is a [stand-in for the real arm](../software/tests/wired_arm.py): its own clock, whole-number messages that arrive 8 ms late, power that can be cut, and a gripper that doesn't report its opening.
+- **The same tests, unchanged, pass on three arms.** One is the [simulated arm without physics](../software/open_robolab/sim/no_physics.py), with 6 and 7 joints. The second is the [one with physics](simulated-control.md), with and without a gripper. The third is a [stand-in for the real arm](../software/tests/wired_arm.py): its own clock, whole-number messages that arrive 8 ms late, power that can be cut, and a gripper that doesn't report its opening.
 - **The tests catch mistakes.** Breaking rule 3's speed limit, rule 5, the meaning of `position_known` or the joint order made them fail.
 
 What this leaves out:
 
 - **No real arm, motor driver or USB link was used.** The stand-in's message format, delay and homing time are made up.
 - **What the drivers do when messages stop is unknown.** Rule 2 has to be checked when they are chosen.
-- **200 updates per second** held for 5 seconds on one Linux computer, without physics and with nothing else running. Windows, Mac and physics are untested.
+- **200 updates per second** held on one Linux computer, [with physics too](simulated-control.md#speed-on-your-computer). Windows and Mac are untested.

@@ -51,7 +51,7 @@ Each actuator takes a target angle in radians. Its `forcerange` is the most torq
 | J6 | 0.38 | 0.38 | 1.57 |
 
 - **The limit in the model** is the least the motor gives from standstill up to the joint's speed with the arm stretched out.
-- **The fixed limits are too generous for a fast shoulder or elbow.** Simulated control should lower them as speed rises. The last two columns are in the model as `full_speed_torque_nm` and `full_speed_rad_s`.
+- **The fixed limits are too generous for a fast shoulder or elbow.** [Simulated control](simulated-control.md#motors) lowers them as speed rises. The last two columns are in the model as `full_speed_torque_nm` and `full_speed_rad_s`.
 
 ## Other choices
 
