@@ -60,7 +60,6 @@ The finished project supports five applications, each with its own demo of equal
 | Payload | About 0.75 kg |
 | Motors | NEMA-17 as the main motor. Pancake or NEMA-14 steppers are allowed on smaller joints. Servo motors are allowed in the end effectors. |
 | Printing | Every printed part fits a 220 mm bed in PLA or PETG |
-| Parts cost | Under $400 for one arm with one gripper, at single-unit prices. Excludes printer, computer, cameras and leader arm. |
 | Footprint | Fits on a desk |
 
 ### Drivetrain
@@ -79,6 +78,7 @@ The finished project supports five applications, each with its own demo of equal
 ### Testbed system
 
 - The testbed is the whole desk setup: arm, leader arm, cameras, task area, computer, power and emergency stop.
+- **Budget:** about $400 for the whole testbed at single-unit prices, including the arm with one gripper, leader arm, cameras, lighting, mounts, power and emergency stop. The 3D printer and computer are not included.
 - Its layout and module structure are set before the simulation is built.
 - **Testbed diagram:** shows the full setup with dimensions, including camera positions.
 - **Block diagram:** shows every hardware and software module with its scope, purpose, inputs and outputs.
@@ -103,7 +103,7 @@ The finished project supports five applications, each with its own demo of equal
 
 ### Licensing
 
-- Apache 2.0 for code and CC BY 4.0 for designs.
+- Apache 2.0 for code and CC BY 4.0 for designs and documentation.
 
 ## Schedule and priorities
 
@@ -128,5 +128,5 @@ The finished project supports five applications, each with its own demo of equal
 ## Left for later
 
 - Go through the motors, sensors and parts already on hand, at the start of design.
-- Set a cost target for the leader arm.
+- Split the testbed budget between the arm, leader arm, cameras and other hardware.
 - Choose the VLA model, gearbox type for each joint, motor drivers, joint sensing and connector.

@@ -10,4 +10,4 @@ paths:
 - Every module uses the common connector. Swaps happen with the power off, using common bolts and plugs.
 - The wiring harness is one tidy bundle that may run outside the arm. It must clear every joint's full range.
 - Commit the editable CAD source with each exported print file.
-- Update the parts list and cost with every part change. The limit is $400 for one arm with one gripper.
+- Update the parts list and cost with every part change. The budget is about $400 for the whole testbed, including the leader arm and cameras.

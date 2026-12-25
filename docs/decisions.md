@@ -8,7 +8,7 @@ Add a new row at the end. Don't edit an old decision: mark it `Replaced by D-…
 | D-002 | 2026-12-23 | Target about 550 mm reach and 0.75 kg payload | Smallest option that is clearly beyond the SO-101 | Accepted, to be checked by joint load calculations |
 | D-003 | 2026-12-23 | 6 joints plus gripper, with a connector that can later take a 7th | Common industrial layout, and it tests modularity | Accepted |
 | D-004 | 2026-12-23 | Swap modules with the power off and edit a config file | Simplest and cheapest option | Accepted |
-| D-005 | 2026-12-23 | Parts for one arm with one gripper stay under $400 | Within student reach | Accepted |
+| D-005 | 2026-12-23 | Parts for one arm with one gripper stay under $400 | Within student reach | Replaced by D-020 |
 | D-006 | 2026-12-23 | First demos are teleoperation, VLA and digital twin | They cover robot learning and human-robot interaction with one data path | Accepted |
 | D-007 | 2026-12-23 | Use a small leader arm without force feedback | Standard way to collect demonstrations | Accepted |
 | D-008 | 2026-12-23 | Simulation runs on any laptop, with ROS 2 as an optional layer | Most people will only try the simulation | Accepted |
@@ -23,3 +23,6 @@ Add a new row at the end. Don't edit an old decision: mark it `Replaced by D-…
 | D-017 | 2026-12-24 | The wiring harness may run outside the arm | Bypasses the gearboxes and simplifies the design | Accepted |
 | D-018 | 2026-12-24 | Emergency stop, speed and joint limits, and defined power-loss behavior are the safety minimum | Basic protection for people and the arm | Accepted |
 | D-019 | 2026-12-24 | SI units and radians in code, millimeters in CAD | Common robotics practice, avoids unit mistakes | Set during repository setup, open to change |
+| D-020 | 2026-12-24 | The whole testbed costs about $400, including the leader arm, cameras, lighting and mounts | Owner's choice | Accepted, split between parts still to be set |
+| D-021 | 2026-12-24 | Documentation is under CC BY 4.0, like the designs | One license for everything that isn't code | Accepted |
+| D-022 | 2026-12-24 | Contributors open an issue before changing a requirement, then a pull request to `main` | Settles requirements before work is done | Accepted |
