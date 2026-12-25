@@ -71,7 +71,7 @@ Every hardware and software [module](glossary.md) of the full testbed: its one j
 | S19 | Classical control | Moves objects with planned paths and sensor feedback, without a learned model | Path planning around objects, grasp planning, correcting from tracked positions | Smooth joint motion (S6) | Later |
 
 - **Limits are checked twice on purpose.** S6 plans motion that stays inside them. F1 refuses anything outside them, even if the computer fails.
-- **S3 and S4 answer to the same [robot interface](glossary.md),** so only S2 knows which one is running.
+- **S3 and S4 answer to the same [robot interface](robot-interface.md),** so only S2 knows which one is running.
 
 ## Shared rules, not modules
 

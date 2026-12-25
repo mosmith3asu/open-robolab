@@ -129,8 +129,8 @@ W5 assumes a leader arm board that sends whole numbers. Its design may change th
 | C6 | Task text | S2 | S12, S13, S17, S18, S19 | Text, such as "pick up the red block" | None | On request |
 | C7 | Motion target | S7, S8, S12, S13, S15, S17, S18, S19 | S6 | One of: joint angles, gripper pose, gripper velocity. Plus the finger opening and the sender's name | rad, m, m/s, rad/s | 30 to 100 per second when steering, or once per move |
 | C8 | Joint command | S6 | S3, S4, S12 | Position and speed per joint, and the finger opening | rad, rad/s, m | 200 per second |
-| C9 | Joint state | S3, S4 | S6, S12, S13, S15, S16, S17, S18, S19 | Position and speed per joint, the finger opening, and whether that opening was measured | rad, rad/s, m | 200 per second |
-| C10 | Arm status | S3, S4 | S2, S6, S17 | State (off, homing, ready, fault) and the reason, per joint | None | 10 per second and on change |
+| C9 | Joint state | S3, S4 | S6, S12, S13, S15, S16, S17, S18, S19 | Position and speed per joint, whether the position is known, the finger opening, and whether that opening was measured | rad, rad/s, m | 200 per second |
+| C10 | Arm status | S3, S4 | S2, S6, S17 | State (off, on, homing, ready, fault) and the reason, for the arm and per joint | None | 10 per second and on change |
 | C11 | Motion status | S6 | S2, S17, S18, S19 | Sender in command, and moving, arrived, slowed, or stopped with the reason | None | 10 per second and on change |
 | C12 | Pictures | S3, S9 | S10, S12, S13, S16, S17 | 1920 × 1080 × 3 array of 8-bit color per camera, with camera name and lens values | px | 30 per second |
 | C13 | Object positions | S10 | S15, S17, S18, S19 | Per tagged object: name, pose, and the time it was last seen | m, s | 30 per second |
