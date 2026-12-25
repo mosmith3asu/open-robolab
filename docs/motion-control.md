@@ -48,7 +48,7 @@ with PhysicsArm(settings.arm_description()) as arm:
 - **`reset(arm.reset_scene)`** resets a [simulated scene](simulated-control.md#reset-the-scene) and drops the old target.
 - **`watch(function)`** calls it with every reading and joint command, as the [recorder](recording.md) needs. It runs inside the arm's loop, so it must be quick.
 - **`update()`** does one update without a thread, for simulations that don't run in real time.
-- **If your program calculates a lot in Python,** call `sys.setswitchinterval(0.0005)` first. See [speed](simulated-control.md#speed-on-your-computer).
+- **If your program calculates a lot in Python,** call `sys.setswitchinterval(0.001)` first. See [speed](simulated-control.md#speed-on-your-computer).
 
 ## Targets
 

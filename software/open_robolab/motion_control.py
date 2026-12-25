@@ -36,6 +36,10 @@ RAMP_TIME_S = 0.25  # from standstill to top speed and back, for joints and tool
 TURN_SPEED_RAD_S = 1.5  # of the gripper. The slowest wrist joints reach 1.57
 FINGER_SPEED_M_S = 0.1
 
+# For sys.setswitchinterval, so that other threads delay the arm's loop by less than the usual 5 ms. Never go
+# below 1 ms: Windows rounds that down to 0, and the threads then hold each other up
+THREAD_SWITCH_S = 0.001
+
 # Safety rules. The reasons are in docs/motion-control.md
 TARGET_TIMEOUT_S = 0.2  # a steered target older than this counts as missing
 APPROACH_PACE = 0.2  # share of full speed on the way to a steered target that starts far away
@@ -568,8 +572,7 @@ def main(arguments=None):
     except (SettingsError, OSError) as error:
         return str(error)
 
-    # Let the arm's loop interrupt the window and the viewer sooner than after the usual 5 ms
-    sys.setswitchinterval(0.0005)
+    sys.setswitchinterval(THREAD_SWITCH_S)
     try:
         with (PhysicsArm(settings.arm_description()) as arm,
               Viewer(arm, settings, arm.object_poses, for_steering=True) as viewer,

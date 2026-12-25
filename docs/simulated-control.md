@@ -89,7 +89,7 @@ With the [viewer](viewer.md) and a browser open on the same machine, it still ma
 
 Two things can still spoil it:
 
-- **Other busy Python threads in the same program.** One thread that calculated nonstop cut the rate to 4 per second, because Python hands over between threads only every 5 ms. Calling `sys.setswitchinterval(0.0005)` at the start of the program avoids this: at 0.001 the rate was about 197, and at 0.0002 it was 200. Or run heavy work as a separate program.
+- **Other busy Python threads in the same program.** One thread that calculated nonstop cut the rate to 4 per second, because Python hands over between threads only every 5 ms. Calling `sys.setswitchinterval(0.001)` at the start of the program raised the rate to about 197. **Don't go below 0.001.** Windows rounds shorter times down to 0, and the threads then hold each other up: with the viewer and motion control, 0.0005 gave 60 to 123 updates per second there, and 0.001 gave 200. Or run heavy work as a separate program.
 - **Waits that end late.** The program waits for the start of each update, and the system decides how exactly it wakes up. This is why Python 3.10 isn't supported: on Windows its waiting is coarser than in [3.11 and later][sleep], and it made only 73 updates per second.
 
 ### Windows

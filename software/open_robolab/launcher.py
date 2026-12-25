@@ -18,7 +18,7 @@ import webbrowser
 from contextlib import ExitStack
 
 from open_robolab.gamepad_input import READ_RATE_HZ, Button, GamepadInput, InputError
-from open_robolab.motion_control import MotionControl, MotionState
+from open_robolab.motion_control import THREAD_SWITCH_S, MotionControl, MotionState
 from open_robolab.motion_target import GripperVelocity
 from open_robolab.recorder import Recorder, RecordingError
 from open_robolab.robot import ArmState, RobotError, make_ready
@@ -54,8 +54,7 @@ class Launcher:
         self._updates, self._first_s, self._last_s = 0, 0.0, 0.0
 
     def __enter__(self):
-        # Let the arm's loop interrupt the window and the viewer sooner than after the usual 5 ms
-        sys.setswitchinterval(0.0005)
+        sys.setswitchinterval(THREAD_SWITCH_S)
         with ExitStack() as parts:  # closes them in reverse order, also if a later one fails to start
             self.arm = parts.enter_context(PhysicsArm(self._settings.arm_description()))
             make_ready(self.arm)
