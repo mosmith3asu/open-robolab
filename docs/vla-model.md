@@ -12,7 +12,7 @@ Which open [VLA](glossary.md) drives the arm, and why. Sources were read on 2026
 - **Its weak point is language.** Type the commands exactly as they were recorded. See [Limits](#limits).
 - **The fallback is X-VLA,** which does better in published tests but needs a rented graphics card for full tuning.
 
-Not tested: any of these models on a graphics card, their speed on ours, and moving our arm.
+Not tested: any of these models on a graphics card, their speed on ours, and moving our arm. To test your own card, run [the graphics card check](vla-check.md).
 
 ## Terms
 
