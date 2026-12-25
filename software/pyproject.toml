@@ -11,6 +11,7 @@ requires-python = ">=3.11"
 dependencies = [
     "mujoco>=3.3",
     "numpy",
+    "pygame-ce>=2.5.7,<3",
     "viser>=1.1,<2",
 ]
 

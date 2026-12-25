@@ -41,5 +41,6 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Lift an object in the simulation: `python software/scripts/lift_object.py`. Needs the installed package.
 - Check a settings file: `python -m open_robolab.settings my_testbed.json`. Needs the installed package.
 - Watch a simulated arm in the web browser: `python -m open_robolab.viewer`. Needs `pip install -e software`.
+- Try the gamepad and keyboard in a window: `python -m open_robolab.gamepad_input`. Needs `pip install -e software` and a screen.
 
 Add build, test and run commands here when they exist.

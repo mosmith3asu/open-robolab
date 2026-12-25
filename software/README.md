@@ -9,6 +9,8 @@ Python package for the simulation, control, teleoperation and demos.
 - [`open_robolab/sim/arm.xml`](open_robolab/sim/arm.xml): the arm's MuJoCo model, made by [`scripts/build_arm_model.py`](scripts/build_arm_model.py). Explained in [the physics model](../docs/physics-model.md).
 - [`open_robolab/sim/scene.py`](open_robolab/sim/scene.py): joins the arm, a gripper and the desk with its objects into one MuJoCo model. The gripper and desk files are made by [`scripts/build_scene.py`](scripts/build_scene.py), and [`scripts/lift_object.py`](scripts/lift_object.py) lifts an object. Explained in [the simulated scene](../docs/simulated-scene.md).
 - [`open_robolab/viewer.py`](open_robolab/viewer.py): shows the arm live in the web browser. Try it with `python -m open_robolab.viewer`. Explained in [the viewer](../docs/viewer.md).
+- [`open_robolab/gamepad_input.py`](open_robolab/gamepad_input.py): turns gamepad and keyboard input into motion targets. Try it with `python -m open_robolab.gamepad_input`. Explained in [gamepad and keyboard input](../docs/gamepad-input.md).
+- [`open_robolab/motion_target.py`](open_robolab/motion_target.py): the messages that ask motion control for a motion.
 - [`open_robolab/kinematics.py`](open_robolab/kinematics.py): converts joint angles to the gripper's pose and back. It checks joint limits, but not whether the arm touches the desk or itself.
 
 ## Install
