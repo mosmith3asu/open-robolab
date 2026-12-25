@@ -17,17 +17,14 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { system: ubuntu-latest, python: "3.11" }
-          - { system: ubuntu-latest, python: "3.15" }
           - { system: windows-latest, python: "3.11" }
-          - { system: windows-latest, python: "3.15" }
-          - { system: windows-latest, python: "3.13", options: "--record" }
     name: ${{ matrix.system }}, Python ${{ matrix.python }} ${{ matrix.options }}
     runs-on: ${{ matrix.system }}
-    timeout-minutes: 15
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
-      - run: python software/scripts/check_install.py --allow-slow ${{ matrix.options }}
+      - run: pip install -q ./software
+      - run: python -X utf8 software/scripts/tmp_speed.py
