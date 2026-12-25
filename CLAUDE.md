@@ -34,5 +34,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Draw the block diagram and check it against the module list: `python docs/block-diagram/draw_block_diagram.py`. Needs `matplotlib`.
 - Install the Python package: `pip install -e "software[dev]"`. Test it: `pytest software`.
 - Rebuild the simulated arm after a change to the layout, masses or motors: `python software/scripts/build_arm_model.py`. Needs `numpy`.
+- Rebuild the arm model and the testbed settings after a change to the data files in `hardware/`: `python software/scripts/build_arm_model.py` and `python software/scripts/build_settings.py`. Both need `numpy`.
+- Check a settings file: `python -m open_robolab.settings my_testbed.json`. Needs the installed package.
 
 Add build, test and run commands here when they exist.

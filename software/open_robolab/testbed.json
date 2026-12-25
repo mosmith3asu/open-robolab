@@ -1,0 +1,126 @@
+{
+  "about": "Made by software/scripts/build_settings.py. Don't edit it. To change a value, give load_settings a file of your own, as explained in docs/settings.md. SI units and radians.",
+  "arm": {
+    "lengths_m": {
+      "desk_to_shoulder": 0.17,
+      "shoulder_to_elbow": 0.175,
+      "elbow_to_wrist": 0.175,
+      "wrist_to_flange": 0.06,
+      "flange_to_grasp": 0.09
+    },
+    "joints": [
+      {
+        "name": "J1",
+        "motion": "base turn",
+        "axis": "z",
+        "min_rad": -2.967,
+        "max_rad": 2.967,
+        "max_speed_rad_s": 1.56,
+        "low_speed_torque_nm": 1.92,
+        "full_speed_torque_nm": 2.75
+      },
+      {
+        "name": "J2",
+        "motion": "shoulder pitch",
+        "axis": "y",
+        "min_rad": -1.92,
+        "max_rad": 1.92,
+        "max_speed_rad_s": 1.76,
+        "low_speed_torque_nm": 21.54,
+        "full_speed_torque_nm": 17.17
+      },
+      {
+        "name": "J3",
+        "motion": "elbow pitch",
+        "axis": "y",
+        "min_rad": -2.356,
+        "max_rad": 2.356,
+        "max_speed_rad_s": 3.03,
+        "low_speed_torque_nm": 8.64,
+        "full_speed_torque_nm": 4.77
+      },
+      {
+        "name": "J4",
+        "motion": "forearm roll",
+        "axis": "z",
+        "min_rad": -2.967,
+        "max_rad": 2.967,
+        "max_speed_rad_s": 1.57,
+        "low_speed_torque_nm": 2.5,
+        "full_speed_torque_nm": 3.57
+      },
+      {
+        "name": "J5",
+        "motion": "wrist pitch",
+        "axis": "y",
+        "min_rad": -1.92,
+        "max_rad": 1.92,
+        "max_speed_rad_s": 1.76,
+        "low_speed_torque_nm": 3.46,
+        "full_speed_torque_nm": 4.15
+      },
+      {
+        "name": "J6",
+        "motion": "tool roll",
+        "axis": "z",
+        "min_rad": -3.142,
+        "max_rad": 3.142,
+        "max_speed_rad_s": 1.57,
+        "low_speed_torque_nm": 0.38,
+        "full_speed_torque_nm": 0.38
+      }
+    ]
+  },
+  "limits": {
+    "position_rad": {
+      "J1": [
+        -0.873,
+        0.873
+      ],
+      "J2": [
+        -0.349,
+        1.745
+      ],
+      "J3": [
+        0.349,
+        2.356
+      ],
+      "J4": [
+        -1.571,
+        1.571
+      ],
+      "J5": [
+        0.0,
+        1.92
+      ],
+      "J6": [
+        -2.094,
+        2.094
+      ]
+    },
+    "speed_rad_s": {
+      "J1": 1.56,
+      "J2": 1.76,
+      "J3": 3.03,
+      "J4": 1.57,
+      "J5": 1.76,
+      "J6": 1.57
+    }
+  },
+  "gripper": {
+    "max_opening_m": 0.08
+  },
+  "desk": {
+    "min_m": [
+      -0.1,
+      -0.75
+    ],
+    "max_m": [
+      0.5,
+      0.45
+    ]
+  },
+  "provisional": {
+    "gripper.max_opening_m": "assumed until the gripper is designed"
+  }
+}

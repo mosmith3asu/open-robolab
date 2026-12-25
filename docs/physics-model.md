@@ -68,6 +68,7 @@ After a change to the layout, masses or motors, run from the repository root:
 ```
 pip install -e "software[dev]"
 python software/scripts/build_arm_model.py
+python software/scripts/build_settings.py
 pytest software
 ```
 
