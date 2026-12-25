@@ -101,4 +101,6 @@ On 2026-12-25, on a Linux cloud computer:
 - **A real blockage:** pressing the closed fingers onto the weight stopped the arm. Space and *up* freed it.
 - **Speed:** 198 to 200 updates per second, with the browser drawing on the same computer without a graphics card.
 
+The tests also pass on [GitHub's Windows and Linux machines](../software/README.md#where-it-was-tested), with a made-up screen instead of a real one.
+
 **Not tested:** a person steering, a real gamepad, a laptop, or a real window on Windows. The program that steered knew the exact positions. A person has to judge them from the picture.

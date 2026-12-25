@@ -110,7 +110,7 @@ The simulated cameras sit where the [camera plan](cameras.md) puts them, with th
 pytest software/tests/test_recorder.py
 ```
 
-It passed on 2026-12-25 on Linux, with Python 3.13, LeRobot 0.7.1 and MuJoCo 4.2.0. **Saving with LeRobot was not run on Windows.** Without LeRobot, the tests that need it are skipped.
+It passed on 2026-12-25 on Linux, with Python 3.13, LeRobot 0.7.1 and MuJoCo 4.2.0. It also passed on GitHub's Windows machine with Python 3.13, except that **drawing the simulated cameras' pictures was not tested on Windows,** because that machine can't draw. Saving and loading other pictures worked there. Without LeRobot, the tests that need it are skipped.
 
 - **The rows** match the readings and commands of the arm's loop, at the right times.
 - **LeRobot itself** opened the folder, and each picture belonged to its row.

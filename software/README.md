@@ -49,11 +49,12 @@ On Windows with an ARM processor, MuJoCo has no package for ARM Python there. Th
 
 [`scripts/check_install.py`](scripts/check_install.py) builds the package, installs it in an empty environment, and from there runs the tests, moves the arm and starts the viewer. This shows that the package works without the repository. [GitHub runs it](../.github/workflows/test-install.yml) on each system after a change reaches `main`.
 
-On 2026-12-25 it installed, and all 166 tests passed, on every system below. These are GitHub's shared virtual machines, not laptops. The viewer started, but no browser was opened.
+On 2026-12-25 it installed, and 334 tests passed, on every system below. Two were skipped, because they need LeRobot, need it to be missing, or need a machine that can draw pictures. These are GitHub's shared virtual machines, not laptops. The viewer started, but no browser was opened.
 
 | System | Python | MuJoCo | Updates per second, 200 wanted |
 |---|---|---|---|
 | Ubuntu, x64 | 3.11, 3.15 | 4.2.0 | 200.0, 200.0 |
-| Windows Server 2025, x64 | 3.11, 3.15 | 4.2.0 | 199.9, 200.0 |
+| Windows Server 2025, x64 | 3.11, 3.15 | 4.2.0 | 200.0, 200.0 |
+| Windows Server 2025, x64, with LeRobot | 3.13 | 4.2.0 | 200.0 |
 
 More on the speeds is in [simulated control](../docs/simulated-control.md#speed-on-your-computer).
