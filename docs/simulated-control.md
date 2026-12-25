@@ -19,7 +19,7 @@ After [installing the package](../software/README.md), run:
 python -m open_robolab.sim.check_arm
 ```
 
-It moves each joint to a target and back in real time, which takes about 25 seconds. It opens no window. It reports how close each joint came and whether your computer kept up.
+It moves each joint to a target and back in real time, which takes about 25 seconds. It reports how close each joint came and whether your computer kept up. Add `--view` to watch it in the [viewer](viewer.md).
 
 In your own code, replace `NoPhysicsArm` in the [interface example](robot-interface.md#example):
 
@@ -70,6 +70,8 @@ Measured on 2026-12-25 on a **Linux cloud machine**: 4 threads of an Intel Xeon 
 | Slowest 1% | 0.71 ms or more |
 | Slowest of 4,332 | 2.07 ms |
 | Kinematics, there and back | 0.19 ms |
+
+With the [viewer](viewer.md) and a browser open on the same machine, it still made 200.0 per second. The slowest update took 3.6 ms.
 
 Two things can still spoil it:
 

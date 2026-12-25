@@ -1,6 +1,7 @@
 """Try the simulated arm on this computer: move every joint, and time the updates.
 
     python -m open_robolab.sim.check_arm
+    python -m open_robolab.sim.check_arm --view   # and watch it in the web browser
 
 It moves each joint to a target and back through the robot interface, in real time, with physics, a gripper
 and objects on the desk. Then it reports how far each joint ended from its target, and whether this
@@ -8,11 +9,14 @@ computer kept up 200 updates per second. It takes about 25 seconds. The exit cod
 its target or the computer was too slow.
 """
 
+import argparse
+import contextlib
 import math
 import os
 import platform
 import sys
 import time
+import webbrowser
 
 import mujoco
 import numpy as np
@@ -21,6 +25,7 @@ from open_robolab.kinematics import Kinematics
 from open_robolab.robot import JointCommand, make_ready
 from open_robolab.settings import load_settings
 from open_robolab.sim.physics import PhysicsArm
+from open_robolab.viewer import Viewer
 
 LARGEST_ERROR_RAD = 0.005
 MOVE_TIME_S = 1.5
@@ -67,7 +72,10 @@ class TimedArm(PhysicsArm):
         self.move_times_s.append(time.perf_counter() - began)
 
 
-def main():
+def main(arguments=None):
+    parser = argparse.ArgumentParser(prog="python -m open_robolab.sim.check_arm")
+    parser.add_argument("--view", action="store_true", help="watch it in the web browser")
+    view = parser.parse_args(arguments).view
     settings = load_settings()
     kinematics = Kinematics(settings.arm, settings.position_limits_rad)
     print(f"{platform.platform()}, {platform.machine()}, {os.cpu_count()} CPU threads")
@@ -81,7 +89,11 @@ def main():
         work_times_s.append(time.perf_counter() - began)
 
     missed = False
-    with TimedArm(settings.arm_description()) as arm:
+    with (TimedArm(settings.arm_description()) as arm,
+          Viewer(arm, settings, arm.object_poses) if view else contextlib.nullcontext() as viewer):
+        if view:
+            print(f"The viewer is at {viewer.url}", flush=True)
+            webbrowser.open(viewer.url)
         home = make_ready(arm).position_rad
         arm.move_times_s.clear()
         began_s = time.perf_counter()

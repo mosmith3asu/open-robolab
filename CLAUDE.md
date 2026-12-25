@@ -39,5 +39,6 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Move every simulated joint and time the updates: `python -m open_robolab.sim.check_arm`. Needs the installed package.
 - Lift an object in the simulation: `python software/scripts/lift_object.py`. Needs the installed package.
 - Check a settings file: `python -m open_robolab.settings my_testbed.json`. Needs the installed package.
+- Watch a simulated arm in the web browser: `python -m open_robolab.viewer`. Needs `pip install -e software`.
 
 Add build, test and run commands here when they exist.
