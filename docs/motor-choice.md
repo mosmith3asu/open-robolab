@@ -98,7 +98,7 @@ Single-unit prices without shipping. The [testbed budget](spec.md#testbed-system
 | Bearings, screws and filament for the gearing, estimated | | | About $110 |
 | **Total for six drives and the supply** | | | **About $265** |
 
-- **About $135 of $400 is left** for the connectors, wiring, gripper, emergency stop, leader arm, cameras, lighting and mounts, before shipping and tax. That is tight.
+- **The rest of the testbed** is priced in the [budget](supporting-hardware.md#budget).
 - **The gearing estimate** uses $23 for each two-stage gearbox, the [price of one home build](gearbox-comparison.md#comparison), and $10 for each of the two simple ones. It is the least certain number here.
 
 ## Current

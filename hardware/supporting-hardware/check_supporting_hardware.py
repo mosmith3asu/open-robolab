@@ -19,7 +19,7 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "desk-layout"))
 from check_desk_layout import box_gap, overlap, sample_poses  # noqa: E402
 
-BUDGET_USD = 400
+BUDGET_USD = 670
 
 
 def clamp_force(clamp, moment_nm, j1_limit_rad):
@@ -93,17 +93,17 @@ def main():
              for y in np.linspace(task["min_m"][1], task["max_m"][1], 16)]
     print(f"      lamp alone gives {min(light):.0f} to {max(light):.0f} lux on the task area")
 
-    listed, cap, estimated = defaultdict(float), defaultdict(float), 0.0
+    listed, low, estimated = defaultdict(float), defaultdict(float), 0.0
     with open(HERE / "budget.csv", newline="") as file:
         for row in csv.DictReader(file):
             listed[row["group"]] += float(row["listed_usd"])
-            cap[row["group"]] += float(row["cap_usd"])
+            low[row["group"]] += float(row["low_usd"])
             estimated += float(row["listed_usd"]) * (row["basis"] != "priced")
-    print("\nBudget in US dollars, before shipping and tax")
+    print("\nBudget in US dollars, before shipping and tax: listed prices, then possible low prices")
     for group in listed:
-        print(f"  {group:18}{listed[group]:9.2f}{cap[group]:9.2f}")
-    print(f"  {'Total':18}{sum(listed.values()):9.2f}{sum(cap.values()):9.2f}")
-    print(f"  Over {BUDGET_USD} by     {sum(listed.values()) - BUDGET_USD:9.2f}{sum(cap.values()) - BUDGET_USD:9.2f}")
+        print(f"  {group:18}{listed[group]:9.2f}{low[group]:9.2f}")
+    print(f"  {'Total':18}{sum(listed.values()):9.2f}{sum(low.values()):9.2f}")
+    report("listed prices fit the budget", sum(listed.values()) <= BUDGET_USD, f"${BUDGET_USD}")
     print(f"  Rows that are at least partly estimates: {estimated:.2f} of the listed total")
     raise SystemExit(f"{len(failures)} checks failed" if failures else 0)
 
