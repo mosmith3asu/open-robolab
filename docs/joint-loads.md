@@ -128,7 +128,7 @@ Each value is an estimate in kg. Only the payload is a requirement.
 
 The spec sets no speed, so these are choices, not requirements.
 
-- **Tool speed is 0.25 m/s.** An older robot safety class for small arms used [this speed as its limit][speed]. Citing it here doesn't mean the arm meets any safety standard.
+- **Tool speed is 0.25 m/s, provisionally.** The owner hasn't confirmed it. If NEMA-17 motors fall short, the arm moves slower with the full payload, and reach and payload stay. An older robot safety class for small arms used [this speed as its limit][speed]. Citing it here doesn't mean the arm meets any safety standard.
 - **Tool acceleration is 1 m/s²,** so it reaches full speed in a quarter of a second.
 - **J4, J5 and J6 can turn the tool a quarter turn per second.** This sets the speed of all three.
 - **In the worst-pose torques,** one joint speeds up at a time, and no joint alone moves the tool faster than the values above. In the working area, all joints move together.
@@ -143,6 +143,8 @@ Run the calculation from the repository root. It takes about 25 seconds. `mujoco
 pip install numpy mujoco
 python hardware/joint-loads/joint_loads.py
 ```
+
+To try another tool speed, add it in m/s, such as `--tool-speed 0.15`. To change it for good, edit `tool_speed_m_s` in `loads.json`.
 
 It passed on 2026-12-25 on Linux with Python 3.13:
 

@@ -10,6 +10,7 @@ Needs numpy. If mujoco is installed, torques are also compared with a MuJoCo
 model built from the same files.
 """
 
+import argparse
 import copy
 import json
 import sys
@@ -287,9 +288,17 @@ def table(title, rows, digits=2):
 
 
 def main():
+    options = argparse.ArgumentParser(description="Calculate the torque and speed each joint needs.")
+    options.add_argument("--tool-speed", type=float, metavar="M_S", help="tool speed in m/s, instead of loads.json")
+    tool_speed = options.parse_args().tool_speed
+    if tool_speed is not None and tool_speed <= 0:
+        options.error("--tool-speed must be above 0")
     layout = json.loads((HERE.parent / "joint-layout/layout.json").read_text())
     loads = json.loads((HERE / "loads.json").read_text())
     motion, gravity = loads["motion"], loads["gravity_m_s2"]
+    if tool_speed is not None:
+        motion["tool_speed_m_s"] = tool_speed
+    print(f"Tool speed: {motion['tool_speed_m_s']} m/s")
     failures = []
 
     def report(name, ok, detail):
