@@ -2,6 +2,7 @@
 paths:
   - "docs/**"
   - "**/README.md"
+  - "CONTRIBUTING.md"
 ---
 # Documentation rules
 

@@ -20,7 +20,7 @@ An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-join
 | `hardware/` | CAD, print files, wiring and parts lists |
 | `docs/` | Spec, decisions, glossary and guides |
 
-Start with the [spec](docs/spec.md).
+Start with the [spec](docs/spec.md). To propose a change, read the [contributing guide](CONTRIBUTING.md).
 
 ## License
 
