@@ -56,16 +56,15 @@ The finished project supports five applications, each with its own demo of equal
 | --- | --- |
 | Design | Original |
 | Joints | 6 plus gripper. The connector must later accept a 7th. |
-| Reach | About 550 mm |
+| Reach | About 500 mm. 400 mm is an acceptable fallback if 500 mm can't be met. |
 | Payload | About 0.75 kg |
-| Motors | NEMA-17 as the main motor. Pancake or NEMA-14 steppers are allowed on smaller joints. Servo motors are allowed in the end effectors. |
+| Motors | NEMA-17 as the main motor. One NEMA-23 is allowed at the shoulder. Pancake or NEMA-14 steppers are allowed on smaller joints. Servo motors are allowed in the end effectors. |
 | Printing | Every printed part fits a 220 mm bed in PLA or PETG |
-| Parts cost | Under $400 for one arm with one gripper, at single-unit prices. Excludes printer, computer, cameras and leader arm. |
 | Footprint | Fits on a desk |
 
 ### Drivetrain
 
-- Torque comes from gearing, so NEMA-17 stays the main motor at every joint that needs strength.
+- Torque comes from gearing, so NEMA-17 stays the main motor. The shoulder may use a NEMA-23.
 - Direct or geared drives are preferred over belts, to reduce parts cost. A belt needs a stated reason.
 - Gears are 3D printed wherever feasible.
 - A printed planetary gearbox is the starting candidate, because it is compact for its gear ratio. Other simple options stay open if they do better on slack, strength, size or cost.
@@ -79,6 +78,7 @@ The finished project supports five applications, each with its own demo of equal
 ### Testbed system
 
 - The testbed is the whole desk setup: arm, leader arm, cameras, task area, computer, power and emergency stop.
+- **Budget:** about $400 for the whole testbed at single-unit prices, including the arm with one gripper, leader arm, cameras, lighting, mounts, power and emergency stop. The 3D printer and computer are not included.
 - Its layout and module structure are set before the simulation is built.
 - **Testbed diagram:** shows the full setup with dimensions, including camera positions.
 - **Block diagram:** shows every hardware and software module with its scope, purpose, inputs and outputs.
@@ -103,7 +103,7 @@ The finished project supports five applications, each with its own demo of equal
 
 ### Licensing
 
-- Apache 2.0 for code and CC BY 4.0 for designs.
+- Apache 2.0 for code and CC BY 4.0 for designs and documentation.
 
 ## Schedule and priorities
 
@@ -120,7 +120,7 @@ The finished project supports five applications, each with its own demo of equal
 
 | Risk | Why it matters | Response |
 | --- | --- | --- |
-| Printed gears may have too much slack or wear, or may break at the shoulder | [Forte](https://arxiv.org/html/2507.15693v1), a similar arm, uses NEMA-23 at the shoulder and elbow, so NEMA-17 needs higher gear ratios. At 550 mm, half a degree of slack at the shoulder moves the gripper about 5 mm. | Calculate joint loads, compare gearbox types, then test one printed shoulder gearbox before designing the full arm |
+| Printed gears may have too much slack or wear, or may break at the shoulder | [Forte](https://arxiv.org/html/2507.15693v1), a similar arm, uses NEMA-23 at the shoulder and elbow, so our NEMA-17 elbow needs a higher gear ratio. At 500 mm, half a degree of slack at the shoulder moves the gripper about 4 mm. | Calculate joint loads, compare gearbox types, then test one printed shoulder gearbox before designing the full arm |
 | Open VLA models rarely work on an arm they were not trained on | Both releases depend on this demo | Plan to fine-tune on a small set of demonstrations. In January these come from the simulation. |
 | January scope is large for one month | The arm model, teleoperation and VLA all have to land | Build teleoperation first, so there is something to release if the VLA is late |
 | An original arm in three months leaves room for one or two redesigns | Late faults move the March date | Test the shoulder joint before building the full arm |
@@ -128,5 +128,5 @@ The finished project supports five applications, each with its own demo of equal
 ## Left for later
 
 - Go through the motors, sensors and parts already on hand, at the start of design.
-- Set a cost target for the leader arm.
+- Split the testbed budget between the arm, leader arm, cameras and other hardware.
 - Choose the VLA model, gearbox type for each joint, motor drivers, joint sensing and connector.

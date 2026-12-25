@@ -25,4 +25,6 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 
 ## Commands
 
-None yet. Add build, test and run commands here when they exist.
+- Check the joint layout and redraw its plot: `python hardware/joint-layout/check_layout.py`. Needs `numpy` and `matplotlib`; `mujoco` is optional.
+
+Add build, test and run commands here when they exist.

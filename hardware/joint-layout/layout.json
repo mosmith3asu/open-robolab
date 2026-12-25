@@ -1,0 +1,30 @@
+{
+  "about": "Arm joint layout. Lengths in meters, angles in radians. Explained in docs/joint-layout.md. The fallback lengths replace those two for a 400 mm reach.",
+  "zero_pose": "Every joint at 0: arm straight up, all roll axes on the base's vertical axis.",
+  "lengths_m": {
+    "desk_to_shoulder": 0.170,
+    "shoulder_to_elbow": 0.175,
+    "elbow_to_wrist": 0.175,
+    "wrist_to_flange": 0.060,
+    "flange_to_grasp": 0.090
+  },
+  "fallback_lengths_m": {
+    "shoulder_to_elbow": 0.125,
+    "elbow_to_wrist": 0.125
+  },
+  "joints": [
+    {"name": "J1", "motion": "base turn",      "axis": "z", "min_rad": -2.967, "max_rad": 2.967},
+    {"name": "J2", "motion": "shoulder pitch", "axis": "y", "min_rad": -1.920, "max_rad": 1.920},
+    {"name": "J3", "motion": "elbow pitch",    "axis": "y", "min_rad": -2.356, "max_rad": 2.356},
+    {"name": "J4", "motion": "forearm roll",   "axis": "z", "min_rad": -2.967, "max_rad": 2.967},
+    {"name": "J5", "motion": "wrist pitch",    "axis": "y", "min_rad": -1.920, "max_rad": 1.920},
+    {"name": "J6", "motion": "tool roll",      "axis": "z", "min_rad": -3.142, "max_rad": 3.142}
+  ],
+  "clearance_estimates_m": {
+    "base_radius": 0.060,
+    "upper_arm_radius": 0.045,
+    "forearm_radius": 0.035,
+    "hand_radius": 0.040,
+    "finger_length": 0.050
+  }
+}
