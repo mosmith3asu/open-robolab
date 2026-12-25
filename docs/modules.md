@@ -1,6 +1,6 @@
 # Modules
 
-Every hardware and software [module](glossary.md) of the full testbed: its one job, what it covers, and what it leaves to others. What goes in and out of each one is in [module inputs and outputs](module-io.md). The [spec](spec.md#testbed-system) asks for this list before the simulation is built. None of these modules exists yet.
+Every hardware and software [module](glossary.md) of the full testbed: its one job, what it covers, and what it leaves to others. What goes in and out of each one is in [module inputs and outputs](module-io.md), and the [block diagram](block-diagram.md) draws them together. The [spec](spec.md#testbed-system) asks for this list before the simulation is built. None of these modules exists yet.
 
 ## Result
 
