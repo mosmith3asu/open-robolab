@@ -235,6 +235,16 @@ def with_mock_sensor(layout, loads, thickness_m=0.030, mass_kg=0.10):
     return layout, loads
 
 
+def with_fallback_reach(layout, loads):
+    """Same arm with the shorter fallback links. Part masses stay the same."""
+    layout, loads = copy.deepcopy(layout), copy.deepcopy(loads)
+    layout["lengths_m"].update(layout["fallback_lengths_m"])
+    for part in loads["parts"]:
+        part["along_m"] = loads["fallback"]["along_m"].get(part["name"], part["along_m"])
+    loads["motion"]["working_radius_m"] = loads["fallback"]["working_radius_m"]
+    return layout, loads
+
+
 def straight_arm_load(layout, parts, cut_m, gravity):
     """Weight and bending moment carried at a cut, with the arm straight and level.
 
@@ -289,15 +299,19 @@ def table(title, rows, digits=2):
 
 def main():
     options = argparse.ArgumentParser(description="Calculate the torque and speed each joint needs.")
+    options.add_argument("--fallback", action="store_true", help="use the shorter fallback reach")
     options.add_argument("--tool-speed", type=float, metavar="M_S", help="tool speed in m/s, instead of loads.json")
-    tool_speed = options.parse_args().tool_speed
-    if tool_speed is not None and tool_speed <= 0:
+    chosen = options.parse_args()
+    if chosen.tool_speed is not None and chosen.tool_speed <= 0:
         options.error("--tool-speed must be above 0")
     layout = json.loads((HERE.parent / "joint-layout/layout.json").read_text())
     loads = json.loads((HERE / "loads.json").read_text())
+    if chosen.fallback:
+        layout, loads = with_fallback_reach(layout, loads)
     motion, gravity = loads["motion"], loads["gravity_m_s2"]
-    if tool_speed is not None:
-        motion["tool_speed_m_s"] = tool_speed
+    if chosen.tool_speed is not None:
+        motion["tool_speed_m_s"] = chosen.tool_speed
+    print(f"Reach: {sum(list(layout['lengths_m'].values())[1:]) * 1000:.0f} mm")
     print(f"Tool speed: {motion['tool_speed_m_s']} m/s")
     failures = []
 

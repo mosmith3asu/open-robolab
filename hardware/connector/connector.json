@@ -24,6 +24,7 @@
     "supply_v": 24.0,
     "heat_per_stepper_w": 11.0,
     "steppers_past_base": 6,
+    "shoulder_extra_heat_w": 7.0,
     "gearbox_and_driver_efficiency": 0.6,
     "gripper_w": 40.0,
     "electronics_per_device_w": 1.0,

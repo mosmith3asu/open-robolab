@@ -1,10 +1,10 @@
 # Survey of comparable arms
 
-How existing low-cost arms compare with our target of about 550 mm reach and 0.75 kg payload ([spec](spec.md#arm)). Sources were read on 2026-12-25. Nothing here was measured by this project.
+How existing low-cost arms compare with our target of about 500 mm reach and 0.75 kg payload ([spec](spec.md#arm)). Sources were read on 2026-12-25. Nothing here was measured by this project.
 
 ## What it means for our design
 
-- **No arm here is documented as meeting our target with NEMA-17 motors alone.** The closest is PAROL6: NEMA-17 at every joint, 408 mm reach to the flange, 0.5 kg over its full workspace.
+- **No arm here is documented as meeting our target with NEMA-17 motors alone.** Our spec now allows a NEMA-23 at the shoulder. The closest NEMA-17 arm is PAROL6: NEMA-17 at every joint, 408 mm reach to the flange, 0.5 kg over its full workspace.
 - **Shoulder motors are the main difference.** Forte, Open6X, Arctos and AR4 use NEMA-23 at the shoulder. PAROL6, Thor and the chumpal1 arm stay on NEMA-17, and Thor and chumpal1 use two motors there.
 - **Printed planetary gears have been used, but with little test data.** Open6X, Arctos and chumpal1 use them. We found no measured slack for any of them.
 - **No arm here documents one connector shared by links and tools.** That part of our design has no direct model to copy.
@@ -16,7 +16,7 @@ Reach is as published, and each source measures it differently (see [Reach](#rea
 
 | Arm | Joints | Reach (mm) | Payload (kg) | Gearing | Shoulder motor and ratio | Cost | Tool connector |
 |---|---|---|---|---|---|---|---|
-| **Our target** | 6 | 550 | 0.75 | Printed planetary is the first candidate | NEMA-17, ratio not set | $400 for the whole testbed | One for links and tools, not designed |
+| **Our target** | 6 | 500 | 0.75 | Printed planetary is the first candidate | NEMA-23 allowed, ratio not set | $400 for the whole testbed | One for links and tools, not designed |
 | [SO-101][so] | 5 | 441 [a][so102] | 0.15 [a][so102] | Geared servos, 1:345 | STS3215 servo, 1:345 | $122 | None documented |
 | [SO-ARM102][so102] | 5 | 483 | 0.30 | Geared servos | STS3250 servo, ratio not given | $342 for a leader and follower pair | None documented |
 | [Forte][forte] | 6 | 467 | 0.63, *tested* | Capstan (cable), belt and helical gears | NEMA-23, 18.75:1 | About $215 in a batch of 25 | None documented |
@@ -58,11 +58,11 @@ For two arms we calculated reach our way, by adding joint-to-joint distances in 
 | SO-101 | 441 | 410 | 116 + 135 + 61 + 98, from the [robot model file][sourdf] |
 | PAROL6 with pneumatic gripper | 434 | 425 | 180 + 182 + 62, from the [manual][parol] |
 
-So the 550 mm target is about 30% longer than either arm when measured the same way.
+So the 500 mm target is about 20% longer than either arm when measured the same way.
 
 ## Shoulder strength
 
-Holding 0.75 kg at 0.55 m takes 4.0 N·m at the shoulder (0.75 × 9.81 × 0.55). The arm's own weight comes on top and is not included.
+Holding 0.75 kg at 0.50 m takes 3.7 N·m at the shoulder (0.75 × 9.81 × 0.50). The arm's own weight comes on top and is not included.
 
 The table multiplies motor torque by gear ratio. It ignores friction and the torque steppers lose with speed, so usable torque is much lower.
 
@@ -74,7 +74,7 @@ The table multiplies motor torque by gear ratio. It ignores friction and the tor
 | Open6X | 1.9 × 20 | 38.0 | 0.5 kg, tested |
 
 - The chumpal1 author counts on [half the motor's rated torque and 65% gearbox efficiency][chumpcalc], both assumptions. That turns 12.2 N·m into 4.0 N·m.
-- By that rule, our payload alone would use all of it. This suggests a ratio well above 16:1 to 20:1 for a NEMA-17 shoulder. The joint load calculation has to confirm it.
+- By that rule, our payload alone would use nearly all of it. The [gearbox comparison](gearbox-comparison.md#shoulder-j2) works out the ratio for our own shoulder.
 
 ## Gearing
 
@@ -82,7 +82,7 @@ The table multiplies motor torque by gear ratio. It ignores friction and the tor
 |---|---|---|
 | Printed planetary | Open6X, chumpal1, RR1, Arctos (wrist) | RR1's PETG gears could deform or break under load. Polycarbonate with carbon fiber reduced slack, by an [unstated amount][rr1log]. |
 | Printed cycloidal | Faze4, Arctos | 11:1 to 27:1 in one Faze4 stage. Faze4 claims low slack, without a figure. |
-| Bought planetary | PAROL6, AR4, Thor | PAROL6 reports [10 to 15 arcminutes of slack][parolgears]. At 550 mm that is 1.6 to 2.4 mm. |
+| Bought planetary | PAROL6, AR4, Thor | PAROL6 reports [10 to 15 arcminutes of slack][parolgears]. At 500 mm that is 1.5 to 2.2 mm. |
 | Capstan or belt | Forte | Forte avoided planetary gears because of friction and slack. It measured 0.467 mm average repeatability. |
 
 Most of these arms use a belt on at least one joint. [D-015](decisions.md) prefers gears, so a belt needs a stated reason.

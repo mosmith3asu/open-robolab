@@ -56,15 +56,15 @@ The finished project supports five applications, each with its own demo of equal
 | --- | --- |
 | Design | Original |
 | Joints | 6 plus gripper. The connector must later accept a 7th. |
-| Reach | About 550 mm |
+| Reach | About 500 mm. 400 mm is an acceptable fallback if 500 mm can't be met. |
 | Payload | About 0.75 kg |
-| Motors | NEMA-17 as the main motor. Pancake or NEMA-14 steppers are allowed on smaller joints. Servo motors are allowed in the end effectors. |
+| Motors | NEMA-17 as the main motor. One NEMA-23 is allowed at the shoulder. Pancake or NEMA-14 steppers are allowed on smaller joints. Servo motors are allowed in the end effectors. |
 | Printing | Every printed part fits a 220 mm bed in PLA or PETG |
 | Footprint | Fits on a desk |
 
 ### Drivetrain
 
-- Torque comes from gearing, so NEMA-17 stays the main motor at every joint that needs strength.
+- Torque comes from gearing, so NEMA-17 stays the main motor. The shoulder may use a NEMA-23.
 - Direct or geared drives are preferred over belts, to reduce parts cost. A belt needs a stated reason.
 - Gears are 3D printed wherever feasible.
 - A printed planetary gearbox is the starting candidate, because it is compact for its gear ratio. Other simple options stay open if they do better on slack, strength, size or cost.
@@ -120,7 +120,7 @@ The finished project supports five applications, each with its own demo of equal
 
 | Risk | Why it matters | Response |
 | --- | --- | --- |
-| Printed gears may have too much slack or wear, or may break at the shoulder | [Forte](https://arxiv.org/html/2507.15693v1), a similar arm, uses NEMA-23 at the shoulder and elbow, so NEMA-17 needs higher gear ratios. At 550 mm, half a degree of slack at the shoulder moves the gripper about 5 mm. | Calculate joint loads, compare gearbox types, then test one printed shoulder gearbox before designing the full arm |
+| Printed gears may have too much slack or wear, or may break at the shoulder | [Forte](https://arxiv.org/html/2507.15693v1), a similar arm, uses NEMA-23 at the shoulder and elbow, so our NEMA-17 elbow needs a higher gear ratio. At 500 mm, half a degree of slack at the shoulder moves the gripper about 4 mm. | Calculate joint loads, compare gearbox types, then test one printed shoulder gearbox before designing the full arm |
 | Open VLA models rarely work on an arm they were not trained on | Both releases depend on this demo | Plan to fine-tune on a small set of demonstrations. In January these come from the simulation. |
 | January scope is large for one month | The arm model, teleoperation and VLA all have to land | Build teleoperation first, so there is something to release if the VLA is late |
 | An original arm in three months leaves room for one or two redesigns | Late faults move the March date | Test the shoulder joint before building the full arm |

@@ -4,11 +4,12 @@ Which gearbox types suit each joint, given the [joint loads](joint-loads.md). So
 
 ## Result
 
-- **Use a printed two-stage planetary gearbox at the shoulder (J2) and elbow (J3).** It wastes the least power of the compact printed types, and those joints are short of power.
+- **Use a printed two-stage planetary gearbox at the shoulder (J2) and elbow (J3).** It wastes the least power of the compact printed types, and the elbow is short of power.
 - **Test a split-ring planetary gearbox as the alternative.** It had the least slack in lab tests and gives a high ratio in one unit, but we estimate it wastes more power.
 - **Use a single planetary stage, or a plain gear pair, at the lightly loaded joints.** J6 could almost do without gears.
 - **No belt is needed so far.**
-- **The gearbox alone doesn't solve the shoulder.** On 24 V, one NEMA-17 can't drive J2 at full speed with a safety margin, whatever the gearbox. See [Ratio](#ratio).
+- **A NEMA-23 at the shoulder has enough margin on 24 V.** With the short motor and a 36:1 gearbox, it is 1.9 to 2.4.
+- **The elbow falls a little short on a NEMA-17.** Its best margin at 0.25 m/s is 1.1 to 1.3, against our target of 1.5. See [Ratio](#ratio).
 - **Plan a brake or another way to hold the arm.** None of the recommended types can be trusted to hold it when power is lost.
 
 This is a recommendation. The motor, type and ratio for each joint are chosen in the next step.
@@ -24,20 +25,20 @@ This is a recommendation. The motor, type and ratio for each joint are chosen in
 
 ## Comparison
 
-Slack is at the gearbox output. At 550 mm reach, 1° of slack at the shoulder moves the gripper 9.6 mm.
+Slack is at the gearbox output. At 500 mm reach, 1° of slack at the shoulder moves the gripper 8.7 mm.
 
 | Type | Ratio | Slack (degrees) | Slack at gripper (mm) | Efficiency | Strength seen in tests | Size | Cost |
 |---|---|---|---|---|---|---|---|
-| **Printed planetary, two stages** | About 16 to 50 | [0.5 to 1.0][htm] | 5 to 10 | [78 to 95%][htm] | [3.5 N·m, limited by the motor][htm] | Medium | [About $23][htm] |
+| **Printed planetary, two stages** | About 16 to 50 | [0.5 to 1.0][htm] | 4 to 9 | [78 to 95%][htm] | [3.5 N·m, limited by the motor][htm] | Medium | [About $23][htm] |
 | **Printed split ring** | About 15 to 60 | [0.11][cfb] to [0.53][bipath] | 1 to 5 | Not found. We estimate 55 to 85% | [Loaded to 25 N·m][cfb] | Compact: [90 mm across, 48 mm long][cfb] at 30:1 | Not found |
-| Printed planetary, one stage | Up to about 7 | [0.6][compact] | 6 | [60 to 80%][compact] | [57 hours of walking motion][embir] | Small | Not found |
-| Printed cycloidal | About 10 to 30 | [0.35 to 1.9][bipath], home builds [1.0 to 2.5][htm] | 3 to 24 | [60 to 66%][htm] | [Over 36 N·m in labs][bipath]. A home build [wore out after 2 hours][htm] | Most compact | [About $28][htm] |
-| Printed strain wave | 25 in the test | [About 3, including bending][harm] | About 29 | [65%][harm] | [Flexible gear broke][harm] | Compact | Not found |
+| Printed planetary, one stage | Up to about 7 | [0.6][compact] | 5 | [60 to 80%][compact] | [57 hours of walking motion][embir] | Small | Not found |
+| Printed cycloidal | About 10 to 30 | [0.35 to 1.9][bipath], home builds [1.0 to 2.5][htm] | 3 to 22 | [60 to 66%][htm] | [Over 36 N·m in labs][bipath]. A home build [wore out after 2 hours][htm] | Most compact | [About $28][htm] |
+| Printed strain wave | 25 in the test | [About 3, including bending][harm] | About 26 | [65%][harm] | [Flexible gear broke][harm] | Compact | Not found |
 | Printed plain gears | About 3 to 8 per pair | Not found. Adjustable by moving the gears closer | - | Not found | [Pairs broke at 29 to 47 N·m][gears] | Large: about 158 mm long at J2 | Lowest part count |
 | Worm | [280 in a bought unit][worm] | Not found | - | Not found | [5 N·m, bought][worm] | Medium | [£35 with motor][worm] |
-| Direct drive | 1 | 0 | 0 | No gear loss | About 25 NEMA-17 motors to hold J2 | Not feasible at J2 | [$10 a motor][motor] |
+| Direct drive | 1 | 0 | 0 | No gear loss | About 22 NEMA-17 motors to hold J2 | Not feasible at J2 | [$10 a motor][motor] |
 | Bought planetary | [5 to 100][mg] | [Up to 0.75][mg] | Up to 7 | [80%][mg50] | [10 N·m limit][mg50] | [42 mm square, 51 mm long][mg50] | [$14 to $18][mg] |
-| Belt, two stages | 16 in the test | [0.4 to 0.75][htm] | 4 to 7 | [95 to 97% when tight][htm] | [3.6 N·m, limited by the motor][htm] | Large | [About $7.50][htm] |
+| Belt, two stages | 16 in the test | [0.4 to 0.75][htm] | 3 to 7 | [95 to 97% when tight][htm] | [3.6 N·m, limited by the motor][htm] | Large | [About $7.50][htm] |
 
 - **Compare the numbers with care.** Each source used its own motor, load and way of measuring slack.
 - **The costs in the home tests** seem to cover bought parts only. The source doesn't list them.
@@ -62,30 +63,58 @@ At J2 and J3, the arm's weight keeps the teeth pressed to one side in most poses
 - **Cycloidal:** the most compact, and strong in labs with careful printing. The home build lost a third of its power and wore out in 2 hours, and it needs accurately placed pins. It is the third choice to test.
 - **Strain wave:** the thin flexible gear breaks in PLA.
 - **Plain gears at J2 and J3:** too large, because one pair of teeth carries the whole load.
-- **Worm:** it can hold the arm without power, but the steady rubbing wastes power that J2 doesn't have. We found no test of a printed one.
-- **Bought planetary:** the fallback for J3 to J5 if printing fails. Its 10 N·m limit is too low for J2, which needs up to 14.6 N·m.
+- **Worm:** it can hold the arm without power, but the steady rubbing wastes a lot of power. We found no test of a printed one.
+- **Bought planetary:** the fallback for J3 to J5 if printing fails. Its 10 N·m limit is too low for J2, which needs up to 13.0 N·m.
 - **Belt:** cheap and efficient, but [gears are preferred](decisions.md) and a belt needs a reason. One would be moving a wrist motor back toward the elbow to take weight off the shoulder.
 
 ## Ratio
 
-A stepper loses torque as it turns faster. A higher ratio multiplies torque but makes the motor turn faster, so each joint has a best ratio in between. This is calculated for one example motor, a [0.48 N·m NEMA-17][stm], with torque read by eye from its graph.
+A stepper loses torque as it turns faster. A higher ratio multiplies torque but makes the motor turn faster, so each joint has a best ratio in between. This is calculated for example motors from one maker, a [0.48 N·m NEMA-17][stm] and two NEMA-23 motors of [0.88][stm23a] and [1.48 N·m][stm23b], with torque read by eye from their graphs.
 
 *Margin* is the motor's torque divided by the torque needed, at the worse of the [two cases](joint-loads.md#two-cases-for-each-motor). Below 1 the motor stalls. We aim for 1.5, a common rule of thumb. Gearbox efficiency is taken as 80%.
 
-| Joint | Supply | Tool speed (m/s) | Best ratio | Margin, middle masses | Margin, heavy masses |
-|---|---|---|---|---|---|
-| J2 | 24 V | 0.25 | 50:1 | 1.07 | **0.86** |
-| J2 | 24 V | 0.15 | 83:1 | 1.78 | 1.43 |
-| J2 | 48 V | 0.25 | 111:1 | 2.16 | 1.73 |
-| J3 | 24 V | 0.25 | 29:1 | 1.35 | 1.07 |
-| J3 | 24 V | 0.15 | 48:1 | 2.25 | 1.79 |
-| J3 | 48 V | 0.25 | 64:1 | 2.72 | 2.17 |
+### Shoulder (J2)
 
-- **At 24 V, J2 falls short at full speed for any ratio.** Even a 90% efficient gearbox reaches only 0.97 with heavy masses.
-- **Three ways out:** a 48 V supply with drivers rated for it, two motors at J2, or a slower arm. Each has a cost in money, weight or speed.
-- **At 48 V, lower ratios also work.** With 1.5 margin, middle masses need at least 52:1 at J2 and 25:1 at J3. Heavy masses need 64:1 and 30:1.
-- **Two planetary stages reach about 36:1 to 50:1.** Above that, J2 needs a third stage or a split ring.
-- **J1, J4 and J5** need, with 1.5 margin, about 7:1 to 8:1 with this motor, or 19:1 to 22:1 with a small 0.16 N·m motor. J6 needs about 2.4:1 with the small motor. J1 includes 0.4 N·m for an unlevel desk.
+The spec allows a NEMA-23 here. These are the margins on 24 V at 0.25 m/s, for a 500 mm reach:
+
+| Motor | Ratio | Middle masses | Heavy masses | Heavy masses, with a 7th joint |
+|---|---|---|---|---|
+| NEMA-17, 0.48 N·m | 45:1, its best | 1.12 | **0.90** | **0.64** |
+| NEMA-23, 0.88 N·m | 30:1 | 1.96 | 1.62 | 1.16 |
+| **NEMA-23, 0.88 N·m** | **36:1** | **2.36** | **1.94** | **1.39** |
+| NEMA-23, 0.88 N·m | 45:1 | 2.63 | 2.10 | 1.51 |
+| NEMA-23, 1.48 N·m | 25:1 | 2.68 | 2.21 | 1.58 |
+
+- **A NEMA-23 solves the shoulder on 24 V.** The short one reaches a margin of 1.5 with heavy masses from 28:1 up, which two planetary stages can do. Even a poor gearbox, 65% efficient, needs only 35:1.
+- **Don't gear it too high.** The shoulder's stall torque must stay below the connector's [40 N·m](connector-requirements.md#loads). That limits the 0.88 N·m motor to about 46:1, and the 1.48 N·m motor to about 27:1, if the gearbox loses nothing.
+- **A longer motor adds little.** At 24 V it loses its extra torque above about 10 turns per second.
+- **It costs about $14 more and weighs about 0.3 to 0.4 kg more** than a NEMA-17 with its driver: [$18][n23] and 0.72 kg against [$10][motor] and 0.29 to 0.39 kg for the motor, and [$18][drv57] against [$12][drv42] for the driver. The weight sits at the shoulder, so only the base joint moves it.
+
+### Elbow (J3)
+
+The elbow stays on a NEMA-17, and a shorter arm doesn't help it. Margins at the best ratio:
+
+| Reach | Supply | Tool speed (m/s) | Best ratio | Middle masses | Heavy masses |
+|---|---|---|---|---|---|
+| 500 mm | 24 V | 0.25 | 26:1 | 1.34 | **1.09** |
+| 500 mm | 24 V | 0.15 | 43:1 | 2.23 | 1.82 |
+| 500 mm | 48 V | 0.25 | 57:1 | 2.70 | 2.20 |
+| 400 mm | 24 V | 0.25 | 18:1 | 1.31 | **1.05** |
+| 400 mm | 24 V | 0.15 | 30:1 | 2.18 | 1.75 |
+
+- **The elbow is now the limit.** It moves the full payload at 0.25 m/s, but with less margin than we want.
+- **With a 1.5 margin, the arm can carry the full payload at about 0.22 m/s,** or 0.18 m/s if the parts turn out heavy.
+- **Other ways out** are a NEMA-17 that keeps more torque at speed, or a 48 V supply.
+- **A 400 mm arm needs less torque but turns faster** for the same tool speed, so the margin stays the same.
+
+### Fallback reach
+
+For a 400 mm arm at 0.25 m/s on 24 V, the short NEMA-23 reaches a 1.5 margin at the shoulder from 22:1 up with heavy masses. One NEMA-17 there reaches 1.26 with middle masses and 1.00 with heavy ones, so it still falls short.
+
+### Ratios to plan for
+
+- **Two planetary stages reach about 36:1 to 50:1.** That covers J2 and J3.
+- **J1, J4 and J5** need, with 1.5 margin, about 6:1 to 8:1 with a NEMA-17, or 18:1 to 22:1 with a small 0.16 N·m motor. J6 needs about 2.4:1 with the small motor. J1 includes 0.4 N·m for an unlevel desk.
 
 ## Tooth strength
 
@@ -103,19 +132,20 @@ Estimated size with that limit, for heavy masses:
 
 | Joint | Type | Tooth width (mm) | Ring across the teeth (mm) |
 |---|---|---|---|
-| J2, 14.6 N·m | Two-stage planetary, 36:1 | 20 in the last stage | 94 |
-| J2, 14.6 N·m | Split ring, 40:1 | 21 on each of two rings | 98 |
-| J3, 6.8 N·m | Two-stage planetary, 36:1 | 15 in the last stage | 75 |
-| J3, 6.8 N·m | Split ring, 40:1 | 15 on each of two rings | 78 |
+| J2, 13.0 N·m | Two-stage planetary, 36:1 | 18 in the last stage | 94 |
+| J2, 13.0 N·m | Split ring, 40:1 | 18 on each of two rings | 98 |
+| J3, 6.2 N·m | Two-stage planetary, 36:1 | 14 in the last stage | 75 |
+| J3, 6.2 N·m | Split ring, 40:1 | 14 on each of two rings | 78 |
 
 - **Both types are about equally strong for their size.** The housing adds roughly 10 mm to the diameter.
 - **The J3 gearbox is a tight fit.** The [joint layout](joint-layout.md#how-it-was-checked) assumed a 90 mm wide upper arm.
 - **The first stage needs little width.** 3 mm would carry the load, but print it wider so that it meshes well.
 - **The center gear is the weak point.** It failed first in both 14:1 tests.
+- **A NEMA-23 can overload the teeth.** At 36:1 it can push with about 25 N·m when the arm is blocked, twice the load these teeth are sized for. Limit the motor current, or make the teeth wider.
 
 ## Holding the arm without power
 
-- J2 has to hold [11.1 N·m, or 13.6 N·m if heavy](joint-loads.md#holding-still).
+- J2 has to hold [9.9 N·m, or 12.1 N·m if heavy](joint-loads.md#holding-still).
 - Tested printed split-ring gearboxes at 30:1 turned backward at only [0.4 to 1.2 N·m][cfb], and a 14:1 planetary at [0.5 N·m][bipath]. The arm would drop.
 - A stepper without power adds some resistance, which we haven't calculated.
 - By our estimate, a 40:1 split ring would hold by itself only if it were a very lossy one, about 47% efficient. Don't rely on it.
@@ -141,10 +171,10 @@ python hardware/gearbox-comparison/gearbox_sizing.py
 
 What it leaves out:
 
-- **The real motor.** Repeat it with the chosen motor's curve.
+- **The real motor.** Repeat it with the chosen motor's curve. The example NEMA-23 runs at 5 A. The $18 motor is rated 2.8 A and may lose torque sooner, and its maker gives no curve.
 - **Uneven load between planets.** We assume the busiest carries 30% more than average.
 - **Wear, heat and long-term sagging of plastic.**
-- **The motor's own spinning mass.** It is small here: about 0.02 kg·m² at J2 through a 50:1 gearbox, for a [typical 48 mm long NEMA-17][nova].
+- **The motor's own spinning mass.** It is small here: about 0.03 kg·m² at J2 through a 36:1 gearbox for the [0.88 N·m NEMA-23][stm23a], which adds about 0.2 N·m when speeding up.
 
 [htm]: https://howtomechatronics.com/how-it-works/what-is-the-best-3d-printed-drive-for-your-next-robotic-project/
 [harm]: https://howtomechatronics.com/how-it-works/harmonic-vs-cycloidal-drive-designing-3d-printing-testing
@@ -159,5 +189,9 @@ What it leaves out:
 [motor]: https://www.omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html
 [mg]: https://www.omc-stepperonline.com/nema-17-mg-series-planetary-gearbox
 [mg50]: https://www.omc-stepperonline.com/nema-17-stepper-motor-l-40mm-gear-ratio-50-1-plm-series-planetary-gearbox.html
-[nova]: https://www.novantaims.com/downloads/datasheets/Nema17_motors.pdf
+[n23]: https://www.omc-stepperonline.com/p-series-nema-23-bipolar-1-8deg-1-26nm-178-4oz-in-2-8a-2-5v-57x57x56mm-4-wires.html
+[drv57]: https://electropeak.com/mks-servo57d-nema17-closed-loop-stepper-motor-driver
+[drv42]: https://electropeak.com/mks-servo42d-nema17-closed-loop-stepper-motor-driver
+[stm23a]: https://s3.amazonaws.com/applied-motion-pdf/STM23R-2NE.pdf
+[stm23b]: https://s3.amazonaws.com/applied-motion-pdf/STM23R-3ND.pdf
 [stm]: https://s3.amazonaws.com/applied-motion-pdf/STM17R-3NN.pdf

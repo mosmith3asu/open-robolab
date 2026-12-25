@@ -5,7 +5,7 @@ Add a new row at the end. Don't edit an old decision: mark it `Replaced by D-…
 | ID | Date | Decision | Reason | Status |
 |---|---|---|---|---|
 | D-001 | 2026-12-23 | Design an original arm, larger and somewhat stronger than the SO-101 | Owner's choice | Accepted |
-| D-002 | 2026-12-23 | Target about 550 mm reach and 0.75 kg payload | Smallest option that is clearly beyond the SO-101 | Accepted, to be checked by joint load calculations |
+| D-002 | 2026-12-23 | Target about 550 mm reach and 0.75 kg payload | Smallest option that is clearly beyond the SO-101 | Replaced by D-031 |
 | D-003 | 2026-12-23 | 6 joints plus gripper, with a connector that can later take a 7th | Common industrial layout, and it tests modularity | Accepted |
 | D-004 | 2026-12-23 | Swap modules with the power off and edit a config file | Simplest and cheapest option | Accepted |
 | D-005 | 2026-12-23 | Parts for one arm with one gripper stay under $400 | Within student reach | Replaced by D-020 |
@@ -27,10 +27,13 @@ Add a new row at the end. Don't edit an old decision: mark it `Replaced by D-…
 | D-021 | 2026-12-24 | Documentation is under CC BY 4.0, like the designs | One license for everything that isn't code | Accepted |
 | D-022 | 2026-12-24 | Contributors open an issue before changing a requirement, then a pull request to `main` | Settles requirements before work is done | Accepted |
 | D-023 | 2026-12-25 | Joint order is base turn, shoulder, elbow, forearm roll, wrist pitch, tool roll, with the last three axes crossing at one point and no offsets | Common industrial layout, and joint angles can be solved directly | Set during the arm concept phase, open to change |
-| D-024 | 2026-12-25 | Link lengths and joint limits are those in the [joint layout](joint-layout.md) | Gives 550 mm reach, and the best straight-down range of the link splits compared | Set during the arm concept phase, to be checked by joint loads and part design |
+| D-024 | 2026-12-25 | Link lengths and joint limits are those in the [joint layout](joint-layout.md) | Gives 550 mm reach, and the best straight-down range of the link splits compared | Replaced by D-033 |
 | D-025 | 2026-12-25 | The 0.75 kg payload is the held object only. The gripper's weight comes on top | It is what a user can pick up, and the harder reading of the requirement | Set during the arm concept phase, open to change |
 | D-026 | 2026-12-25 | Size the joints for a tool speed of 0.25 m/s and 1 m/s² with the full payload. If NEMA-17 falls short, move slower with heavy loads | The spec sets no speed, and motors can't be chosen without one | Provisional, not yet confirmed by the owner |
 | D-027 | 2026-12-25 | First gearbox to test is a printed two-stage planetary at the shoulder and elbow, with a split-ring planetary as the alternative | Least power lost among compact printed types, and the shoulder is short of power | Proposed, to be confirmed by the motor choice and the one-joint test |
 | D-028 | 2026-12-25 | One connector size everywhere, with the ISO 9409-1-50-4-M6 face | Carries the shoulder load, fits the wrist, and takes commercial tools | Set during the arm concept phase, open to change |
-| D-029 | 2026-12-25 | Every connector passes 24 V, ground and one two-wire data bus, and each moving module has its own driver or controller | A new module needs no new wires in the arm | Set during the arm concept phase, open to change. The motor choice has to confirm 24 V |
+| D-029 | 2026-12-25 | Every connector passes 24 V, ground and one two-wire data bus, and each moving module has its own driver or controller | A new module needs no new wires in the arm | Set during the arm concept phase, open to change. D-032 makes 24 V enough for the shoulder. The elbow is settled by the motor choice |
 | D-030 | 2026-12-25 | Size the connector for 40 N·m bending and 20 N·m twisting | Twice the worst calculated load with a 7th joint and mock sensor | Set during the arm concept phase, open to change |
+| D-031 | 2026-12-25 | Target about 500 mm reach and 0.75 kg payload. 400 mm is an acceptable fallback | Owner's choice, to ease the load on the motors. The payload is unchanged | Accepted |
+| D-032 | 2026-12-25 | Allow one NEMA-23 at the shoulder. The other joints keep the NEMA-17 rule | Owner's choice. One NEMA-17 can't drive the shoulder on 24 V with enough margin, and a NEMA-23 can | Accepted, exact motor still to be chosen |
+| D-033 | 2026-12-25 | Upper arm and forearm are 175 mm each, for 500 mm reach. The other lengths and the joint limits in the [joint layout](joint-layout.md) stay | Equal links give the widest straight-down range, and the motors and gripper need the other lengths | Set during the arm concept phase, to be checked by part design |

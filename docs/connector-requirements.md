@@ -26,19 +26,19 @@ The largest loads while moving with 0.75 kg, over all joint angles, with the hea
 
 | Setup | Bending at shoulder (N·m) | Twisting at shoulder (N·m) | Bending at elbow (N·m) | Bending at wrist center (N·m) | Bending at tool flange (N·m) |
 |---|---|---|---|---|---|
-| Arm as designed | 14.6 | 2.1 | 6.8 | 1.8 | 0.9 |
-| Mock sensor at the tool | 15.5 | 2.5 | 7.4 | 2.3 | 1.3 |
-| Mock sensor at the shoulder | 15.9 | 2.1 | 6.8 | 1.8 | 0.9 |
-| 7th joint at the tool | 19.6 | 3.8 | 10.2 | 3.7 | 2.3 |
-| 7th joint in the upper arm | 18.2 | 6.9 | 6.8 | 1.8 | 0.9 |
-| 7th joint in the upper arm, mock sensor at the tool | 19.2 | **7.6** | 7.5 | 2.3 | 1.3 |
-| 7th joint and mock sensor, both in the upper arm | **19.7** | 6.9 | 6.8 | 1.8 | 0.9 |
+| Arm as designed | 13.0 | 2.0 | 6.2 | 1.8 | 0.9 |
+| Mock sensor at the tool | 13.9 | 2.4 | 6.8 | 2.3 | 1.3 |
+| Mock sensor at the shoulder | 14.3 | 2.0 | 6.2 | 1.8 | 0.9 |
+| 7th joint at the tool | 17.6 | 3.7 | 9.4 | 3.7 | 2.4 |
+| 7th joint in the upper arm | 16.7 | 6.3 | 6.2 | 1.8 | 0.9 |
+| 7th joint in the upper arm, mock sensor at the tool | 17.6 | **6.9** | 6.8 | 2.3 | 1.4 |
+| 7th joint and mock sensor, both in the upper arm | **18.1** | 6.3 | 6.2 | 1.8 | 0.9 |
 
-- **The design load is twice the largest value, rounded up.** The factor of 2 is our choice, to cover bumps and sudden stops.
+- **The design load is a little over twice the largest value.** It was set for a 550 mm arm and kept for 500 mm, because a NEMA-23 shoulder can push harder. The factor of 2 is our choice, to cover bumps and sudden stops.
 - **Pull and sideways force are small:** 51 N and 54 N at most, before the factor.
 - **A 7th joint is assumed to be 80 mm long and 0.75 kg,** like the heavy elbow drive. The mock sensor is assumed 30 mm and 0.1 kg.
-- **The connector can carry a 7th joint, but the shoulder motor may not.** A 7th joint raises the shoulder load from 14.6 to between 18 and 20 N·m. Without a stronger shoulder drive, the payload has to drop.
-- **Check again once the motors are chosen.** A joint pushing against something fixed can load the connector up to that joint's stall torque. The shoulder's must stay below 40 N·m.
+- **A 7th joint raises the shoulder load** from 13.0 to between 17 and 18 N·m. A [NEMA-23 shoulder](gearbox-comparison.md#shoulder-j2) can drive that with about our target margin.
+- **Check again once the motors are chosen.** A joint pushing against something fixed can load the connector up to that joint's stall torque. The shoulder's must stay below 40 N·m, which limits [how high a NEMA-23 can be geared](gearbox-comparison.md#shoulder-j2).
 
 ## Mechanical requirements
 
@@ -48,7 +48,7 @@ The largest loads while moving with 0.75 kg, over all joint angles, with the hea
 4. **Clamping:** each bolt holds at least 1,000 N, so the faces stay closed at full design load. That is about 1.2 N·m of tightening on a dry M6 bolt, an estimate.
 5. **Metal threads:** use captured nuts or metal inserts on the arm side. Bolt heads sit on the module side with washers, and can be reached with a hex key.
 6. **Thickness at the wrist:** the arm-side half is at most 8 mm, with nothing sticking out behind it. That leaves **52 mm** between the wrist center and the connector for the J6 motor and gearing. Elsewhere the halves can be thicker behind the same face.
-7. **Tilt:** at the largest load without the factor, the two halves tilt by at most 0.1° (0.0017 rad). At the shoulder that moves the gripper about 1 mm. This is a working target.
+7. **Tilt:** at the largest load without the factor, the two halves tilt by at most 0.1° (0.0017 rad). At the shoulder that moves the gripper about 0.9 mm. This is a working target.
 8. **Refitting:** removing and refitting a gripper moves the grasp point by at most 0.5 mm. This is a working target.
 9. **Mass:** a complete pair, with bolts and plug, weighs at most 0.12 kg, the heavy value in the joint loads.
 10. **Printing:** both halves print in PLA or PETG and need no machining.
@@ -66,7 +66,7 @@ At 1,000 N, the pressure under a 12 mm washer is about 12 MPa. Printed plastic s
 ## Where it can go
 
 - **Upper arm:** the 63 mm disc must be at least 81 mm from the elbow axis, or it hits the forearm at full bend.
-- **Forearm:** at least 95 mm from the elbow axis. Both distances use the [estimated link sizes](joint-layout.md#how-it-was-checked), and suit links that are printed in two parts anyway.
+- **Forearm:** at least 95 mm from the elbow axis. Both distances use the [estimated link sizes](joint-layout.md#how-it-was-checked), and suit links that are printed in two parts anyway. With 175 mm links, that leaves 94 mm to the shoulder axis and 80 mm to the wrist center, which the motor housings share. The [400 mm fallback](joint-layout.md#the-400-mm-fallback) has no room for either.
 - **Wrist:** the plug and its wires stay within 40 mm of the tool's axis and at least 52 mm past the wrist center, or they hit the forearm at full bend. There is no room to spare.
 
 ## Electrical requirements
@@ -88,7 +88,7 @@ At 1,000 N, the pressure under a 12 mm washer is about 12 MPa. Printed plastic s
 | Drivers in the base | 4 for each stepper, so 24 for J2 to J6 and a 7th joint, plus the gripper | A new motor needs new wires through the whole arm, which breaks the spec's wiring rule |
 | **Driver in each module** | **4 in total** | Any module fits any place. Each one needs a small board. |
 
-[Boards that mount on a NEMA-17 motor][driver] exist for about $12. They take 12 to 24 V and connect by CAN or RS-485. At that price, the six arm joints need about $71 of the [testbed budget](spec.md#testbed-system). This shows that the option is available, and isn't a choice of driver.
+[Boards that mount on a NEMA-17 motor][driver] exist for about $12. They take 12 to 24 V and connect by CAN or RS-485. A [version for NEMA-23 motors][driver57] costs about $18. At those prices, the six arm joints need about $78 of the [testbed budget](spec.md#testbed-system). This shows that the option is available, and isn't a choice of driver.
 
 ### Power estimate
 
@@ -96,13 +96,13 @@ This is for everything past the base, with all joints at full load at once. It i
 
 | Use | Power (W) |
 |---|---|
-| Heat in 6 steppers, 11 W each | 66 |
-| Moving the arm: 45 W of motion at 60% efficiency | 74 |
+| Heat in 5 steppers, 11 W each, and a NEMA-23, 18 W | 73 |
+| Moving the arm: 43 W of motion at 60% efficiency | 72 |
 | Gripper | 40 |
 | Electronics, 1 W for each of 8 devices | 8 |
-| **Total** | **188 W, or 7.8 A at 24 V** |
+| **Total** | **193 W, or 8.0 A at 24 V** |
 
-- **Heat per stepper** comes from [listed motors][motors] with both windings at rated current: 9.5 W for a 1.7 A NEMA-17 and 10.8 W for a 1 A pancake.
+- **Heat per stepper** comes from [listed motors][motors] with both windings at rated current: 9.5 W for a 1.7 A NEMA-17 and 10.8 W for a 1 A pancake. The NEMA-23 value is for a [1.9 N·m motor at 2.8 A][n23].
 - **Efficiency** is an assumption. Update it when the gearing is chosen.
 - **Wire:** 18 AWG loses about 0.4 V to the tool at 10 A over 1 m.
 
@@ -170,7 +170,9 @@ What is still uncertain:
 [iso]: https://www.graspmonkey.de/en/blogs/news/iso-9409-1-die-schnittstelle-zwischen-roboter-und-werkzeug
 [pin]: https://licw-pneumatic.com/iso-9409-1-robot-wrist-flange-adapter-plates-50mm-63mm-80mm-100mm-eoat/
 [can]: https://ti.com/document-viewer/lit/html/SLOA101B/the-can-bus-sloa1018223
+[n23]: https://www.omc-stepperonline.com/nema-23-bipolar-1-9nm-269-06oz-in-2-8a-57x57x76mm-4-wires-8mm-shaft-23hs30-2804s2
 [driver]: https://electropeak.com/mks-servo42d-nema17-closed-loop-stepper-motor-driver
+[driver57]: https://electropeak.com/mks-servo57d-nema17-closed-loop-stepper-motor-driver
 [motors]: https://www.pololu.com/category/87/stepper-motors
 [xt30]: https://bto.pl/en/pakiety-akumulatorow/komponenty-do-pakietow/zlacza-wtyczki-gniazda/657,amass-xt30-f-2-2-female-connector
 [servo]: https://www.waveshare.com/st3215-servo.htm?sku=33014

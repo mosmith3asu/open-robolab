@@ -1,14 +1,14 @@
 {
-  "about": "Assumptions for the joint load calculation. SI units. Explained in docs/joint-loads.md. Every mass except the payload is an estimate.",
+  "about": "Assumptions for the joint load calculation. SI units. Explained in docs/joint-loads.md. Every mass except the payload is an estimate. The fallback values replace the ones above for a 400 mm reach.",
   "gravity_m_s2": 9.81,
   "mass_cases": ["light", "middle", "heavy"],
   "parts": [
-    {"name": "J2 drive and shoulder", "moves_with": "J1", "along_m": 0.170, "mass_kg": [0.55, 0.80, 1.00], "radius_m": 0.060, "length_m": 0.100},
-    {"name": "upper arm shell",       "moves_with": "J2", "along_m": 0.100, "mass_kg": [0.15, 0.25, 0.35], "radius_m": 0.040, "length_m": 0.200},
-    {"name": "J3 drive",              "moves_with": "J2", "along_m": 0.200, "mass_kg": [0.45, 0.60, 0.75], "radius_m": 0.040, "length_m": 0.080},
+    {"name": "J2 drive and shoulder", "moves_with": "J1", "along_m": 0.170, "mass_kg": [0.95, 1.25, 1.70], "radius_m": 0.060, "length_m": 0.100},
+    {"name": "upper arm shell",       "moves_with": "J2", "along_m": 0.0875, "mass_kg": [0.15, 0.25, 0.35], "radius_m": 0.040, "length_m": 0.175},
+    {"name": "J3 drive",              "moves_with": "J2", "along_m": 0.175, "mass_kg": [0.45, 0.60, 0.75], "radius_m": 0.040, "length_m": 0.080},
     {"name": "J4 drive",              "moves_with": "J3", "along_m": 0.050, "mass_kg": [0.30, 0.40, 0.50], "radius_m": 0.035, "length_m": 0.080},
-    {"name": "forearm shell",         "moves_with": "J4", "along_m": 0.120, "mass_kg": [0.12, 0.20, 0.30], "radius_m": 0.030, "length_m": 0.160},
-    {"name": "J5 drive",              "moves_with": "J4", "along_m": 0.200, "mass_kg": [0.25, 0.35, 0.45], "radius_m": 0.035, "length_m": 0.060},
+    {"name": "forearm shell",         "moves_with": "J4", "along_m": 0.105, "mass_kg": [0.12, 0.20, 0.30], "radius_m": 0.030, "length_m": 0.140},
+    {"name": "J5 drive",              "moves_with": "J4", "along_m": 0.175, "mass_kg": [0.25, 0.35, 0.45], "radius_m": 0.035, "length_m": 0.060},
     {"name": "J6 drive",              "moves_with": "J5", "along_m": 0.030, "mass_kg": [0.18, 0.25, 0.35], "radius_m": 0.030, "length_m": 0.050},
     {"name": "tool connector",        "moves_with": "J6", "along_m": 0.060, "mass_kg": [0.05, 0.08, 0.12], "radius_m": 0.030, "length_m": 0.015},
     {"name": "gripper",               "moves_with": "J6", "along_m": 0.105, "mass_kg": [0.17, 0.25, 0.35], "radius_m": 0.040, "length_m": 0.090}
@@ -18,7 +18,11 @@
     "tool_speed_m_s": 0.25,
     "tool_turn_rad_s": 1.571,
     "tool_accel_m_s2": 1.0,
-    "working_radius_m": [0.18, 0.33],
+    "working_radius_m": [0.16, 0.28],
     "working_height_m": [0.02, 0.15]
+  },
+  "fallback": {
+    "along_m": {"upper arm shell": 0.0625, "J3 drive": 0.125, "forearm shell": 0.075, "J5 drive": 0.125},
+    "working_radius_m": [0.13, 0.18]
   }
 }

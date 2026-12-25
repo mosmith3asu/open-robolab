@@ -331,7 +331,7 @@ def main():
     wrist_and_extra = [1.8 * speed[3], 1.8 * speed[4], 0.2 * speed[5],
                        top["heavy", "7th in upper arm, sensor tool"]["shoulder axis"][1] * extra["speed_rad_s"]]
     output = work[1] + work[2] + sum(wrist_and_extra)
-    heat = p["heat_per_stepper_w"] * p["steppers_past_base"]
+    heat = p["heat_per_stepper_w"] * p["steppers_past_base"] + p["shoulder_extra_heat_w"]
     devices = p["steppers_past_base"] + 2
     total = heat + output / p["gearbox_and_driver_efficiency"] + p["gripper_w"] + devices * p["electronics_per_device_w"]
     print(f"\nPower past the base (W): motor heat {heat:.0f}, motion {output:.0f} out and "

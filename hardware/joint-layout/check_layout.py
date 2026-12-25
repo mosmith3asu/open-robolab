@@ -200,16 +200,17 @@ def variant(layout, lengths=None, limits_deg=None):
 def print_comparison(layout):
     options = {
         "chosen": layout,
-        "upper arm 180, forearm 220": variant(layout, {"shoulder_to_elbow": 0.18, "elbow_to_wrist": 0.22}),
-        "upper arm 220, forearm 180": variant(layout, {"shoulder_to_elbow": 0.22, "elbow_to_wrist": 0.18}),
-        "tool 30 longer, links 185": variant(
-            layout, {"shoulder_to_elbow": 0.185, "elbow_to_wrist": 0.185, "flange_to_grasp": 0.12}),
+        "upper arm 155, forearm 195": variant(layout, {"shoulder_to_elbow": 0.155, "elbow_to_wrist": 0.195}),
+        "upper arm 195, forearm 155": variant(layout, {"shoulder_to_elbow": 0.195, "elbow_to_wrist": 0.155}),
+        "tool 30 longer, links 160": variant(
+            layout, {"shoulder_to_elbow": 0.160, "elbow_to_wrist": 0.160, "flange_to_grasp": 0.12}),
         "shoulder 140 high": variant(layout, {"desk_to_shoulder": 0.14}),
         "shoulder 200 high": variant(layout, {"desk_to_shoulder": 0.20}),
         "J3 limit 120 deg": variant(layout, limits_deg={2: 120}),
         "J3 limit 150 deg": variant(layout, limits_deg={2: 150}),
         "J5 limit 90 deg": variant(layout, limits_deg={4: 90}),
         "J5 limit 120 deg": variant(layout, limits_deg={4: 120}),
+        "fallback, 400 mm reach": variant(layout, layout["fallback_lengths_m"]),
     }
     print("\nGripper straight down, nearest-farthest radius in mm:")
     print(f"{'':30s}" + "".join(f"at {z * 1000:.0f} mm".rjust(13) for z in TOOL_DOWN_HEIGHTS_M))
@@ -257,7 +258,7 @@ def draw(layout, view, near_far, path):
         side.plot(chain[:, 0], chain[:, 2], color=color, lw=3, solid_capstyle="round")
         side.plot(chain[1:4, 0], chain[1:4, 2], "o", color=color, ms=9, mec="white", mew=1.5)
         side.plot(*chain[5, [0, 2]], "D", color=color, ms=7, mec="white", mew=1.5)
-    side.text(455, shoulder_mm + 16, f"Full reach\n{reach_mm:.0f} mm", ha="center", va="bottom")
+    side.text(reach_mm - 95, shoulder_mm + 16, f"Full reach\n{reach_mm:.0f} mm", ha="center", va="bottom")
     side.legend(handles=[Patch(color=pale, label="Gripper at some angle"),
                          Patch(color=mid, label="Gripper straight down"),
                          Line2D([], [], color=orange, lw=3, label="Straight arm"),
@@ -306,7 +307,7 @@ def main():
     reach = sum(n[k] for k in LINKS[1:])
     points, _ = forward(layout, np.radians([0, 90, 0, 0, 0, 0]))
     straight = np.linalg.norm(points["grasp"] - points["shoulder"])
-    report("reach", abs(straight - reach) < 1e-9 and abs(reach - 0.55) < 0.005, f"{straight * 1000:.1f} mm")
+    report("reach", abs(straight - reach) < 1e-9 and abs(reach - 0.50) < 0.005, f"{straight * 1000:.1f} mm")
     report("straight arm is clear of the desk", bool(clear(layout, points)), "level at shoulder height")
 
     q = np.random.default_rng(1).uniform(lo, hi, (300_000, 6))

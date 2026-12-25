@@ -1,12 +1,16 @@
 {
-  "about": "Arm joint layout. Lengths in meters, angles in radians. Explained in docs/joint-layout.md.",
+  "about": "Arm joint layout. Lengths in meters, angles in radians. Explained in docs/joint-layout.md. The fallback lengths replace those two for a 400 mm reach.",
   "zero_pose": "Every joint at 0: arm straight up, all roll axes on the base's vertical axis.",
   "lengths_m": {
     "desk_to_shoulder": 0.170,
-    "shoulder_to_elbow": 0.200,
-    "elbow_to_wrist": 0.200,
+    "shoulder_to_elbow": 0.175,
+    "elbow_to_wrist": 0.175,
     "wrist_to_flange": 0.060,
     "flange_to_grasp": 0.090
+  },
+  "fallback_lengths_m": {
+    "shoulder_to_elbow": 0.125,
+    "elbow_to_wrist": 0.125
   },
   "joints": [
     {"name": "J1", "motion": "base turn",      "axis": "z", "min_rad": -2.967, "max_rad": 2.967},
