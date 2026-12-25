@@ -1,6 +1,6 @@
 # Gamepad and keyboard input
 
-Turns keys, buttons and sticks into motion targets for the gripper. It is module S7 of the [modules](modules.md). It doesn't move the arm itself: motion control (S6), which isn't written yet, will follow the targets and keep the limits.
+Turns keys, buttons and sticks into motion targets for the gripper. It is module S7 of the [modules](modules.md). It doesn't move the arm itself: [motion control](motion-control.md) (S6) follows the targets and keeps the limits. To steer a simulated arm, see [there](motion-control.md#try-it).
 
 ![The input window, with the controls in a table and the pressed ones lit in blue](images/gamepad-input.png)
 
@@ -58,7 +58,7 @@ with GamepadInput(load_settings().max_finger_opening_m) as operator:
 
 - **The target** is a [`GripperVelocity`](../software/open_robolab/motion_target.py), along the axes of the arm's [base frame](joint-layout.md). All zeros means hold still.
 - **Read it in the main thread, and run the arm's loop in another.** Windows delivers keys only to the thread that opened the window. Drawing takes about 5 ms, and in the arm's own loop it caused gaps of up to 20 ms between updates.
-- **Treat an old target as a stop.** `time_s` says when it was read. Reading can pause while someone drags the window on Windows.
+- **An old target counts as a stop** in motion control. `time_s` says when it was read. Reading can pause while someone drags the window on Windows.
 - **Give `finger_opening_m`** the present opening. Otherwise the first target opens the fingers fully.
 
 ## How it was checked

@@ -34,6 +34,7 @@ class Settings:
     arm: dict  # the arm as designed: "lengths_m" and "joints", in the form that Kinematics takes
     position_limits_rad: dict[str, tuple[float, float]]
     speed_limits_rad_s: dict[str, float]
+    tool_speed_limit_m_s: float  # for the grasp point and every joint on the way to it
     max_finger_opening_m: float  # 0 if no gripper is fitted
     desk_min_m: tuple[float, float]  # x and y in the arm's base frame
     desk_max_m: tuple[float, float]
@@ -59,6 +60,7 @@ def load_settings(path=None) -> Settings:
     """
     data = json.loads(resources.files("open_robolab").joinpath("testbed.json").read_text(encoding="utf-8"))
     problems = []
+    top_tool_speed = data["limits"]["tool_speed_m_s"]
     if path is not None:
         changes = _read(path)
         changes.pop("about", None)
@@ -69,7 +71,7 @@ def load_settings(path=None) -> Settings:
         provisional = data.pop("provisional")
         changed = _merge(data, changes, "", problems)
         data["provisional"] = {name: why for name, why in provisional.items() if name not in changed}
-    _check(data, problems)
+    _check(data, top_tool_speed, problems)
     if problems:
         raise SettingsError(f"{path or 'testbed.json'} has mistakes:\n" + "\n".join(f"- {p}" for p in problems))
 
@@ -78,6 +80,7 @@ def load_settings(path=None) -> Settings:
         arm=data["arm"],
         position_limits_rad={name: tuple(limit) for name, limit in limits["position_rad"].items()},
         speed_limits_rad_s=limits["speed_rad_s"],
+        tool_speed_limit_m_s=limits["tool_speed_m_s"],
         max_finger_opening_m=data["gripper"]["max_opening_m"],
         desk_min_m=tuple(desk["min_m"]),
         desk_max_m=tuple(desk["max_m"]),
@@ -136,7 +139,7 @@ def _is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def _check(data, problems):
+def _check(data, top_tool_speed, problems):
     """Add a line to `problems` for each value that can't be right."""
     limits = data["limits"]
     for joint in data["arm"]["joints"]:
@@ -150,6 +153,9 @@ def _check(data, problems):
         speed, top = limits["speed_rad_s"][name], joint["max_speed_rad_s"]
         if not 0 < speed <= top:
             problems.append(f"limits.speed_rad_s.{name}: {speed} must be above 0 and at most {top} rad/s")
+    speed = limits["tool_speed_m_s"]
+    if not 0 < speed <= top_tool_speed:
+        problems.append(f"limits.tool_speed_m_s: {speed} must be above 0 and at most {top_tool_speed} m/s")
     opening = data["gripper"]["max_opening_m"]
     if not 0 <= opening <= _LARGEST_OPENING_M:
         problems.append(f"gripper.max_opening_m: {opening} must be from 0 to {_LARGEST_OPENING_M}, in meters")
@@ -177,6 +183,7 @@ def main(arguments):
     print("No mistakes found. Values in force:")
     for name, (low, high) in settings.position_limits_rad.items():
         print(f"  {name}: {low} to {high} rad, up to {settings.speed_limits_rad_s[name]} rad/s")
+    print(f"  Tool: up to {settings.tool_speed_limit_m_s} m/s")
     print(f"  Gripper opens to {settings.max_finger_opening_m} m")
     print(f"  Desk from {settings.desk_min_m} to {settings.desk_max_m} m")
     for name, (low, high) in settings.obstacles_m.items():

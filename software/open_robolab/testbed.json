@@ -105,7 +105,8 @@
       "J4": 1.57,
       "J5": 1.76,
       "J6": 1.57
-    }
+    },
+    "tool_speed_m_s": 0.25
   },
   "gripper": {
     "max_opening_m": 0.08

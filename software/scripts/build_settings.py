@@ -4,7 +4,7 @@ Reads the lengths and joint ranges (joint-layout/layout.json), the desk and its
 working limits (desk-layout/desk_layout.json), the arm's clamps
 (supporting-hardware/supporting_hardware.json), the motors and gearing
 (motor-choice/drives.json), the gripper (gripper/gripper.json), and the joint
-speeds and torques calculated from them. Writes software/open_robolab/testbed.json,
+speeds and torques calculated from them, and the tool speed (joint-loads/loads.json). Writes software/open_robolab/testbed.json,
 which ships with the package. Explained in docs/settings.md.
 
 Run it from the repository again whenever one of those files changes. Users of
@@ -39,6 +39,7 @@ def build_settings():
         "limits": {
             "position_rad": {name: desk["working_limits_rad"][name] for name in names},
             "speed_rad_s": dict(zip(names, speed)),
+            "tool_speed_m_s": loads["motion"]["tool_speed_m_s"],
         },
         "gripper": {"max_opening_m": gripper["max_opening_m"]},
         "desk": desk["desk"],

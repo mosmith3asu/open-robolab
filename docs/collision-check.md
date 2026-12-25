@@ -1,6 +1,6 @@
 # Collision check
 
-Tells a program whether the arm would touch the desk, its clamps or itself, before the arm moves there. [Motion control](modules.md) (S6) is meant to ask it before every joint command. It only does geometry, so it works for the simulated and the real arm, and without a running simulation. The arm's sizes are estimates, and nothing has been compared with real hardware.
+Tells a program whether the arm would touch the desk, its clamps or itself, before the arm moves there. [Motion control](motion-control.md) (S6) asks it before every joint command. It only does geometry, so it works for the simulated and the real arm, and without a running simulation. The arm's sizes are estimates, and nothing has been compared with real hardware.
 
 ## Result
 

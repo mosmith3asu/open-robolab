@@ -97,6 +97,8 @@ def test_file_from_a_windows_editor(write):
     ({"limits": {"speed_rad_s": {"J3": 9}}}, "limits.speed_rad_s.J3: 9 must be above 0 and at most 3.03"),
     ({"limits": {"speed_rad_s": {"J3": 0}}}, "limits.speed_rad_s.J3"),
     ({"limits": {"speed_rad_s": {"J3": True}}}, "J3: must be a number, not true"),
+    ({"limits": {"tool_speed_m_s": 0.3}}, "limits.tool_speed_m_s: 0.3 must be above 0 and at most 0.25 m/s"),
+    ({"limits": {"tool_speed_m_s": 0}}, "limits.tool_speed_m_s"),
     ({"limits": 3}, "limits: must be a group"),
     ('{"gripper": {"max_opening_m": NaN}}', "gripper.max_opening_m: must be a number"),
     ({"gripper": {"max_opening_m": 80}}, "gripper.max_opening_m: 80 must be from 0 to 0.5, in meters"),
