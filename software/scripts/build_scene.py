@@ -3,8 +3,9 @@
 Reads the gripper (gripper/gripper.json), its mass and center
 (joint-loads/loads.json), its place on the arm (joint-layout/layout.json),
 the desk (desk-layout/desk_layout.json) and both cameras (cameras/cameras.json).
-Writes gripper.xml and desk.xml in software/open_robolab/sim, which scene.py
-there joins to the arm. Explained in docs/simulated-scene.md.
+Writes gripper.xml, desk.xml and task_desk.xml in software/open_robolab/sim,
+which scene.py there joins to the arm. task_desk.xml is the desk for the VLA's
+tasks, from software/open_robolab/tasks.py. Explained in docs/simulated-scene.md.
 
 Run it from the repository again whenever one of those files or a size below
 changes. Users of the simulation don't need it. Needs only Python.
@@ -12,9 +13,13 @@ changes. Users of the simulation don't need it. Needs only Python.
 
 import json
 import math
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(REPO / "software"))
+from open_robolab.tasks import SQUARE_CENTER_M, SQUARE_SIDE_M  # noqa: E402
+
 HARDWARE = REPO / "hardware"
 SIM = REPO / "software/open_robolab/sim"
 
@@ -56,8 +61,11 @@ def read(name):
     return json.loads((HARDWARE / name).read_text(encoding="utf-8"))
 
 
-def camera_line(name, lens, aim, up, indent):
-    """A camera at `lens` that looks at `aim`, with `up` pointing up in the picture. It only takes pictures."""
+def camera_lines(name, lens, aim, up, indent):
+    """A camera at `lens` that looks at `aim`, with `up` pointing up in the picture. It only takes pictures.
+
+    A second one, "<name>_square", sees only the square that recordings and the VLA get.
+    """
     def cross(a, b):
         return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
 
@@ -66,9 +74,18 @@ def camera_line(name, lens, aim, up, indent):
 
     ahead = unit([a - b for a, b in zip(aim, lens)])
     right = unit(cross(ahead, up))
-    fovy_deg = math.degrees(read("cameras/cameras.json")["assumed_webcam"]["vfov_rad"])
-    return (f'{indent}<camera name="{name}" pos="{nums(*lens)}" xyaxes="{nums(*right, *cross(right, ahead))}" '
-            f'fovy="{num(fovy_deg)}"/>')
+    cameras = read("cameras/cameras.json")
+    webcam, square = cameras["assumed_webcam"], cameras["model_pictures"][name]
+    width, height, side = webcam["width_px"], webcam["height_px"], square["side_px"]
+    place = f'pos="{nums(*lens)}" xyaxes="{nums(*right, *cross(right, ahead))}"'
+    focal_px = height / 2 / math.tan(webcam["vfov_rad"] / 2)
+    # From the middle of the whole picture to the middle of the square, right and down
+    middle_px = square["left_px"] + side / 2 - width / 2, square["top_px"] + side / 2 - height / 2
+    return [
+        f'{indent}<camera name="{name}" {place} fovy="{num(math.degrees(webcam["vfov_rad"]))}"/>',
+        f'{indent}<camera name="{name}_square" {place} resolution="{side} {side}" sensorsize="0.001 0.001" '
+        f'focalpixel="{nums(focal_px, focal_px)}" principalpixel="{nums(*middle_px)}"/>',
+    ]
 
 
 def header(model, about):
@@ -130,8 +147,8 @@ def build_gripper_xml():
     wrist = read("cameras/cameras.json")["wrist"]
     out += [
         "      <!-- Its view only. The camera's body isn't modeled. -->",
-        camera_line("wrist", (-wrist["offset_m"], 0, wrist["along_m"]), (0, 0, layout["flange_to_grasp"]), (1, 0, 0),
-                    "      "),
+        *camera_lines("wrist", (-wrist["offset_m"], 0, wrist["along_m"]), (0, 0, layout["flange_to_grasp"]), (1, 0, 0),
+                      "      "),
         "    </body>",
         "  </worldbody>",
         "",
@@ -160,7 +177,8 @@ def build_gripper_xml():
     return "\n".join(out)
 
 
-def build_desk_xml():
+def build_desk_xml(for_tasks=False):
+    """for_tasks: with the yellow square of the VLA's tasks, and without the weight and the green area."""
     layout, payload = read("desk-layout/desk_layout.json"), read("joint-loads/loads.json")["payload"]
 
     def flat_box(name, low, high, bottom, top, rest):
@@ -177,17 +195,21 @@ def build_desk_xml():
         "",
         "  <worldbody>",
         '    <light name="lamp" pos="0.3 -0.3 1.2" dir="-0.1 0.25 -1" diffuse="0.7 0.7 0.7"/>',
-        camera_line("scene", scene["lens_m"], scene["aim_m"], (0, 0, 1), "    "),
+        *camera_lines("scene", scene["lens_m"], scene["aim_m"], (0, 0, 1), "    "),
         f'    <geom name="floor" type="plane" pos="0 0 {num(-DESK_HEIGHT_M)}" size="2 2 0.1" rgba="0.55 0.57 0.60 1"/>',
         flat_box("desk", desk["min_m"], desk["max_m"], -DESK_THICKNESS_M, 0, 'rgba="0.80 0.72 0.60 1"'),
         flat_box("base_plate", base["min_m"][:2], base["max_m"][:2], 0, BASE_PLATE_THICKNESS_M, 'rgba="0.85 0.87 0.90 1"'),
         "    <!-- Only a mark: nothing touches it. -->",
-        flat_box("task_area", task["min_m"][:2], task["max_m"][:2], 0, 0.0005,
-                 'contype="0" conaffinity="0" rgba="0.55 0.75 0.60 1"'),
     ]
+    if for_tasks:
+        low, high = ([c + s * SQUARE_SIDE_M / 2 for c in SQUARE_CENTER_M] for s in (-1, 1))
+        out.append(flat_box("yellow_square", low, high, 0, 0.0005, 'contype="0" conaffinity="0" rgba="0.98 0.85 0.10 1"'))
+    else:
+        out.append(flat_box("task_area", task["min_m"][:2], task["max_m"][:2], 0, 0.0005,
+                            'contype="0" conaffinity="0" rgba="0.55 0.75 0.60 1"'))
     weight = ("weight", "cylinder", (2 * payload["radius_m"], payload["length_m"]), payload["mass_kg"],
               WEIGHT_POSITION_M, "0.35 0.36 0.40 1")
-    for name, shape, size, mass, position, color in [*OBJECTS, weight]:
+    for name, shape, size, mass, position, color in OBJECTS if for_tasks else [*OBJECTS, weight]:
         half = [s / 2 for s in size]
         out += [
             f'    <body name="{name}" pos="{nums(*position, half[-1])}">',
@@ -199,7 +221,8 @@ def build_desk_xml():
     return "\n".join(out + ["  </worldbody>", "</mujoco>", ""])
 
 
-FILES = {SIM / "gripper.xml": build_gripper_xml, SIM / "desk.xml": build_desk_xml}
+FILES = {SIM / "gripper.xml": build_gripper_xml, SIM / "desk.xml": build_desk_xml,
+         SIM / "task_desk.xml": lambda: build_desk_xml(for_tasks=True)}
 
 if __name__ == "__main__":
     for path, build in FILES.items():

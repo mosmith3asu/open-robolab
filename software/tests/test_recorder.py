@@ -342,7 +342,7 @@ def test_a_recorded_pick_up_works_again(tmp_path):
     with PhysicsArm(ARM) as arm:
         make_ready(arm)
         with MotionControl(arm, SETTINGS) as motion:
-            with Recorder(tmp_path / "s", motion, SETTINGS, SimulatedCameras(arm, width_px=160, height_px=90)) as recorder:
+            with Recorder(tmp_path / "s", motion, SETTINGS, SimulatedCameras(arm, size_px=96)) as recorder:
                 motion.reset(arm.reset_scene)
                 recorder.begin("pick up the red block")
                 go((0.22, 0.10, 0.10), 0.08)
@@ -363,5 +363,5 @@ def test_a_recorded_pick_up_works_again(tmp_path):
 
     dataset = LeRobotDataset("local/s", root=tmp_path / "s")
     start, end = (dataset[row]["observation.images.scene"] for row in (0, len(dataset) - 1))
-    assert start.shape == (3, 90, 160) and float(abs(start - end).mean()) > 0.01
+    assert start.shape == (3, 96, 96) and float(abs(start - end).mean()) > 0.01
     assert KINEMATICS.forward(session.position[-1][:6])[0][2] > 0.1

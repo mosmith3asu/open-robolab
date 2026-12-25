@@ -30,6 +30,7 @@ from open_robolab.sim.scene import load_scene
 
 model, data = load_scene()            # arm, gripper, desk and objects
 model, data = load_scene(desk=None)   # arm and gripper only
+model, data = load_scene(desk=TASK_DESK)  # the VLA's tasks. Import TASK_DESK too
 data.actuator("gripper").ctrl[0] = 0  # close the fingers
 ```
 
@@ -65,6 +66,8 @@ The desk, base plate and task area come from the [desk layout](desk-layout.md). 
 | `red_block` | 50 × 50 × 40 | 0.05 | 220, 100 |
 | `blue_cylinder` | 50 across, 60 high | 0.06 | 220, −100 |
 | `weight` | 70 across, 80 high | 0.75 | 250, 0 |
+
+The [VLA's tasks](vla-tasks.md#scenes) use another desk file, `task_desk.xml`, with the two light objects and a yellow square.
 
 The two light objects have tops large enough for the [tags](cameras.md#tags), and their masses are estimates for printed parts. The weight has the size and mass of the [payload](joint-loads.md) used to size the motors.
 

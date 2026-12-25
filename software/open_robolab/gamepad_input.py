@@ -332,7 +332,7 @@ class GamepadInput:
         return lines
 
 
-_SIZE = (620, 590)
+_SIZE = (620, 614)
 _ROW = 24
 _COLUMNS = (16, 290, 420)
 _INPUT_WIDTH = 124

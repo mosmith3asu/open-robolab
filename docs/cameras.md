@@ -125,7 +125,7 @@ To spend less:
 
 ## Using the pictures
 
-- **For the VLA, crop first, then shrink.** A square of about 660 px around the task area and gripper makes a 40 mm object at least 36 px across at 512 × 512, or 16 px at 224 × 224.
+- **For the VLA, crop first, then shrink.** The squares and the resulting size of the objects are in [VLA tasks](vla-tasks.md#camera-pictures).
 - **In simulation,** use the same positions and a vertical field of view of 43.3°, so both releases see the same scene.
 - **Lock focus, exposure and white balance** before recording.
 - **Light matters.** At 0.25 m/s, the object moves 2.5 mm during a 1/100 s exposure, which blurs tags.

@@ -45,12 +45,14 @@ class Recorder:
         as SimulatedCameras. `capture` runs in the arm's loop, so it must be quick. `painter` returns
         something that turns what was captured into one picture per name, or None if `capture` already
         returns a dictionary of pictures.
+    get_objects: a function that returns where the scene's objects are, such as PhysicsArm.object_poses. It
+        runs in the arm's loop. Playback needs it to put the objects back where they started.
     """
 
     _writer_command = (sys.executable, "-m", "open_robolab.session_writer")  # the tests use another one
 
-    def __init__(self, folder, motion, settings: Settings, cameras=None):
-        self._motion, self._cameras = motion, cameras
+    def __init__(self, folder, motion, settings: Settings, cameras=None, get_objects=None):
+        self._motion, self._cameras, self._get_objects = motion, cameras, get_objects or dict
         self._lock = threading.Lock()
         self._rows, self._task, self._interruption = None, "", ""
         self._kept = self._saved = 0
@@ -79,6 +81,7 @@ class Recorder:
             "joint_names": list(settings.position_limits_rad),
             "settings": json.loads(json.dumps(asdict(settings))),
             "cameras": {name: (cameras.height_px, cameras.width_px, 3) for name in cameras.names} if cameras else {},
+            "objects": list(self._get_objects()),
             "painter": cameras.painter() if cameras else None,
             "example": cameras.capture() if cameras else None,
         })
@@ -117,12 +120,14 @@ class Recorder:
             self._kept += 1
         self._outbox.put({
             "task": task,
-            "position": np.array([[*state.position_rad, state.finger_opening_m] for state, _, _ in now]),
-            "velocity": np.array([state.velocity_rad_s for state, _, _ in now]),
-            "opening_measured": np.array([state.finger_opening_measured for state, _, _ in now]),
-            "command": np.array([[*command.position_rad, command.finger_opening_m] for _, command, _ in later]),
-            "command_velocity": np.array([command.velocity_rad_s for _, command, _ in later]),
-            "moments": [moment for _, _, moment in now],
+            "position": np.array([[*state.position_rad, state.finger_opening_m] for state, *_ in now]),
+            "velocity": np.array([state.velocity_rad_s for state, *_ in now]),
+            "opening_measured": np.array([state.finger_opening_measured for state, *_ in now]),
+            "command": np.array([[*command.position_rad, command.finger_opening_m] for _, command, *_ in later]),
+            "command_velocity": np.array([command.velocity_rad_s for _, command, *_ in later]),
+            "moments": [moment for _, _, moment, _ in now],
+            "objects": np.array([[value for pose in objects.values() for part in pose for value in part]
+                                 for *_, objects in now]),
         })
         return len(now) / ROWS_PER_S
 
@@ -190,7 +195,8 @@ class Recorder:
             row = None
             # After a short pause, repeat the row, because the rows have to be evenly spaced
             while state.time_s >= self._start_s + len(rows) / ROWS_PER_S - 1e-6:
-                row = row or (state, command, self._cameras.capture() if self._cameras else None)
+                row = row or (state, command, self._cameras.capture() if self._cameras else None,
+                              self._get_objects())
                 rows.append(row)
 
     # Working with the writer

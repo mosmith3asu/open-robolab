@@ -23,7 +23,7 @@ import viser
 from open_robolab.robot import JointCommand, RobotArm, RobotError, make_ready
 from open_robolab.settings import Settings, SettingsError, load_settings
 from open_robolab.sim.no_physics import NoPhysicsArm
-from open_robolab.sim.scene import GRIPPER, load_scene
+from open_robolab.sim.scene import DESK, GRIPPER, load_scene
 
 VIEW_RATE_HZ = 60.0
 READINGS_RATE_HZ = 10.0  # faster numbers can't be read
@@ -50,14 +50,16 @@ class Viewer:
         picture. Objects that it leaves out aren't shown.
     for_steering: look from the operator's side, so that left on the desk is left in the picture, and mark the
         spot on the desk below the grasp point, because a flat picture doesn't show how far away things are.
+    desk: MuJoCo file of the desk and objects, the same as the arm's.
     port: the first one to try. `url` has the one in use.
     """
 
-    def __init__(self, arm: RobotArm, settings: Settings, get_objects=None, for_steering: bool = False, port: int = 8080):
+    def __init__(self, arm: RobotArm, settings: Settings, get_objects=None, for_steering: bool = False, port: int = 8080,
+                 desk=DESK):
         self._arm, self._get_objects = arm, get_objects or dict
         # MuJoCo only places the shapes here: nothing calls its physics step
         self._has_gripper = arm.description.max_finger_opening_m > 0
-        self._model, self._data = load_scene(gripper=GRIPPER if self._has_gripper else None)
+        self._model, self._data = load_scene(gripper=GRIPPER if self._has_gripper else None, desk=desk)
         self._joint_places = [self._model.joint(name).qposadr[0] for name in arm.description.joint_names]
 
         # 127.0.0.1 keeps the page private to this computer

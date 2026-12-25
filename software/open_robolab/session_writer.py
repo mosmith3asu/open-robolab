@@ -20,7 +20,7 @@ MISSING = 'recording needs LeRobot, with Python 3.12 to 3.14: pip install -e "so
 
 
 class Writer:
-    def __init__(self, folder, rows_per_s, joint_names, settings, cameras, painter, example, may_work):
+    def __init__(self, folder, rows_per_s, joint_names, settings, cameras, objects, painter, example, may_work):
         self._folder = Path(folder)
         self._rows_per_s = rows_per_s
         self._painter = painter
@@ -46,6 +46,10 @@ class Writer:
                                               "names": ["height", "width", "channels"]}
                for name, shape in cameras.items()},
         }
+        self._has_objects = bool(objects)
+        if objects:
+            parts = ("x_m", "y_m", "z_m", "qw", "qx", "qy", "qz")
+            self._features["object_poses"] = numbers([f"{name}.{part}" for name in objects for part in parts])
         if self._folder.exists() and any(self._folder.iterdir()):
             self._check_folder()
         if cameras:
@@ -83,7 +87,7 @@ class Writer:
         (self._folder / NOTES).write_text(json.dumps(self._notes, indent=2) + "\n", encoding="utf-8")
         return dataset
 
-    def save(self, task, position, velocity, opening_measured, command, command_velocity, moments):
+    def save(self, task, position, velocity, opening_measured, command, command_velocity, moments, objects):
         # Opened and closed for each session, so that the folder is complete after each one
         dataset = self._open()
         for row in range(len(position)):
@@ -96,6 +100,7 @@ class Writer:
                 "joint_velocity": velocity[row].astype("float32"),
                 "command_velocity": command_velocity[row].astype("float32"),
                 "finger_opening_measured": opening_measured[row:row + 1],
+                **({"object_poses": objects[row].astype("float32")} if self._has_objects else {}),
                 **{f"observation.images.{name}": pictures[name] for name in self._cameras},
             })
         dataset.save_episode()

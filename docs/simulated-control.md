@@ -47,7 +47,7 @@ with PhysicsArm(load_settings().arm_description()) as arm:
 - **The clock goes on,** so readings never go back in time.
 - **Stop sending old targets first.** The reset drops the arm's target, but a program that keeps sending its own moves the arm away again. So stop the motion, reset, then start again from the reading that `reset_scene()` returns.
 - **Reset before the first attempt too.** The gripper and objects settle by a tiny amount while the arm homes.
-- **For other places of the objects,** give `PhysicsArm` a model that has them there. A reset goes back to the places in that model.
+- **For other places of the objects,** call `arm.place_objects(poses)` before the reset, with positions and quaternions in the form that `arm.object_poses()` returns. Every reset from then on goes back to those places.
 
 The simulated arm without physics has the same method, for its arm and gripper. A real arm doesn't have it: there, a person puts the objects back.
 
