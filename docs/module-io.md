@@ -224,7 +224,7 @@ S17 holds all the nodes and passes messages between ROS 2 and the modules. The n
 ## Still open
 
 - **The gripper may not report its position.** The shop page of the [servo in the budget](supporting-hardware.md#budget) doesn't say that it can. Until the gripper is designed, F2 reports the opening it was told, and C9 marks it as not measured. Then the VLA and the recordings can't tell a held object from closed fingers, except in the pictures. F2 also can't sense how hard it grips.
-- **Where F1 runs** and how long it waits for a missing message are [proposed](driver-choice.md), on a control board that would replace H8's adapter. Once accepted, the tables above need that change. F2 still needs its own waiting time.
+- **Where F1 runs** and how long it waits for a missing message are [proposed](driver-choice.md), on a control board that would replace H8's adapter. Once accepted for the whole arm, the tables above need that change. F2 still needs its own waiting time.
 - **Whether a laptop keeps up** with 200 updates per second in Python on Windows and Linux. [Hosted machines](simulated-control.md#speed-on-your-computer) do. No laptop was tried. If one can't, the smooth steps between targets must move to F1.
 
 ## How it was checked

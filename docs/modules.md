@@ -44,7 +44,7 @@ Every hardware and software [module](glossary.md) of the full testbed: its one j
 | F2 | Gripper firmware | Opens and closes the gripper as commanded | Servo control, grip limit, what to do when messages stop | Deciding when to grip (the demo) | Arm |
 | F3 | Leader arm firmware | Reads the leader arm's sensors and sends the raw readings | Sensor reading, USB messages | Turning readings into joint angles (S8) | Arm |
 
-**Where F1 runs.** The drivers' own firmware can't do everything F1 has to. The [driver choice](driver-choice.md#why-a-control-board) proposes one control board in the arm's base, which also takes the place of H8's USB-to-CAN adapter. This waits for the owner's review, and F1's job stays the same.
+**Where F1 runs.** The drivers' own firmware can't do everything F1 has to. The [driver choice](driver-choice.md#why-a-control-board) proposes one control board in the arm's base, which also takes the place of H8's USB-to-CAN adapter. This is accepted for the single-joint test, and decided for the arm after it. F1's job stays the same.
 
 ## Software modules
 
