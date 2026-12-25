@@ -1,6 +1,6 @@
 # Motor drivers and joint sensing
 
-Which board drives each motor, what runs the [joint firmware](modules.md#firmware-modules), and how each joint finds its position. **This is a proposal that waits for the owner's review.** It is based on manuals, shop pages and calculation. Nothing has been bought, connected or measured.
+Which board drives each motor, what runs the [joint firmware](modules.md#firmware-modules), and how each joint finds its position. **The owner accepted it for the single-joint test.** The other joints are decided after its measurements. It is based on manuals, shop pages and calculation. Nothing has been bought, connected or measured.
 
 Prices were read on 2026-12-25, some from saved copies of the page, in US dollars before shipping. The numbers are in [`driver_choice.json`](../hardware/driver-choice/driver_choice.json).
 
