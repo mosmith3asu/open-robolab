@@ -2,6 +2,7 @@
 
 import math
 import os
+import sys
 import threading
 import time
 
@@ -258,6 +259,11 @@ def test_nothing_keeps_running_when_the_window_cannot_open(monkeypatch):
     before = set(threading.enumerate())
     assert "can't open the input window" in teleoperation.main(["--no-browser"])
     assert not [thread for thread in set(threading.enumerate()) - before if thread.name in ("viewer", "motion control")]
+
+
+def test_threads_do_not_hold_each_other_up_on_windows():
+    with start():
+        assert sys.getswitchinterval() >= 0.001  # Windows rounds less down to 0, which cut the rate to a tenth
 
 
 def test_the_command_runs(capsys):

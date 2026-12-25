@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from open_robolab.motion_control import MotionControl, MotionState
+from open_robolab.motion_control import THREAD_SWITCH_S, MotionControl, MotionState
 from open_robolab.motion_target import JointTarget
 from open_robolab.robot import RobotError, make_ready
 from open_robolab.session_writer import MISSING
@@ -133,7 +133,7 @@ def main(arguments=None):
         for session in sessions:
             if session.joint_names != tuple(settings.position_limits_rad):
                 raise PlaybackError(f"the sessions are for an arm with the joints {', '.join(session.joint_names)}")
-        sys.setswitchinterval(0.0005)  # as in motion_control.py
+        sys.setswitchinterval(THREAD_SWITCH_S)
         with PhysicsArm(settings.arm_description()) as arm, Viewer(arm, settings, arm.object_poses) as viewer:
             make_ready(arm)
             with MotionControl(arm, settings) as motion:
