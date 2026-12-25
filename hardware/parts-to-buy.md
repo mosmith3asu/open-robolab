@@ -37,7 +37,7 @@ Ask the seller about the last two. If the answer is no, choose a different motor
 - The arm needs about 7 A in the worst case, as calculated in the [motor choice](../docs/motor-choice.md#current). The connector requirements plan for 8.0 A.
 - The 350 W model gives 14.6 A. The [200 W model][psu200] gives 8.8 A, only 10% more than the planned 8.0 A, and saves about $5.
 - The supply can deliver more than the connector's 10 A rating, so the arm's 24 V line needs a 10 A fuse.
-- Its mains terminals are exposed. It needs a covered enclosure, a grounded power cord and the input switch set to the local voltage. These are not priced yet.
+- Its mains terminals are exposed. It needs a covered enclosure, a grounded power cord and the input switch set to the local voltage. These, and the fuse and USB-to-CAN adapter, are priced in [supporting hardware](../docs/supporting-hardware.md#budget).
 
 ## Checking a part already owned
 
