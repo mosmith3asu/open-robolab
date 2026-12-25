@@ -46,5 +46,8 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Play back recorded sessions on the simulated arm: `python -m open_robolab.playback <folder>`. Recording and playback need `pip install -e "software[record]"` (up to 6 GB, Python 3.12 to 3.14).
 - Watch a simulated arm in the web browser: `python -m open_robolab.viewer`. Needs `pip install -e software`.
 - Try the gamepad and keyboard in a window: `python -m open_robolab.gamepad_input`. Needs `pip install -e software` and a screen.
+- Test the joint firmware on this computer: `python firmware/joint/tests/run_tests.py`. Needs a C++ compiler.
+- Rehearse the bench check of the joint firmware without hardware: `python firmware/joint/bench/bench_check.py --virtual`. Needs a C++ compiler, takes about a minute.
+- Compile the joint firmware for the control board: `idf.py build` in `firmware/joint`. Needs ESP-IDF 5.5.
 
 Add build, test and run commands here when they exist.
