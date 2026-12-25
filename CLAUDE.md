@@ -33,6 +33,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Check that module inputs and outputs fit together: `python docs/module-io/check_module_io.py`. Add `--write` to refresh the tables in `docs/module-io.md`.
 - Draw the block diagram and check it against the module list: `python docs/block-diagram/draw_block_diagram.py`. Needs `matplotlib`.
 - Install the Python package: `pip install -e "software[dev]"`. Test it: `pytest software`.
+- Check that the package installs and works without the repository: `python software/scripts/check_install.py`. Needs internet, takes about two minutes. GitHub runs it on Linux, Windows and Mac after a push to `main`, or when started by hand. While the repository is private, each run uses the account's included minutes, so start one only when needed.
 - Rebuild the simulated arm after a change to the layout, masses or motors: `python software/scripts/build_arm_model.py`. Needs `numpy`.
 - Rebuild the arm model and the testbed settings after a change to the data files in `hardware/`: `python software/scripts/build_arm_model.py` and `python software/scripts/build_settings.py`. Both need `numpy`.
 - Rebuild the simulated gripper and desk after a change to the gripper, layout, masses or desk: `python software/scripts/build_scene.py`. Needs only Python.

@@ -73,7 +73,7 @@ python software/scripts/build_settings.py
 pytest software
 ```
 
-The checks passed on 2026-12-25 on Linux, with MuJoCo 3.3.0 and 4.2.0. Windows and Mac are untested. They cover:
+The checks passed on 2026-12-25 on Linux, with MuJoCo 3.3.0 and 4.2.0, and on [Windows and Mac](../software/README.md#where-it-was-tested). They cover:
 
 - The file matches the hardware data.
 - Positions match the joint layout's own calculation in 500 random poses.

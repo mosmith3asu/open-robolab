@@ -114,4 +114,4 @@ What this leaves out:
 
 - **No real arm, motor driver or USB link was used.** The stand-in's message format, delay and homing time are made up.
 - **What the drivers do when messages stop is unknown.** Rule 2 has to be checked when they are chosen.
-- **200 updates per second** held on one Linux computer, [with physics too](simulated-control.md#speed-on-your-computer). Windows and Mac are untested.
+- **200 updates per second** held on Linux and Windows machines, [with physics too](simulated-control.md#speed-on-your-computer). It didn't on hosted Macs, and no real Mac or laptop was tried.

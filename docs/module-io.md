@@ -227,7 +227,7 @@ S17 holds all the nodes and passes messages between ROS 2 and the modules. The n
 - **Where F1 runs,** and so whether it can take limits at each start, depends on the [driver choice](modules.md#firmware-modules).
 - **How long to wait** before a missing message counts as a stop, for S6, F1 and F2.
 - **What S6 does when a target starts far away,** such as a leader arm in a different pose. It should approach slowly or refuse, and not jump.
-- **Whether a laptop keeps up** with 200 updates per second in Python on all three systems. One Linux cloud computer does, [with room to spare](simulated-control.md#speed-on-your-computer). Windows and Mac are untested. If not, the smooth steps between targets must move to F1.
+- **Whether a laptop keeps up** with 200 updates per second in Python on all three systems. Hosted Linux and Windows machines do, and [hosted Macs don't](simulated-control.md#windows-and-mac). No laptop was tried. If one can't, the smooth steps between targets must move to F1.
 
 ## How it was checked
 

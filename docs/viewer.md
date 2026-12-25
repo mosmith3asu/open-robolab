@@ -71,4 +71,6 @@ On 2026-12-25, on one Linux computer without a graphics card:
 - **In a real browser (Chromium):** the picture and numbers followed the arm, with about 60 updates a second received. Nothing was loaded from the internet.
 - **Load:** the example, with the simulated arm, used about 15% of one processor core and 90 MB of memory, without the browser.
 
-**Not tested:** Windows, Mac, a laptop, other browsers, or a real arm.
+It also starts on [Windows and Mac](../software/README.md#where-it-was-tested), where no browser was opened.
+
+**Not tested:** a browser on Windows or Mac, a laptop, other browsers, or a real arm.
