@@ -4,12 +4,14 @@ import copy
 import json
 import math
 
+import mujoco
 import numpy as np
 import pytest
 from open_robolab.kinematics import JOINT_NAMES, LAYOUT_PATH, Kinematics, load_layout
 
 DESK_LAYOUT_PATH = LAYOUT_PATH.parents[1] / "desk-layout/desk_layout.json"
 POSES = 2000
+MODEL_PATH = LAYOUT_PATH.parents[2] / "software/open_robolab/sim/arm.xml"
 TOOL_DOWN = (0.0, 0.0, 1.0, 0.0)  # Half a turn about y
 
 
@@ -194,6 +196,36 @@ def test_never_misses_a_reachable_pose(arm, desk_arm):
         assert (desk_arm.inverse(position, quaternion) is not None) == fits
         rejected += not fits
     assert 0 < rejected < 1000
+
+
+# --- Against the physics model -------------------------------------------------
+
+def test_agrees_with_the_physics_model(arm):
+    """Both directions: the model stands where `points` says, and where `inverse` was asked to go."""
+    model = mujoco.MjModel.from_xml_path(str(MODEL_PATH))
+    data = mujoco.MjData(model)
+    joints = [model.joint(name) for name in JOINT_NAMES]
+    address = [joint.qposadr[0] for joint in joints]
+    assert np.allclose([joint.range for joint in joints], np.column_stack([arm.lower_rad, arm.upper_rad]))
+
+    def pose_model(q):
+        data.qpos[address] = q
+        mujoco.mj_kinematics(model, data)
+        return data.site("grasp").xpos, data.site("grasp").xmat.reshape(3, 3)
+
+    for q in random_angles(arm, seed=8):
+        positions, rotation = arm.points(q)
+        found_position, found_rotation = pose_model(q)
+        assert np.abs(found_position - positions["grasp"]).max() < 1e-9
+        assert np.abs(found_rotation - rotation).max() < 1e-9
+        assert np.abs(data.site("flange").xpos - positions["flange"]).max() < 1e-9
+        for joint, name in (("J2", "shoulder"), ("J3", "elbow"), ("J5", "wrist")):
+            assert np.abs(data.joint(joint).xanchor - positions[name]).max() < 1e-9
+
+        answer = arm.inverse(*arm.forward(q))
+        found_position, found_rotation = pose_model(answer)
+        assert np.abs(found_position - positions["grasp"]).max() < 1e-8
+        assert np.abs(found_rotation - rotation).max() < 1e-8
 
 
 # --- Settings and bad input ---------------------------------------------------
