@@ -9,7 +9,7 @@ radians, J1 to J6. The joint layout is explained in docs/joint-layout.md.
     q = arm.inverse(position_m, quaternion, near=q_now)  # None if unreachable
 
 Only joint limits are checked. A returned pose can still touch the desk or the
-arm itself, so the caller has to check `points` for that.
+arm itself. open_robolab.collisions checks that.
 """
 
 import math

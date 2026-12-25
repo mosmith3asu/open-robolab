@@ -13,6 +13,7 @@ To look at the scene, run: python -m open_robolab.sim.scene
 """
 
 import warnings
+from contextlib import contextmanager
 from pathlib import Path
 
 import mujoco
@@ -48,8 +49,9 @@ def build_spec(gripper=GRIPPER, desk=DESK):
     return spec
 
 
-def load_scene(gripper=GRIPPER, desk=DESK):
-    """The compiled model, and its data with the arm parked and the gripper open."""
+@contextmanager
+def without_name_warnings():
+    """Hides a warning about names that doesn't matter here, while joining and compiling."""
     # Newer versions of MuJoCo warn that parts without a name prefix may not save
     # correctly, and also write that to a log file in the working folder.
     handler = mujoco.get_mju_user_warning()
@@ -57,9 +59,15 @@ def load_scene(gripper=GRIPPER, desk=DESK):
     try:
         with warnings.catch_warnings():
             warnings.filterwarnings("ignore", message=".*empty prefix.*")
-            model = build_spec(gripper, desk).compile()
+            yield
     finally:
         mujoco.set_mju_user_warning(handler)
+
+
+def load_scene(gripper=GRIPPER, desk=DESK):
+    """The compiled model, and its data with the arm parked and the gripper open."""
+    with without_name_warnings():
+        model = build_spec(gripper, desk).compile()
     data = mujoco.MjData(model)
     reset(model, data)
     return model, data

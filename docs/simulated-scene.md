@@ -70,7 +70,7 @@ The two light objects have tops large enough for the [tags](cameras.md#tags), an
 
 ## Things to know
 
-- **The open fingers reach past the space assumed for the hand.** The [joint layout](joint-layout.md#how-it-was-checked) and desk layout checks assume a hand of 40 mm radius. The open fingers reach 50 mm to each side. In under 1% of the random poses that those checks allow, the gripper touches the arm's base or shoulder.
+- **The open fingers reach past the space assumed for the hand.** The [joint layout](joint-layout.md#how-it-was-checked) and desk layout checks assume a hand of 40 mm radius. The open fingers reach 50 mm to each side. In under 1% of the random poses that those checks allow, the gripper touches the arm's base or shoulder. The [collision check](collision-check.md#the-open-fingers) finds these.
 - **Move the targets smoothly.** A joint pushes with its full torque at an error of 0.003 rad. Targets that jump 200 times per second drove the shoulder and elbow to their torque limits. Spreading each change over the two physics steps cut that to 37% or less.
 - **Contact settings differ from MuJoCo's defaults.** With the defaults, a held object slowly slides out of the fingers, and a standing cylinder sinks 2 mm into the desk. `scene.py` sets both right.
 - **The lift script reads object positions from the simulation.** A real arm would need the cameras for that.

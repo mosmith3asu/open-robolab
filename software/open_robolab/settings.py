@@ -1,4 +1,4 @@
-"""The testbed settings (module S1): one description of the arm, its limits, the gripper and the desk.
+"""The testbed settings (module S1): one description of the arm, its limits, the gripper, the desk and obstacles.
 
     settings = load_settings()                   # the testbed as designed
     settings = load_settings("my_testbed.json")  # the same, with the changes in your file
@@ -37,6 +37,7 @@ class Settings:
     max_finger_opening_m: float  # 0 if no gripper is fitted
     desk_min_m: tuple[float, float]  # x and y in the arm's base frame
     desk_max_m: tuple[float, float]
+    obstacles_m: dict[str, tuple[tuple, tuple]]  # boxes that the arm must not touch: lowest and highest x, y, z
     provisional: dict[str, str]  # values that are only assumed so far, and why
 
     def arm_description(self) -> ArmDescription:
@@ -80,6 +81,7 @@ def load_settings(path=None) -> Settings:
         max_finger_opening_m=data["gripper"]["max_opening_m"],
         desk_min_m=tuple(desk["min_m"]),
         desk_max_m=tuple(desk["max_m"]),
+        obstacles_m={name: (tuple(box["min_m"]), tuple(box["max_m"])) for name, box in data["obstacles"].items()},
         provisional=data["provisional"],
     )
 
@@ -156,6 +158,12 @@ def _check(data, problems):
         problems.append(f"desk: {low} to {high} must be in meters")
     elif not all(a < 0 < b for a, b in zip(low, high)):
         problems.append(f"desk: {low} to {high} must have the arm's base, [0, 0], between min_m and max_m")
+    for name, box in data["obstacles"].items():
+        low, high = box["min_m"], box["max_m"]
+        if max(map(abs, low + high)) > _LARGEST_DESK_M:
+            problems.append(f"obstacles.{name}: {low} to {high} must be in meters")
+        elif not all(a < b for a, b in zip(low, high)):
+            problems.append(f"obstacles.{name}: each value of min_m, {low}, must be below the one in max_m, {high}")
 
 
 def main(arguments):
@@ -171,6 +179,8 @@ def main(arguments):
         print(f"  {name}: {low} to {high} rad, up to {settings.speed_limits_rad_s[name]} rad/s")
     print(f"  Gripper opens to {settings.max_finger_opening_m} m")
     print(f"  Desk from {settings.desk_min_m} to {settings.desk_max_m} m")
+    for name, (low, high) in settings.obstacles_m.items():
+        print(f"  Obstacle {name} from {low} to {high} m")
     for name, why in settings.provisional.items():
         print(f"Provisional: {name} is {why}")
     return 0

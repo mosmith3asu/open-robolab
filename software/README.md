@@ -12,6 +12,7 @@ Python package for the simulation, control, teleoperation and demos.
 - [`open_robolab/gamepad_input.py`](open_robolab/gamepad_input.py): turns gamepad and keyboard input into motion targets. Try it with `python -m open_robolab.gamepad_input`. Explained in [gamepad and keyboard input](../docs/gamepad-input.md).
 - [`open_robolab/motion_target.py`](open_robolab/motion_target.py): the messages that ask motion control for a motion.
 - [`open_robolab/kinematics.py`](open_robolab/kinematics.py): converts joint angles to the gripper's pose and back. It checks joint limits, but not whether the arm touches the desk or itself.
+- [`open_robolab/collisions.py`](open_robolab/collisions.py): checks whether a pose or motion makes the arm touch the desk, its clamps or itself. Explained in [the collision check](../docs/collision-check.md).
 
 ## Install
 
