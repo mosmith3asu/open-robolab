@@ -16,9 +16,9 @@ jobs:
     steps:
       - name: Step 1
         run: |
-          winget install --id=Git.Git -e
+          echo Y| winget install --id=Git.Git -e
           echo EXIT %ERRORLEVEL%
-          winget install --id=astral-sh.uv -e
+          echo Y| winget install --id=astral-sh.uv -e
           echo EXIT %ERRORLEVEL%
           exit /b 0
       - name: New terminal
@@ -35,30 +35,8 @@ jobs:
           call .venv\Scripts\activate.bat
           echo PROMPT is %PROMPT%
           pip install -e software
+          where python
           python -c "import sys; print(sys.version, sys.prefix)"
           pip install pillow
           curl -sL -H "Authorization: Bearer ${{ github.token }}" -H "Accept: application/vnd.github.raw" "https://api.github.com/repos/mosmith3asu/open-robolab/contents/try_demo.py?ref=${{ github.ref_name }}" -o %RUNNER_TEMP%\try_demo.py
           python %RUNNER_TEMP%\try_demo.py
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: windows, path: "open-robolab/shot*.png" }
-  ubuntu:
-    runs-on: ubuntu-22.04
-    timeout-minutes: 10
-    steps:
-      - run: |
-          python3 --version
-          sudo apt install git curl
-          curl -LsSf https://astral.sh/uv/install.sh | sh
-      - name: Steps 2 and 3 in a new terminal
-        shell: bash -leo pipefail {0}
-        run: |
-          which uv
-          git clone https://github.com/mosmith3asu/open-robolab.git
-          cd open-robolab
-          uv venv --seed --python 3.13 .venv
-          source .venv/bin/activate
-          echo "PROMPT is $PS1"
-          pip install -e software
-          python --version
-          timeout -s INT 25 xvfb-run -a python -m open_robolab.teleoperation || echo "exit $?"

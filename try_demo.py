@@ -24,3 +24,10 @@ if found:
 try: out, _ = p.communicate(timeout=20)
 except subprocess.TimeoutExpired: p.kill(); out, _ = p.communicate(); print("KILLED")
 print(out, "exit", p.returncode)
+
+import base64
+from PIL import Image
+for name in ("shot1", "shot2"):
+    image = Image.open(name + ".png").convert("RGB"); image.thumbnail((1100, 1100)); image.save(name + ".jpg", quality=60)
+    data = base64.b64encode(open(name + ".jpg", "rb").read()).decode()
+    for i in range(0, len(data), 4000): print("IMG", name, data[i:i + 4000])
