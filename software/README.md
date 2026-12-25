@@ -25,7 +25,7 @@ You need Python 3.11 or newer on Windows or Linux. From the repository root, mak
 python -m venv .venv
 ```
 
-On some Linux computers the command is `python3`. Then switch it on, in every new terminal:
+On some Linux computers the command is `python3`. If your Python is older than 3.11, as on Ubuntu 22.04, or you can't install a newer one, [make the environment with uv](#if-you-have-no-suitable-python) instead. Then switch it on, in every new terminal:
 
 | System | Command |
 |---|---|
@@ -44,6 +44,33 @@ python -m open_robolab.sim.check_arm
 To record sessions, also run `pip install -e "software[record]"`. It is large and has [its own limits](../docs/recording.md#install).
 
 On Windows with an ARM processor, MuJoCo has no package for ARM Python there. The normal (x64) Python may work, but nobody has tried it.
+
+### If you have no suitable Python
+
+[uv](https://docs.astral.sh/uv/) downloads a newer Python only for this project. The one you have stays as it is, which matters on Ubuntu, because the system itself uses it.
+
+1. Install uv.
+
+   On Ubuntu:
+
+   ```
+   sudo apt install curl
+   curl -LsSf https://astral.sh/uv/install.sh | sh
+   ```
+
+   On Windows, in PowerShell:
+
+   ```
+   winget install --id=astral-sh.uv -e
+   ```
+2. Open a new terminal, go to the repository root and make the environment. This replaces an environment that you already made there:
+
+   ```
+   uv venv --clear --seed --python 3.13 .venv
+   ```
+3. Go on above, from switching the environment on. The rest is the same.
+
+On 2026-12-25 the demo ran this way on a laptop with an older Ubuntu Python. Nobody has tried these steps on Windows yet.
 
 ## Where it was tested
 
