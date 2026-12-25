@@ -12,8 +12,10 @@ import numpy as np
 import pytest
 
 REPO = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(REPO / "software/scripts"), str(REPO / "hardware/joint-layout")]
+sys.path[:0] = [str(REPO / "software/scripts"), str(REPO / "hardware/joint-layout"),
+                str(REPO / "hardware/cameras")]
 import build_scene  # noqa: E402
+import check_cameras  # noqa: E402
 from check_layout import clear, forward  # noqa: E402
 from lift_object import LIFT_M, OBJECTS, Lift, touching  # noqa: E402
 from open_robolab.sim.scene import ARM, PARK_POSE_RAD, load_scene, reset  # noqa: E402
@@ -151,3 +153,19 @@ def test_a_too_heavy_object_slips():
     reset(model, data)
     rise, _ = Lift(model, data).run("weight")
     assert rise < 0.5 * LIFT_M
+
+
+def test_the_cameras_are_where_the_hardware_files_say():
+    cameras = build_scene.read("cameras/cameras.json")
+    model, data = load_scene()
+    data.qpos[:6] = (0.2, 0.3, 1.2, 0.1, 1.0, 0.4)
+    mujoco.mj_forward(model, data)
+    points, rot = forward(LAYOUT, data.qpos[:6][None])
+    aims = {"scene": (np.array(cameras["scene"]["lens_m"]), np.array(cameras["scene"]["aim_m"])),
+            "wrist": (check_cameras.wrist_lens(cameras["wrist"], points, rot)[0], points["grasp"][0])}
+    ups = {"scene": (0, 0, 1), "wrist": rot[0, :, 0]}
+    for name, (lens, aim) in aims.items():
+        right, down, ahead = check_cameras.look_at(lens, aim, ups[name])
+        np.testing.assert_allclose(data.camera(name).xpos, lens, atol=1e-5)
+        np.testing.assert_allclose(data.camera(name).xmat.reshape(3, 3).T, [right, -down, -ahead], atol=1e-5)
+        assert np.radians(model.camera(name).fovy[0]) == pytest.approx(cameras["assumed_webcam"]["vfov_rad"], abs=1e-5)

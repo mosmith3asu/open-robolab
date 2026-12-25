@@ -93,6 +93,7 @@ class MotionControl:
 
         self._lock = threading.RLock()
         self._thread, self._closing, self._error = None, threading.Event(), None
+        self._watchers = []
         self._latched = ""  # why the arm is stopped until `resume`
         self._opening = None  # last commanded one
         self._refusal = ""  # why a motion was last cut short
@@ -140,7 +141,23 @@ class MotionControl:
             self._drop_target()
             put_back()
             self._opening = None
-            self._start_from_reading(self._arm.latest_state())
+            state = self._arm.latest_state()
+            self._start_from_reading(state)
+            self._tell(state, None)
+
+    def watch(self, watcher) -> None:
+        """Call `watcher(state, command)` in every update, with the reading and the joint command (signal C8).
+
+        The command is None when none was sent, because the arm isn't ready or the scene was just reset.
+        The watcher runs inside the arm's loop, so it must be quick and must not wait for anything.
+        """
+        with self._lock:
+            self._watchers.append(watcher)
+
+    def unwatch(self, watcher) -> None:
+        """Stop calling it. Once this returns, it isn't running anymore."""
+        with self._lock:
+            self._watchers.remove(watcher)
 
     def status(self) -> MotionStatus:
         """The newest status, without waiting."""
@@ -194,6 +211,7 @@ class MotionControl:
         elif not self._know_position:
             self._start_from_reading(state)
         if not self._know_position:
+            self._tell(state, None)
             return self._report(state, MotionState.STOPPED, self._latched)
 
         self._watch_lag(state)
@@ -207,10 +225,12 @@ class MotionControl:
         else:
             goal, arrived = self._tool_goal(target)
         reason = self._move_arm(goal, isinstance(target, JointTarget), opening) or self._pace_reason
+        command = JointCommand(state.time_s, self._position, self._velocity, self._opening)
         try:
-            self._arm.send_command(JointCommand(state.time_s, self._position, self._velocity, self._opening))
+            self._arm.send_command(command)
         except NotReadyError:
-            pass  # it changed a moment ago. The next update deals with it
+            command = None  # it changed a moment ago. The next update deals with it
+        self._tell(state, command)
 
         if self._latched:
             return self._report(state, MotionState.STOPPED, self._latched)
@@ -219,15 +239,24 @@ class MotionControl:
                 return MotionStatus(state.time_s, *self._ended)
             return self._report(state, MotionState.HOLDING, self._why_holding)
         if getattr(target, "once", False):
+            if arrived and self._opening != self._wanted_opening(target):  # the fingers still have to get there
+                arrived = False
+                reason = reason or self._fingers_refused
             if arrived:
                 return self._end_move(state, MotionState.ARRIVED, "")
             self._stuck_s = self._stuck_s + self._dt if reason and not self._moves() else 0.0
             if self._stuck_s > GIVE_UP_S:
                 return self._end_move(state, MotionState.STOPPED, reason)
+            if not reason:
+                return self._report(state, MotionState.MOVING, "")
         if reason:
             return self._report(state, MotionState.SLOWED, reason)
         still = arrived or (goal is not None and not goal.any())
         return self._report(state, MotionState.HOLDING if still and not self._moves() else MotionState.MOVING, "")
+
+    def _tell(self, state, command):
+        for watcher in self._watchers:
+            watcher(state, command)
 
     def _report(self, state, kind, reason):
         sender = self._target.sender if self._target else None
@@ -351,8 +380,9 @@ class MotionControl:
     def _move_fingers(self, target, state):
         """Move the fingers toward the target. Returns their real opening for the collision check."""
         measured = state.finger_opening_m if state.finger_opening_measured else 0.0
+        self._fingers_refused = ""
         if target is not None:
-            wanted = min(max(target.finger_opening_m, 0.0), self._widest_m)
+            wanted = self._wanted_opening(target)
             most = FINGER_SPEED_M_S * self._dt
             opening = self._opening + min(max(wanted - self._opening, -most), most)
             if opening != self._opening:
@@ -362,7 +392,12 @@ class MotionControl:
                 if (self._check.motion(self._position, self._position, before, after) is None
                         and self._check.motion(self._position, end, after, after) is None):
                     self._opening = opening
+                else:
+                    self._fingers_refused = "the fingers have no room to open"
         return max(self._opening, measured)
+
+    def _wanted_opening(self, target):
+        return min(max(target.finger_opening_m, 0.0), self._widest_m)
 
     def _move_arm(self, goal, by_joint, opening):
         """Go one update toward the goal velocity, as far as the limits allow. Returns what limits it, or ""."""

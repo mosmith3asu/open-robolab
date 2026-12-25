@@ -12,6 +12,7 @@ Python package for the simulation, control, teleoperation and demos.
 - [`open_robolab/gamepad_input.py`](open_robolab/gamepad_input.py): turns gamepad and keyboard input into motion targets. Try it with `python -m open_robolab.gamepad_input`. Explained in [gamepad and keyboard input](../docs/gamepad-input.md).
 - [`open_robolab/motion_control.py`](open_robolab/motion_control.py): moves the arm toward a motion target, inside all limits. Every demo uses it. Steer a simulated arm with `python -m open_robolab.motion_control`. Explained in [motion control](../docs/motion-control.md).
 - [`open_robolab/motion_target.py`](open_robolab/motion_target.py): the messages that ask motion control for a motion.
+- [`open_robolab/recorder.py`](open_robolab/recorder.py): records sessions as training data in LeRobot's format, with pictures from [`open_robolab/sim/cameras.py`](open_robolab/sim/cameras.py). [`open_robolab/playback.py`](open_robolab/playback.py) plays them back. Both need an extra install. Explained in [recording sessions](../docs/recording.md).
 - [`open_robolab/kinematics.py`](open_robolab/kinematics.py): converts joint angles to the gripper's pose and back. It checks joint limits, but not whether the arm touches the desk or itself.
 - [`open_robolab/collisions.py`](open_robolab/collisions.py): checks whether a pose or motion makes the arm touch the desk, its clamps or itself. Explained in [the collision check](../docs/collision-check.md).
 
@@ -38,6 +39,8 @@ pip install -e "software[dev]"
 pytest software
 python -m open_robolab.sim.check_arm
 ```
+
+To record sessions, also run `pip install -e "software[record]"`. It is large and has [its own limits](../docs/recording.md#install).
 
 On Windows with an ARM processor, MuJoCo has no package for ARM Python there. The normal (x64) Python may work, but nobody has tried it.
 

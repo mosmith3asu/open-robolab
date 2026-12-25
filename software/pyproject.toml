@@ -17,6 +17,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest"]
+# About 2 to 6 GB, because it brings PyTorch. Needs Python 3.12 to 3.14. See docs/recording.md
+record = ["lerobot[dataset]>=0.7,<0.8"]
 
 [tool.setuptools.packages.find]
 include = ["open_robolab*"]

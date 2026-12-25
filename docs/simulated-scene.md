@@ -52,7 +52,7 @@ Two fingers that move together, driven by one servo. It isn't designed yet, so t
 - **The fingers move along the tool's y axis,** so the wrist camera looks between them.
 - **They end 8 mm past the grasp point.** The lowest grasp in the desk layout is 10 mm above the desk.
 - **An object can reach 45 mm above the grasp point** before it touches the gripper's body.
-- **The wrist camera isn't in the model yet.**
+- **The wrist camera's view is in the model, its body isn't.** So nothing notices if the camera would hit something.
 
 [gripper]: https://raw.githubusercontent.com/roboninecom/SO-ARM100-101-Parallel-Gripper/main/docs/specifications.md
 

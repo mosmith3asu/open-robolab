@@ -169,6 +169,11 @@ def test_fingers_do_not_open_into_something():
     state = drive.arm.latest_state()
     assert 0.02 < state.finger_opening_m < 0.08
     assert check.pose(state.position_rad, state.finger_opening_m) is None
+    drive.wait(0.5)
+    here = tuple(drive.motion._position)
+    drive.motion.send(JointTarget(drive.time_s, "test", here, 0.08, once=True))
+    drive.wait(GIVE_UP_S + 1)
+    assert drive.motion.status().state is MotionState.STOPPED and "no room" in drive.motion.status().reason
 
 
 # --- Following ----------------------------------------------------------------
@@ -204,6 +209,18 @@ def test_single_moves_arrive(drive):
     assert drive.wait(2.0).state is MotionState.ARRIVED
     np.testing.assert_allclose(drive.arm.latest_state().position_rad, START, atol=0.01)
     drive.check_commands()
+
+
+def test_a_single_move_waits_for_the_fingers():
+    drive = Drive(StiffArm(ARM, START, real_time=False))
+    drive.steer(lambda: drive.velocity(opening=0.0), 1.5)
+    drive.wait(0.5)
+    drive.motion.send(drive.joints(START, once=True))  # the arm is there already, but the fingers aren't
+    drive.wait(0.2)
+    assert drive.motion.status().state is MotionState.MOVING
+    drive.wait(0.4)
+    assert drive.motion.status().state is MotionState.ARRIVED
+    assert drive.arm.latest_state().finger_opening_m == pytest.approx(0.04, abs=0.001)
 
 
 def test_a_single_move_that_cannot_go_on_ends(drive):

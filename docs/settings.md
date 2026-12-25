@@ -62,4 +62,4 @@ The default file, [`testbed.json`](../software/open_robolab/testbed.json), is ge
 
 ## Not included yet
 
-Cameras, calibration offsets, the leader arm, the other zones on the desk and the choice of fitted modules are not in the settings yet. Add each one with the first program that needs it.
+Cameras (the simulated ones are in the [scene](recording.md#cameras)), calibration offsets, the leader arm, the other zones on the desk and the choice of fitted modules are not in the settings yet. Add each one with the first program that needs it.

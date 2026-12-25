@@ -18,7 +18,7 @@ python -m open_robolab.motion_control
 
 A window with the controls and a 3D view in the browser open. Click the controls window, then steer with the [keyboard or a gamepad](gamepad-input.md#controls). The terminal says when something limits the arm, such as the desk. Close the controls window to stop.
 
-If the arm presses an object against something for half a second, it stops for good and the program ends. Start it again. Recording and a proper demo program come later.
+If the arm presses an object against something for half a second, it stops for good and the program ends. Start it again. A proper demo program comes later.
 
 ## Use it in your code
 
@@ -46,6 +46,7 @@ with PhysicsArm(settings.arm_description()) as arm:
 - **`status()`** says who is in command, whether the arm is holding, moving, slowed, arrived or stopped, and why.
 - **`stop(reason)`** and **`resume()`** stop the arm, and let it follow targets again.
 - **`reset(arm.reset_scene)`** resets a [simulated scene](simulated-control.md#reset-the-scene) and drops the old target.
+- **`watch(function)`** calls it with every reading and joint command, as the [recorder](recording.md) needs. It runs inside the arm's loop, so it must be quick.
 - **`update()`** does one update without a thread, for simulations that don't run in real time.
 - **If your program calculates a lot in Python,** call `sys.setswitchinterval(0.0005)` first. See [speed](simulated-control.md#speed-on-your-computer).
 
@@ -59,7 +60,7 @@ They are defined in [`motion_target.py`](../software/open_robolab/motion_target.
 | `JointTarget` | Goes to these joint angles, all joints arriving together | Leader arm, playback |
 | `GripperPose` | Moves the grasp point there in a straight line | VLA, agentic control |
 
-Joint angles and poses are either **steered**, which means renewed 30 to 100 times a second, or a **single move** with `once=True`.
+Joint angles and poses are either **steered**, which means renewed 30 to 100 times a second, or a **single move** with `once=True`. A single move has arrived when the arm is there and the fingers have been told their full opening.
 
 - **One sender at a time.** A sender stays in command until its steered targets stop coming, or its single move ends. Others are ignored until then.
 - **Steered targets are followed a little late,** by about 0.1 s at full speed, because the arm can only speed up and slow down so fast.

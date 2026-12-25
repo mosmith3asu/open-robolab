@@ -87,6 +87,14 @@ class PhysicsArm(SimulatedArm):
         with self._lock:
             return copy.copy(self._data)
 
+    def scene_position(self) -> np.ndarray:
+        """Where everything in the scene is, as MuJoCo's `qpos`. Much quicker than `copy_scene`.
+
+        Any thread may call this.
+        """
+        with self._lock:
+            return self._data.qpos.copy()
+
     def object_poses(self) -> dict:
         """Every loose object's position in meters and unit quaternion (w, x, y, z), in the arm's base frame.
 

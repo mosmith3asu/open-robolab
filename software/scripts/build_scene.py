@@ -1,8 +1,8 @@
 """Build the MuJoCo models of the first gripper and of the desk with its objects.
 
 Reads the gripper (gripper/gripper.json), its mass and center
-(joint-loads/loads.json), its place on the arm (joint-layout/layout.json) and
-the desk (desk-layout/desk_layout.json).
+(joint-loads/loads.json), its place on the arm (joint-layout/layout.json),
+the desk (desk-layout/desk_layout.json) and both cameras (cameras/cameras.json).
 Writes gripper.xml and desk.xml in software/open_robolab/sim, which scene.py
 there joins to the arm. Explained in docs/simulated-scene.md.
 
@@ -11,6 +11,7 @@ changes. Users of the simulation don't need it. Needs only Python.
 """
 
 import json
+import math
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -53,6 +54,21 @@ def nums(*values):
 
 def read(name):
     return json.loads((HARDWARE / name).read_text(encoding="utf-8"))
+
+
+def camera_line(name, lens, aim, up, indent):
+    """A camera at `lens` that looks at `aim`, with `up` pointing up in the picture. It only takes pictures."""
+    def cross(a, b):
+        return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]
+
+    def unit(v):
+        return [x / math.hypot(*v) for x in v]
+
+    ahead = unit([a - b for a, b in zip(aim, lens)])
+    right = unit(cross(ahead, up))
+    fovy_deg = math.degrees(read("cameras/cameras.json")["assumed_webcam"]["vfov_rad"])
+    return (f'{indent}<camera name="{name}" pos="{nums(*lens)}" xyaxes="{nums(*right, *cross(right, ahead))}" '
+            f'fovy="{num(fovy_deg)}"/>')
 
 
 def header(model, about):
@@ -111,7 +127,11 @@ def build_gripper_xml():
             f'        <geom name="{name}_pad" class="pad" pos="0 {num(side * PAD_THICKNESS_M / 2)} {num(pad_center)}" size="{nums(w / 2, PAD_THICKNESS_M / 2, PAD_LENGTH_M / 2)}"/>',
             "      </body>",
         ]
+    wrist = read("cameras/cameras.json")["wrist"]
     out += [
+        "      <!-- Its view only. The camera's body isn't modeled. -->",
+        camera_line("wrist", (-wrist["offset_m"], 0, wrist["along_m"]), (0, 0, layout["flange_to_grasp"]), (1, 0, 0),
+                    "      "),
         "    </body>",
         "  </worldbody>",
         "",
@@ -151,11 +171,13 @@ def build_desk_xml():
 
     desk, zones = layout["desk"], layout["zones"]
     base, task = zones["arm base"], zones["task area"]
+    scene = read("cameras/cameras.json")["scene"]
     out = header("desk", "SI units, in the arm's base frame: x forward, y left, desktop at z = 0. Object masses are estimates.") + [
         '  <asset><texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.70 0.76 0.82" width="256" height="256"/></asset>',
         "",
         "  <worldbody>",
         '    <light name="lamp" pos="0.3 -0.3 1.2" dir="-0.1 0.25 -1" diffuse="0.7 0.7 0.7"/>',
+        camera_line("scene", scene["lens_m"], scene["aim_m"], (0, 0, 1), "    "),
         f'    <geom name="floor" type="plane" pos="0 0 {num(-DESK_HEIGHT_M)}" size="2 2 0.1" rgba="0.55 0.57 0.60 1"/>',
         flat_box("desk", desk["min_m"], desk["max_m"], -DESK_THICKNESS_M, 0, 'rgba="0.80 0.72 0.60 1"'),
         flat_box("base_plate", base["min_m"][:2], base["max_m"][:2], 0, BASE_PLATE_THICKNESS_M, 'rgba="0.85 0.87 0.90 1"'),
