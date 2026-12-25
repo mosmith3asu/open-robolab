@@ -12,7 +12,7 @@ Nothing here has been bought, built or measured. Prices were read from shop page
 
 ## Budget
 
-Every part counts at full price, including parts already on hand. The computer and 3D printer are not included. *Listed* uses prices we found, for one testbed. *Low* is what each part might cost with cheaper choices. It is a list of possible savings, not a target, and is unproven. The rows are in [`budget.csv`](../hardware/supporting-hardware/budget.csv).
+Every part counts at full price, including parts already on hand. The computer, monitor and 3D printer are not included. You supply those yourself. *Listed* uses prices we found, for one testbed. *Low* is what each part might cost with cheaper choices. It is a list of possible savings, not a target, and is unproven. The rows are in [`budget.csv`](../hardware/supporting-hardware/budget.csv).
 
 | Item | Listed | Low | Basis of the listed price |
 |---|---|---|---|
@@ -69,7 +69,7 @@ Positions use the arm's base frame, as in the [desk layout](desk-layout.md#posit
 
 ## Computer
 
-- **Not part of the budget.** The VLA needs an [8 GB NVIDIA card](spec.md#software). A desktop PC goes on the floor to the right.
+- **Not part of the budget, and neither is the monitor.** The layout only reserves space for one. The VLA needs an [8 GB NVIDIA card](spec.md#software). A desktop PC goes on the floor to the right.
 - **A laptop fits only with its front edge at x = 300 mm or farther back,** or the operator's hand on the leader arm hits it. A 240 mm deep one then sticks out 40 mm behind the desk.
 - **Two USB connections:** the USB-to-CAN adapter for the arm and the leader arm's own board, plus one for each camera.
 - The adapter is the non-isolated version, so the computer and the arm share a ground.

@@ -13,6 +13,7 @@ All dimensions are in millimeters. Positions are measured from the arm's base ax
 ![Top and front views with dimensions](images/testbed-dimensions.png)
 
 - **Exact positions and sizes** are in the tables of the [desk layout](desk-layout.md#positions-and-sizes), [cameras](cameras.md#positions) and [supporting hardware](supporting-hardware.md#positions-and-sizes). Those pages also give the reasons and the clearances.
+- **The monitor is your own.** It is drawn to show the space it needs, and isn't in the budget or parts list. The same goes for the computer.
 - **The computer isn't drawn.** It goes on the floor to the right, and has no set position.
 - **Cables aren't drawn.** They haven't been routed yet.
 - **Some shapes are only for looks:** the base plate's thickness, the monitor's neck, the scene camera's body and the leader arm's joints.
