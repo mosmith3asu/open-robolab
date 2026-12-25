@@ -1,6 +1,6 @@
 # Survey of comparable arms
 
-How existing low-cost arms compare with our target of about 500 mm reach and 0.75 kg payload ([spec](spec.md#arm)). Sources were read on 2026-12-25. Nothing here was measured by this project.
+How existing low-cost arms compare with our target of about 500 mm reach and 0.75 kg payload ([spec](spec.md#arm)). Sources were read on 2026-12-25. Nothing here was measured by this project. Published papers are compared in [related work](related-work.md).
 
 ## What it means for our design
 
