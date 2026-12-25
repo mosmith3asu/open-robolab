@@ -6,7 +6,8 @@ It builds the package, installs it in a new temporary environment, and from ther
 every simulated joint while timing the updates, and starts the viewer. Your own Python packages stay
 unchanged. It needs internet for the downloads and takes about two minutes. The exit code is 1 if a step
 failed. With --allow-slow, a computer that can't keep up 200 updates per second is reported but isn't a
-failure, which suits shared test machines.
+failure, which suits shared test machines. With --record, it also installs LeRobot, which downloads up to
+some gigabytes, and tests recording. That needs Python 3.12 to 3.14.
 """
 
 import argparse
@@ -25,7 +26,9 @@ TOO_SLOW = 3  # exit code of check_arm
 def main():
     parser = argparse.ArgumentParser(prog="python software/scripts/check_install.py")
     parser.add_argument("--allow-slow", action="store_true", help="only report a computer that is too slow")
-    allow_slow = parser.parse_args().allow_slow
+    parser.add_argument("--record", action="store_true", help="also install and test what recording needs")
+    options = parser.parse_args()
+    allow_slow = options.allow_slow
     environment = {name: value for name, value in os.environ.items() if name != "PYTHONPATH"}
     failed = []
 
@@ -47,7 +50,8 @@ def main():
         pip = [python, "-m", "pip", "--disable-pip-version-check", "--quiet"]
         if run("Build the package", *pip, "wheel", "--no-deps", "--wheel-dir", folder, folder / "source"):
             shutil.rmtree(folder / "source")
-            if run("Install it", *pip, "install", *folder.glob("*.whl"), "pytest"):
+            [wheel] = folder.glob("*.whl")
+            if run("Install it", *pip, "install", f"{wheel}[record]" if options.record else wheel, "pytest"):
                 run("Find it in the new environment", python, "-c",
                     "import open_robolab, sys; print(open_robolab.__file__); "
                     "sys.exit(not open_robolab.__file__.startswith(sys.prefix))")

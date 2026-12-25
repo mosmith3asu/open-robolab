@@ -55,6 +55,8 @@ Viewer(arm, settings, get_objects=get_objects)
 
 Objects that the function leaves out aren't shown. Without the function there are none, because the viewer can't know where they are.
 
+**For steering,** pass `for_steering=True`. The picture is then taken from the operator's side instead of from the front, so nothing is mirrored. An orange line from the grasp point down to the desk shows what the gripper is above, which is hard to judge in a flat picture.
+
 ## Good to know
 
 - **It is a web page from your own computer.** It works without internet, and other computers can't open it.

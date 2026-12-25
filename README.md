@@ -2,7 +2,7 @@
 
 An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-joint arm with interchangeable modules, a matching simulation, and demos you can run with or without the hardware.
 
-**Status:** early setup. Nothing here can be built or run yet.
+**Status:** early development. The arm exists only in simulation. You can already steer it: [teleoperation demo](docs/teleoperation.md).
 
 ## Planned demos
 

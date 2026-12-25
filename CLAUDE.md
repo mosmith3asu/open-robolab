@@ -36,10 +36,14 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Check that the package installs and works without the repository: `python software/scripts/check_install.py`. Needs internet, takes about two minutes. GitHub runs it on Linux and Windows after a push to `main`, or when started by hand. While the repository is private, each run uses the account's included minutes, so start one only when needed.
 - Rebuild the simulated arm after a change to the layout, masses or motors: `python software/scripts/build_arm_model.py`. Needs `numpy`.
 - Rebuild the arm model and the testbed settings after a change to the data files in `hardware/`: `python software/scripts/build_arm_model.py` and `python software/scripts/build_settings.py`. Both need `numpy`.
-- Rebuild the simulated gripper and desk after a change to the gripper, layout, masses or desk: `python software/scripts/build_scene.py`. Needs only Python.
+- Rebuild the simulated gripper and desk after a change to the gripper, layout, masses, desk or cameras: `python software/scripts/build_scene.py`. Needs only Python.
 - Move every simulated joint and time the updates: `python -m open_robolab.sim.check_arm`. Needs the installed package.
 - Lift an object in the simulation: `python software/scripts/lift_object.py`. Needs the installed package.
 - Check a settings file: `python -m open_robolab.settings my_testbed.json`. Needs the installed package.
+- Run the teleoperation demo: `python -m open_robolab.teleoperation`. Needs `pip install -e software` and a screen. Add `--record` to offer recording.
+- Steer a simulated arm with a gamepad or the keyboard: `python -m open_robolab.motion_control`. Needs `pip install -e software`.
+- Play back recorded sessions on the simulated arm: `python -m open_robolab.playback <folder>`. Recording and playback need `pip install -e "software[record]"` (up to 6 GB, Python 3.12 to 3.14).
 - Watch a simulated arm in the web browser: `python -m open_robolab.viewer`. Needs `pip install -e software`.
+- Try the gamepad and keyboard in a window: `python -m open_robolab.gamepad_input`. Needs `pip install -e software` and a screen.
 
 Add build, test and run commands here when they exist.

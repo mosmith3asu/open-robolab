@@ -1,4 +1,4 @@
-"""The testbed settings (module S1): one description of the arm, its limits, the gripper and the desk.
+"""The testbed settings (module S1): one description of the arm, its limits, the gripper, the desk and obstacles.
 
     settings = load_settings()                   # the testbed as designed
     settings = load_settings("my_testbed.json")  # the same, with the changes in your file
@@ -34,9 +34,11 @@ class Settings:
     arm: dict  # the arm as designed: "lengths_m" and "joints", in the form that Kinematics takes
     position_limits_rad: dict[str, tuple[float, float]]
     speed_limits_rad_s: dict[str, float]
+    tool_speed_limit_m_s: float  # for the grasp point and every joint on the way to it
     max_finger_opening_m: float  # 0 if no gripper is fitted
     desk_min_m: tuple[float, float]  # x and y in the arm's base frame
     desk_max_m: tuple[float, float]
+    obstacles_m: dict[str, tuple[tuple, tuple]]  # boxes that the arm must not touch: lowest and highest x, y, z
     provisional: dict[str, str]  # values that are only assumed so far, and why
 
     def arm_description(self) -> ArmDescription:
@@ -58,6 +60,7 @@ def load_settings(path=None) -> Settings:
     """
     data = json.loads(resources.files("open_robolab").joinpath("testbed.json").read_text(encoding="utf-8"))
     problems = []
+    top_tool_speed = data["limits"]["tool_speed_m_s"]
     if path is not None:
         changes = _read(path)
         changes.pop("about", None)
@@ -68,7 +71,7 @@ def load_settings(path=None) -> Settings:
         provisional = data.pop("provisional")
         changed = _merge(data, changes, "", problems)
         data["provisional"] = {name: why for name, why in provisional.items() if name not in changed}
-    _check(data, problems)
+    _check(data, top_tool_speed, problems)
     if problems:
         raise SettingsError(f"{path or 'testbed.json'} has mistakes:\n" + "\n".join(f"- {p}" for p in problems))
 
@@ -77,9 +80,11 @@ def load_settings(path=None) -> Settings:
         arm=data["arm"],
         position_limits_rad={name: tuple(limit) for name, limit in limits["position_rad"].items()},
         speed_limits_rad_s=limits["speed_rad_s"],
+        tool_speed_limit_m_s=limits["tool_speed_m_s"],
         max_finger_opening_m=data["gripper"]["max_opening_m"],
         desk_min_m=tuple(desk["min_m"]),
         desk_max_m=tuple(desk["max_m"]),
+        obstacles_m={name: (tuple(box["min_m"]), tuple(box["max_m"])) for name, box in data["obstacles"].items()},
         provisional=data["provisional"],
     )
 
@@ -134,7 +139,7 @@ def _is_number(value):
     return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value)
 
 
-def _check(data, problems):
+def _check(data, top_tool_speed, problems):
     """Add a line to `problems` for each value that can't be right."""
     limits = data["limits"]
     for joint in data["arm"]["joints"]:
@@ -148,6 +153,9 @@ def _check(data, problems):
         speed, top = limits["speed_rad_s"][name], joint["max_speed_rad_s"]
         if not 0 < speed <= top:
             problems.append(f"limits.speed_rad_s.{name}: {speed} must be above 0 and at most {top} rad/s")
+    speed = limits["tool_speed_m_s"]
+    if not 0 < speed <= top_tool_speed:
+        problems.append(f"limits.tool_speed_m_s: {speed} must be above 0 and at most {top_tool_speed} m/s")
     opening = data["gripper"]["max_opening_m"]
     if not 0 <= opening <= _LARGEST_OPENING_M:
         problems.append(f"gripper.max_opening_m: {opening} must be from 0 to {_LARGEST_OPENING_M}, in meters")
@@ -156,6 +164,12 @@ def _check(data, problems):
         problems.append(f"desk: {low} to {high} must be in meters")
     elif not all(a < 0 < b for a, b in zip(low, high)):
         problems.append(f"desk: {low} to {high} must have the arm's base, [0, 0], between min_m and max_m")
+    for name, box in data["obstacles"].items():
+        low, high = box["min_m"], box["max_m"]
+        if max(map(abs, low + high)) > _LARGEST_DESK_M:
+            problems.append(f"obstacles.{name}: {low} to {high} must be in meters")
+        elif not all(a < b for a, b in zip(low, high)):
+            problems.append(f"obstacles.{name}: each value of min_m, {low}, must be below the one in max_m, {high}")
 
 
 def main(arguments):
@@ -169,8 +183,11 @@ def main(arguments):
     print("No mistakes found. Values in force:")
     for name, (low, high) in settings.position_limits_rad.items():
         print(f"  {name}: {low} to {high} rad, up to {settings.speed_limits_rad_s[name]} rad/s")
+    print(f"  Tool: up to {settings.tool_speed_limit_m_s} m/s")
     print(f"  Gripper opens to {settings.max_finger_opening_m} m")
     print(f"  Desk from {settings.desk_min_m} to {settings.desk_max_m} m")
+    for name, (low, high) in settings.obstacles_m.items():
+        print(f"  Obstacle {name} from {low} to {high} m")
     for name, why in settings.provisional.items():
         print(f"Provisional: {name} is {why}")
     return 0

@@ -105,7 +105,8 @@
       "J4": 1.57,
       "J5": 1.76,
       "J6": 1.57
-    }
+    },
+    "tool_speed_m_s": 0.25
   },
   "gripper": {
     "max_opening_m": 0.08
@@ -119,6 +120,44 @@
       0.5,
       0.45
     ]
+  },
+  "obstacles": {
+    "base_plate": {
+      "min_m": [
+        -0.1,
+        -0.1,
+        0.0
+      ],
+      "max_m": [
+        0.1,
+        0.1,
+        0.01
+      ]
+    },
+    "left_clamp": {
+      "min_m": [
+        -0.13,
+        0.03,
+        -0.17
+      ],
+      "max_m": [
+        -0.06,
+        0.055,
+        0.035
+      ]
+    },
+    "right_clamp": {
+      "min_m": [
+        -0.13,
+        -0.055,
+        -0.17
+      ],
+      "max_m": [
+        -0.06,
+        -0.03,
+        0.035
+      ]
+    }
   },
   "provisional": {
     "gripper.max_opening_m": "assumed until the gripper is designed"

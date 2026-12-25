@@ -67,7 +67,7 @@ The arm's [full joint limits](joint-layout.md#joints) would let it reach the ope
 
 - J6 stops at ±120° so that the [wrist camera](cameras.md#wrist-camera) can't hit the forearm. That still covers every direction for a two-finger gripper, which looks the same after half a turn.
 - They belong in the config file, so that another desk can use others.
-- Teleoperation must also stop the arm when it falls more than 20° behind the leader's base turn.
+- Teleoperation must also stop the arm when it falls more than 20° behind the leader's base turn. [Motion control](motion-control.md#safety-rules) can do this. The leader arm's program has to ask for it.
 
 ## Why this layout
 

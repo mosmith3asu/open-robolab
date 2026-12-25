@@ -131,7 +131,7 @@ W5 assumes a leader arm board that sends whole numbers. Its design may change th
 | C8 | Joint command | S6 | S3, S4, S12 | Position and speed per joint, and the finger opening | rad, rad/s, m | 200 per second |
 | C9 | Joint state | S3, S4 | S6, S12, S13, S15, S16, S17, S18, S19 | Position and speed per joint, whether the position is known, the finger opening, and whether that opening was measured | rad, rad/s, m | 200 per second |
 | C10 | Arm status | S3, S4 | S2, S6, S17 | State (off, on, homing, ready, fault) and the reason, for the arm and per joint | None | 10 per second and on change |
-| C11 | Motion status | S6 | S2, S17, S18, S19 | Sender in command, and moving, arrived, slowed, or stopped with the reason | None | 10 per second and on change |
+| C11 | Motion status | S6 | S2, S17, S18, S19 | Sender in command, and holding, moving, arrived, slowed or stopped, with the reason | None | 10 per second and on change |
 | C12 | Pictures | S3, S9 | S10, S12, S13, S16, S17 | 1920 × 1080 × 3 array of 8-bit color per camera, with camera name and lens values | px | 30 per second |
 | C13 | Object positions | S10 | S15, S17, S18, S19 | Per tagged object: name, pose, and the time it was last seen | m, s | 30 per second |
 | C14 | Simulated scene | S3 | S11 | Joint angles, finger opening and the pose of every object in the simulation | rad, m | 60 per second |
@@ -158,7 +158,7 @@ All rates are targets.
 
 ## How the modules behave together
 
-- **When the emergency stop is pressed,** nothing tells the computer directly. The drivers lose power, S4 stops getting replies and reports a fault (C10), and S6 stops. After the start button is pressed, S2 has to home the arm again (C4). S6 must not go back to its old target.
+- **When the emergency stop is pressed,** nothing tells the computer directly. The drivers lose power, S4 stops getting replies and reports a fault (C10), and S6 stops. After the start button is pressed, S2 has to home the arm again (C4). S6 has dropped its old target, and waits until S2 tells it to go on.
 - **When the computer stops sending,** F1 and F2 notice that W7 has stopped and act on their own.
 - **Limits reach the arm twice.** S6 reads them from S1. S4 also sends them to F1 at each start. F1 may only accept limits narrower than its built-in ones.
 - **In the digital twin,** S15 copies the real arm into the simulation with C15. In the other direction it sends C7 to the real arm's S6, so the usual limits hold. S7 or S8 moves the arm that leads. If that is the simulated one, it has its own S6.
@@ -225,8 +225,7 @@ S17 holds all the nodes and passes messages between ROS 2 and the modules. The n
 
 - **The gripper may not report its position.** The shop page of the [servo in the budget](supporting-hardware.md#budget) doesn't say that it can. Until the gripper is designed, F2 reports the opening it was told, and C9 marks it as not measured. Then the VLA and the recordings can't tell a held object from closed fingers, except in the pictures. F2 also can't sense how hard it grips.
 - **Where F1 runs,** and so whether it can take limits at each start, depends on the [driver choice](modules.md#firmware-modules).
-- **How long to wait** before a missing message counts as a stop, for S6, F1 and F2.
-- **What S6 does when a target starts far away,** such as a leader arm in a different pose. It should approach slowly or refuse, and not jump.
+- **How long to wait** before a missing message counts as a stop, for F1 and F2. S6 waits [0.2 s](motion-control.md#safety-rules).
 - **Whether a laptop keeps up** with 200 updates per second in Python on Windows and Linux. [Hosted machines](simulated-control.md#speed-on-your-computer) do. No laptop was tried. If one can't, the smooth steps between targets must move to F1.
 
 ## How it was checked
