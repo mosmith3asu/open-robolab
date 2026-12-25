@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "open-robolab"
+version = "0.0.1"
+description = "Control and simulation of a low-cost desktop robot arm"
+license = "Apache-2.0"
+requires-python = ">=3.11"
+dependencies = [
+    "mujoco>=3.3",
+    "numpy",
+    "viser>=1.1,<2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["open_robolab*"]
+
+[tool.setuptools.package-data]
+"open_robolab" = ["*.json"]
+"open_robolab.sim" = ["*.xml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

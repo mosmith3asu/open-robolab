@@ -1,0 +1,52 @@
+<!-- Made by software/scripts/build_scene.py. Don't edit by hand. Explained in docs/simulated-scene.md.
+     SI units. All sizes, forces and speeds are estimates. The gripper isn't designed yet. -->
+<mujoco model="two_finger_gripper">
+  <compiler angle="radian" autolimits="true"/>
+  <default>
+    <default class="gripper_shell"><geom type="box" mass="0" rgba="0.85 0.87 0.90 1"/></default>
+    <!-- priority: the pad's friction counts, whatever it touches. -->
+    <default class="pad"><geom type="box" mass="0" rgba="0.20 0.20 0.22 1" priority="1" condim="4" friction="0.8 0.005 0.0001" solref="0.005 1"/></default>
+    <!-- The damping stands in for the servo's top speed. -->
+    <default class="finger"><joint type="slide" range="0 0.04" damping="400" armature="1"/></default>
+  </default>
+
+  <worldbody>
+    <!-- Origin on the flange, z out of the tool. The fingers move along y, clear of the wrist camera's view. -->
+    <body name="gripper">
+      <inertial mass="0.21" pos="0 0 0.0399524" diaginertia="0.000107117 7.91875e-05 0.00011543"/>
+      <geom name="palm" class="gripper_shell" pos="0 0 0.0165" size="0.025 0.032 0.0165"/>
+      <geom name="rail" class="gripper_shell" pos="0 0 0.039" size="0.014 0.05 0.006"/>
+      <body name="left_finger">
+        <joint name="left_finger" class="finger" axis="0 1 0"/>
+        <inertial mass="0.02" pos="0 0.005 0.0715" diaginertia="4.84833e-06 5.34833e-06 8.33333e-07"/>
+        <geom name="left_finger" class="gripper_shell" pos="0 0.006 0.0715" size="0.01 0.004 0.0265"/>
+        <geom name="left_pad" class="pad" pos="0 0.001 0.078" size="0.01 0.001 0.02"/>
+      </body>
+      <body name="right_finger">
+        <joint name="right_finger" class="finger" axis="0 -1 0"/>
+        <inertial mass="0.02" pos="0 -0.005 0.0715" diaginertia="4.84833e-06 5.34833e-06 8.33333e-07"/>
+        <geom name="right_finger" class="gripper_shell" pos="0 -0.006 0.0715" size="0.01 0.004 0.0265"/>
+        <geom name="right_pad" class="pad" pos="0 -0.001 0.078" size="0.01 0.001 0.02"/>
+      </body>
+    </body>
+  </worldbody>
+
+  <contact>
+    <exclude body1="left_finger" body2="right_finger"/>
+  </contact>
+
+  <equality>
+    <!-- One servo drives both fingers, so they always move together. -->
+    <joint name="fingers_together" joint1="left_finger" joint2="right_finger"/>
+  </equality>
+
+  <tendon>
+    <!-- Its length is the opening between the pads, in meters. -->
+    <fixed name="opening"><joint joint="left_finger" coef="1"/><joint joint="right_finger" coef="1"/></fixed>
+  </tendon>
+
+  <actuator>
+    <!-- ctrl is the target opening in meters. The force acts on each finger. -->
+    <position name="gripper" tendon="opening" kp="10000" ctrlrange="0 0.08" forcerange="-20 20"/>
+  </actuator>
+</mujoco>

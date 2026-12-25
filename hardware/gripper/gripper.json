@@ -1,0 +1,10 @@
+{
+  "about": "First gripper: two fingers that move together. SI units. Every value is provisional until the gripper is designed. Its mass is in joint-loads/loads.json and its length in joint-layout/layout.json. Explained in docs/simulated-scene.md.",
+  "name": "two_finger",
+  "max_opening_m": 0.080,
+  "grip_force_n": 20.0,
+  "finger_speed_m_s": 0.050,
+  "pad_friction": 0.8,
+  "finger_mass_kg": 0.020,
+  "finger_past_grasp_m": 0.008
+}

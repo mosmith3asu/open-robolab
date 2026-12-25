@@ -92,7 +92,7 @@ The finished project supports five applications, each with its own demo of equal
 
 ### Software
 
-- Simulation installs with Python on Windows, Mac and Linux, and uses MuJoCo for physics.
+- Simulation installs with Python on Windows and Linux, and uses MuJoCo for physics.
 - ROS 2 is an optional layer for Linux and the real arm.
 - Every demo has a simulated version.
 - The VLA must run on an 8 GB NVIDIA card. Larger training jobs can use rented GPUs.

@@ -1,3 +1,51 @@
 # Software
 
-Python package for the simulation, control, teleoperation and demos. Empty until the simulation phase starts.
+Python package for the simulation, control, teleoperation and demos.
+
+- [`open_robolab/robot.py`](open_robolab/robot.py): the [robot interface](../docs/robot-interface.md), the same for a simulated and a real arm.
+- [`open_robolab/settings.py`](open_robolab/settings.py): the [testbed settings](../docs/settings.md), such as limits and sizes. The default file, `testbed.json`, is made by [`scripts/build_settings.py`](scripts/build_settings.py).
+- [`open_robolab/sim/physics.py`](open_robolab/sim/physics.py): the simulated arm with physics, behind the robot interface. Explained in [simulated control](../docs/simulated-control.md).
+- [`open_robolab/sim/no_physics.py`](open_robolab/sim/no_physics.py): a simulated arm without physics.
+- [`open_robolab/sim/arm.xml`](open_robolab/sim/arm.xml): the arm's MuJoCo model, made by [`scripts/build_arm_model.py`](scripts/build_arm_model.py). Explained in [the physics model](../docs/physics-model.md).
+- [`open_robolab/sim/scene.py`](open_robolab/sim/scene.py): joins the arm, a gripper and the desk with its objects into one MuJoCo model. The gripper and desk files are made by [`scripts/build_scene.py`](scripts/build_scene.py), and [`scripts/lift_object.py`](scripts/lift_object.py) lifts an object. Explained in [the simulated scene](../docs/simulated-scene.md).
+- [`open_robolab/viewer.py`](open_robolab/viewer.py): shows the arm live in the web browser. Try it with `python -m open_robolab.viewer`. Explained in [the viewer](../docs/viewer.md).
+- [`open_robolab/kinematics.py`](open_robolab/kinematics.py): converts joint angles to the gripper's pose and back. It checks joint limits, but not whether the arm touches the desk or itself.
+
+## Install
+
+You need Python 3.11 or newer on Windows or Linux. From the repository root, make an environment for the project, so that it can't disturb your other Python programs:
+
+```
+python -m venv .venv
+```
+
+On some Linux computers the command is `python3`. Then switch it on, in every new terminal:
+
+| System | Command |
+|---|---|
+| Windows, PowerShell | `.venv\Scripts\Activate.ps1` |
+| Windows, Command Prompt | `.venv\Scripts\activate.bat` |
+| Linux | `source .venv/bin/activate` |
+
+Install the package, run its tests, and see whether your computer keeps up:
+
+```
+pip install -e "software[dev]"
+pytest software
+python -m open_robolab.sim.check_arm
+```
+
+On Windows with an ARM processor, MuJoCo has no package for ARM Python there. The normal (x64) Python may work, but nobody has tried it.
+
+## Where it was tested
+
+[`scripts/check_install.py`](scripts/check_install.py) builds the package, installs it in an empty environment, and from there runs the tests, moves the arm and starts the viewer. This shows that the package works without the repository. [GitHub runs it](../.github/workflows/test-install.yml) on each system after a change reaches `main`.
+
+On 2026-12-25 it installed, and all 166 tests passed, on every system below. These are GitHub's shared virtual machines, not laptops. The viewer started, but no browser was opened.
+
+| System | Python | MuJoCo | Updates per second, 200 wanted |
+|---|---|---|---|
+| Ubuntu, x64 | 3.11, 3.15 | 4.2.0 | 200.0, 200.0 |
+| Windows Server 2025, x64 | 3.11, 3.15 | 4.2.0 | 199.9, 200.0 |
+
+More on the speeds is in [simulated control](../docs/simulated-control.md#speed-on-your-computer).

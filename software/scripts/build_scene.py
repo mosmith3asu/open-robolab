@@ -1,0 +1,185 @@
+"""Build the MuJoCo models of the first gripper and of the desk with its objects.
+
+Reads the gripper (gripper/gripper.json), its mass and center
+(joint-loads/loads.json), its place on the arm (joint-layout/layout.json) and
+the desk (desk-layout/desk_layout.json).
+Writes gripper.xml and desk.xml in software/open_robolab/sim, which scene.py
+there joins to the arm. Explained in docs/simulated-scene.md.
+
+Run it from the repository again whenever one of those files or a size below
+changes. Users of the simulation don't need it. Needs only Python.
+"""
+
+import json
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[2]
+HARDWARE = REPO / "hardware"
+SIM = REPO / "software/open_robolab/sim"
+
+# --- Shapes and stiffness of the gripper. Estimates until it is designed. Meters. ---
+FULL_FORCE_ERROR_M = 0.002  # opening error at which the fingers push with all their force
+FINGER_ARMATURE_KG = 1.0   # the servo's spinning parts, as felt at each finger. Keeps the grip steady
+PAD_CONTACT_S = 0.005      # how fast a pad pushes back. MuJoCo needs at least two time steps
+FINGER_WIDTH_M, FINGER_THICKNESS_M, PAD_THICKNESS_M = 0.020, 0.010, 0.002
+PAD_LENGTH_M = 0.040
+PALM_HALF_M = (0.025, 0.032)  # across the fingers' motion, and along it
+PALM_LENGTH_M, RAIL_LENGTH_M = 0.033, 0.012
+RAIL_HALF_M = (0.014, 0.050)
+
+# --- Desk. Meters. ---
+DESK_THICKNESS_M = 0.040   # as desk_layout.json assumes for what hangs under it
+DESK_HEIGHT_M = 0.750      # estimate, only sets where the floor is
+BASE_PLATE_THICKNESS_M = 0.010  # estimate
+
+# Objects: name, shape, size (x, y, z, or diameter and height), mass, position on
+# the desk, color. Masses of the two light ones are estimates for printed parts.
+# Their 50 mm tops fit the tags in docs/cameras.md.
+OBJECTS = [
+    ("red_block",     "box",      (0.050, 0.050, 0.040), 0.050, (0.220, 0.100),  "0.80 0.16 0.16 1"),
+    ("blue_cylinder", "cylinder", (0.050, 0.060),        0.060, (0.220, -0.100), "0.16 0.35 0.75 1"),
+]
+OBJECT_FRICTION = 0.5
+WEIGHT_POSITION_M = (0.250, 0.0)  # a cylinder with the payload's mass and size from loads.json
+
+
+def num(value):
+    return f"{value:.6g}"
+
+
+def nums(*values):
+    return " ".join(num(v) for v in values)
+
+
+def read(name):
+    return json.loads((HARDWARE / name).read_text(encoding="utf-8"))
+
+
+def header(model, about):
+    return [
+        f"<!-- Made by software/scripts/build_scene.py. Don't edit by hand. Explained in docs/simulated-scene.md.\n     {about} -->",
+        f'<mujoco model="{model}">',
+        '  <compiler angle="radian" autolimits="true"/>',
+    ]
+
+
+def build_gripper_xml():
+    layout, loads = read("joint-layout/layout.json")["lengths_m"], read("joint-loads/loads.json")
+    gripper = read("gripper/gripper.json")
+    max_opening, force, finger_mass = (gripper[k] for k in ("max_opening_m", "grip_force_n", "finger_mass_kg"))
+    pad_friction, finger_speed = gripper["pad_friction"], gripper["finger_speed_m_s"]
+    part = next(p for p in loads["parts"] if p["name"] == "gripper")
+    mass = part["mass_kg"][loads["mass_cases"].index("middle")]
+    center = part["along_m"] - layout["wrist_to_flange"]
+
+    tip = layout["flange_to_grasp"] + gripper["finger_past_grasp_m"]
+    start = PALM_LENGTH_M + RAIL_LENGTH_M
+    finger_center, pad_center = (start + tip) / 2, tip - PAD_LENGTH_M / 2
+    # The palm carries what is left of the mass, placed so that the whole gripper's center is right.
+    palm_mass = mass - 2 * finger_mass
+    palm_center = (mass * center - 2 * finger_mass * finger_center) / palm_mass
+    x, y, z = 2 * PALM_HALF_M[0], 2 * PALM_HALF_M[1], start
+    palm_inertia = [palm_mass * s / 12 for s in (y * y + z * z, x * x + z * z, x * x + y * y)]
+    w, t, h = FINGER_WIDTH_M, FINGER_THICKNESS_M, tip - start
+    finger_inertia = [finger_mass * s / 12 for s in (t * t + h * h, w * w + h * h, w * w + t * t)]
+
+    out = header("two_finger_gripper", "SI units. All sizes, forces and speeds are estimates. The gripper isn't designed yet.") + [
+        "  <default>",
+        '    <default class="gripper_shell"><geom type="box" mass="0" rgba="0.85 0.87 0.90 1"/></default>',
+        "    <!-- priority: the pad's friction counts, whatever it touches. -->",
+        f'    <default class="pad"><geom type="box" mass="0" rgba="0.20 0.20 0.22 1" priority="1" condim="4" '
+        f'friction="{num(pad_friction)} 0.005 0.0001" solref="{num(PAD_CONTACT_S)} 1"/></default>',
+        "    <!-- The damping stands in for the servo's top speed. -->",
+        f'    <default class="finger"><joint type="slide" range="0 {num(max_opening / 2)}" '
+        f'damping="{num(force / finger_speed)}" armature="{num(FINGER_ARMATURE_KG)}"/></default>',
+        "  </default>",
+        "",
+        "  <worldbody>",
+        "    <!-- Origin on the flange, z out of the tool. The fingers move along y, clear of the wrist camera's view. -->",
+        '    <body name="gripper">',
+        f'      <inertial mass="{num(palm_mass)}" pos="0 0 {num(palm_center)}" diaginertia="{nums(*palm_inertia)}"/>',
+        f'      <geom name="palm" class="gripper_shell" pos="0 0 {num(PALM_LENGTH_M / 2)}" size="{nums(*PALM_HALF_M, PALM_LENGTH_M / 2)}"/>',
+        f'      <geom name="rail" class="gripper_shell" pos="0 0 {num(PALM_LENGTH_M + RAIL_LENGTH_M / 2)}" size="{nums(*RAIL_HALF_M, RAIL_LENGTH_M / 2)}"/>',
+    ]
+    for name, side in (("left", 1), ("right", -1)):
+        back = FINGER_THICKNESS_M - PAD_THICKNESS_M
+        out += [
+            f'      <body name="{name}_finger">',
+            f'        <joint name="{name}_finger" class="finger" axis="0 {side} 0"/>',
+            f'        <inertial mass="{num(finger_mass)}" pos="0 {num(side * t / 2)} {num(finger_center)}" diaginertia="{nums(*finger_inertia)}"/>',
+            f'        <geom name="{name}_finger" class="gripper_shell" pos="0 {num(side * (PAD_THICKNESS_M + back / 2))} {num(finger_center)}" size="{nums(w / 2, back / 2, h / 2)}"/>',
+            f'        <geom name="{name}_pad" class="pad" pos="0 {num(side * PAD_THICKNESS_M / 2)} {num(pad_center)}" size="{nums(w / 2, PAD_THICKNESS_M / 2, PAD_LENGTH_M / 2)}"/>',
+            "      </body>",
+        ]
+    out += [
+        "    </body>",
+        "  </worldbody>",
+        "",
+        "  <contact>",
+        '    <exclude body1="left_finger" body2="right_finger"/>',
+        "  </contact>",
+        "",
+        "  <equality>",
+        "    <!-- One servo drives both fingers, so they always move together. -->",
+        '    <joint name="fingers_together" joint1="left_finger" joint2="right_finger"/>',
+        "  </equality>",
+        "",
+        "  <tendon>",
+        "    <!-- Its length is the opening between the pads, in meters. -->",
+        '    <fixed name="opening"><joint joint="left_finger" coef="1"/><joint joint="right_finger" coef="1"/></fixed>',
+        "  </tendon>",
+        "",
+        "  <actuator>",
+        "    <!-- ctrl is the target opening in meters. The force acts on each finger. -->",
+        f'    <position name="gripper" tendon="opening" kp="{num(force / FULL_FORCE_ERROR_M)}" '
+        f'ctrlrange="0 {num(max_opening)}" forcerange="{nums(-force, force)}"/>',
+        "  </actuator>",
+        "</mujoco>",
+        "",
+    ]
+    return "\n".join(out)
+
+
+def build_desk_xml():
+    layout, payload = read("desk-layout/desk_layout.json"), read("joint-loads/loads.json")["payload"]
+
+    def flat_box(name, low, high, bottom, top, rest):
+        middle = [(a + b) / 2 for a, b in zip(low, high)]
+        half = [(b - a) / 2 for a, b in zip(low, high)]
+        return (f'    <geom name="{name}" type="box" pos="{nums(*middle, (bottom + top) / 2)}" '
+                f'size="{nums(*half, (top - bottom) / 2)}" {rest}/>')
+
+    desk, zones = layout["desk"], layout["zones"]
+    base, task = zones["arm base"], zones["task area"]
+    out = header("desk", "SI units, in the arm's base frame: x forward, y left, desktop at z = 0. Object masses are estimates.") + [
+        '  <asset><texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.70 0.76 0.82" width="256" height="256"/></asset>',
+        "",
+        "  <worldbody>",
+        '    <light name="lamp" pos="0.3 -0.3 1.2" dir="-0.1 0.25 -1" diffuse="0.7 0.7 0.7"/>',
+        f'    <geom name="floor" type="plane" pos="0 0 {num(-DESK_HEIGHT_M)}" size="2 2 0.1" rgba="0.55 0.57 0.60 1"/>',
+        flat_box("desk", desk["min_m"], desk["max_m"], -DESK_THICKNESS_M, 0, 'rgba="0.80 0.72 0.60 1"'),
+        flat_box("base_plate", base["min_m"][:2], base["max_m"][:2], 0, BASE_PLATE_THICKNESS_M, 'rgba="0.85 0.87 0.90 1"'),
+        "    <!-- Only a mark: nothing touches it. -->",
+        flat_box("task_area", task["min_m"][:2], task["max_m"][:2], 0, 0.0005,
+                 'contype="0" conaffinity="0" rgba="0.55 0.75 0.60 1"'),
+    ]
+    weight = ("weight", "cylinder", (2 * payload["radius_m"], payload["length_m"]), payload["mass_kg"],
+              WEIGHT_POSITION_M, "0.35 0.36 0.40 1")
+    for name, shape, size, mass, position, color in [*OBJECTS, weight]:
+        half = [s / 2 for s in size]
+        out += [
+            f'    <body name="{name}" pos="{nums(*position, half[-1])}">',
+            f'      <freejoint name="{name}"/>',
+            f'      <geom name="{name}" type="{shape}" size="{nums(*half)}" mass="{num(mass)}" '
+            f'friction="{OBJECT_FRICTION} 0.005 0.0001" rgba="{color}"/>',
+            "    </body>",
+        ]
+    return "\n".join(out + ["  </worldbody>", "</mujoco>", ""])
+
+
+FILES = {SIM / "gripper.xml": build_gripper_xml, SIM / "desk.xml": build_desk_xml}
+
+if __name__ == "__main__":
+    for path, build in FILES.items():
+        path.write_text(build(), encoding="utf-8", newline="\n")
+        print(f"Wrote {path.relative_to(REPO)}")
