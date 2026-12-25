@@ -22,7 +22,8 @@ HOMING_TIME_S = 0.5  # made up, so that programs meet the homing state
 class SimulatedArm(RobotArm):
     """Runs in real time, or as fast as the computer can if `real_time` is false.
 
-    A subclass moves the arm in `_move` and reports it in `_reading`. Both run with the lock held.
+    A subclass moves the arm in `_move`, reports it in `_reading` and puts it back in `_put_back`. All
+    three run with the lock held.
     `_command` is the last command, or None if the arm has no target.
     """
 
@@ -43,8 +44,12 @@ class SimulatedArm(RobotArm):
     def _reading(self) -> JointState:
         """Where the arm is now."""
 
+    @abstractmethod
+    def _put_back(self) -> None:
+        """Put the arm, and the objects if there are any, back where they started. `_state_changed` follows."""
+
     def _state_changed(self) -> None:
-        """Called after each change of `_state`. The target is already gone."""
+        """Called after each change of `_state` and after a reset. The target is already gone."""
 
     def next_state(self) -> JointState:
         step_s = 1.0 / self.description.update_rate_hz
@@ -75,6 +80,21 @@ class SimulatedArm(RobotArm):
     def close(self) -> None:
         with self._lock:
             self._closed = True
+
+    def reset_scene(self) -> JointState:
+        """Put the arm and the objects back where they started, at once and at rest (part of signal C5).
+
+        Any thread may call this while the simulation runs. The target is dropped, but the arm keeps its
+        state and its clock: a ready arm stays ready and holds still, and a fault stays a fault. Whatever
+        sends commands must first drop its own target, or its next command moves the arm away again.
+        Returns the reading to start from. Only simulated arms have this.
+        """
+        with self._lock:
+            self._check_open()
+            self._put_back()
+            self._command = None
+            self._state_changed()
+            return self._reading()
 
     def simulate_fault(self, reason: str) -> None:
         """Act as if something went wrong, such as a pressed emergency stop."""

@@ -97,7 +97,7 @@ Joint values are arrays with one value per joint, from the base to the tool. A 7
 
 ## Not part of it
 
-- **Pictures, objects and resetting the scene.** S3 and the real cameras (S9) offer those separately.
+- **Pictures, objects and [resetting the scene](simulated-control.md#reset-the-scene).** S3 and the real cameras (S9) offer those separately.
 - **Force or torque.** Nothing on the arm measures them, and the [mock sensor](glossary.md) is a mock-up.
 - **Gripper poses.** S5 and S6 turn them into joint angles.
 
