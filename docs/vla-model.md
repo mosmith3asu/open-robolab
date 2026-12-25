@@ -12,7 +12,7 @@ Which open [VLA](glossary.md) drives the arm, and why. Sources were read on 2026
 - **Its weak point is language.** Type the commands exactly as they were recorded. See [Limits](#limits).
 - **The fallback is X-VLA,** which does better in published tests but needs a rented graphics card for full tuning.
 
-Not tested: any of these models on a graphics card, their speed on ours, and moving our arm. To test your own card, run [the graphics card check](vla-check.md).
+Not tested: any of these models on a graphics card, and their speed on ours. SmolVLA has [moved the simulated arm](vla-runner.md), but without tuning. To test your own card, run [the graphics card check](vla-check.md).
 
 ## Terms
 
@@ -65,7 +65,7 @@ For the tasks that connect, test and tune the model. All of them can change afte
 | Actions used per answer | 10 to 15 of the 50 | Using all 50 [lowered success from 80% to 52%][smolvla] in the makers' test. At 30 per second, 10 actions last 0.33 s |
 | Steps per answer | 10, then try 5 | 5 steps were [equally good and took 263 ms instead of 685 ms][smallvla] on an RTX 4060 laptop card |
 
-The next answer can be calculated while the arm still follows the last one, so an answer has to take less time than the actions it replaces.
+The [VLA runner](vla-runner.md) calculates the next answer while the arm still follows the last one, if the model is quick enough.
 
 ## How the memory was counted
 
