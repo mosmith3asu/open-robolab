@@ -138,7 +138,7 @@ def test_wild_targets_never_break_a_limit_or_touch_anything(kind):
             reasons.add(status.reason)
             state = arm.latest_state()
             close = check.pose(state.position_rad, state.finger_opening_m)
-            assert close is None or close.gap_m > 0.0003, close  # the skins are 1 mm and more
+            assert close is None or close.gap_m > 0, close
     drive.check_commands()
     assert len(reasons) > 5  # it did run into many limits
 

@@ -232,6 +232,21 @@ def test_closing_the_window_stops_the_motion(operator, gamepad):
     assert operator.closed
 
 
+def test_a_closed_window_is_really_gone(monkeypatch):
+    """Otherwise Python destroys it later, and then maybe a newer window in the same place in memory."""
+    destroyed = []
+
+    class Window(pygame.Window):
+        def destroy(self):
+            destroyed.append(self)
+            super().destroy()
+
+    monkeypatch.setattr(pygame, "Window", Window)
+    with GamepadInput(WIDEST_M) as operator:
+        operator.read()
+    assert destroyed == [operator._window]
+
+
 def test_test_screen_runs():
     assert main(["--seconds", "0.2"]) == 0
 

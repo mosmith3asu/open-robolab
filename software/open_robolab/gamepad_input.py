@@ -199,6 +199,9 @@ class GamepadInput:
 
     def close(self) -> None:
         self.closed = True
+        # Without this, pygame destroys the window again when Python frees it. By then a new window may be
+        # in the same place in memory, and drawing in that one crashes
+        self._window.destroy()
         controller.quit()
         pygame.quit()
 
