@@ -60,7 +60,7 @@ At J2 and J3, the arm's weight keeps the teeth pressed to one side in most poses
 
 ### Why not the others
 
-- **Cycloidal:** the most compact, and strong in labs with careful printing. The home build lost a third of its power and wore out in 2 hours, and it needs accurately placed pins. It is the third choice to test. [A full design and comparison](cycloidal-gearbox.md) is separate.
+- **Cycloidal:** the most compact, and strong in labs with careful printing. The home build lost a third of its power and wore out in 2 hours, and it needs accurately placed pins. It is the third choice to test. [A full design and comparison](cycloidal-gearbox.md) is separate, and so are designs of [split-ring, stepped-planet and rope drives](gearing-alternatives.md).
 - **Strain wave:** the thin flexible gear breaks in PLA.
 - **Plain gears at J2 and J3:** too large, because one pair of teeth carries the whole load.
 - **Worm:** it can hold the arm without power, but the steady rubbing wastes a lot of power. We found no test of a printed one.

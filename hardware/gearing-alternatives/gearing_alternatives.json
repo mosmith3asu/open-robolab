@@ -1,0 +1,40 @@
+{
+  "about": "Other printed gearing for the arm's joints, sized like the planned planetary gearboxes. Proposed, not approved or built. Millimeters, newton meters, US dollars. Explained in docs/gearing-alternatives.md. Tooth counts: planetary [sun, planet, ring], used twice. split_ring [sun, planet 1, fixed ring, planet 2, turning ring]. stepped [sun, large planet, small planet, ring]. width: teeth of the motor-side gears, then of the output-side gears.",
+  "joints": {
+    "J2": {"torque_nm": 13.0, "motor_limit_nm": 1.054, "diameter_max": 110, "plate": 7, "drag_nm": 0.02},
+    "J3": {"torque_nm": 6.2, "motor_limit_nm": 0.472, "diameter_max": 90, "plate": 5, "drag_nm": 0.01},
+    "J4": {"torque_nm": 1.8, "motor_limit_nm": 0.40, "diameter_max": 70, "plate": 4, "drag_nm": 0.01},
+    "J5": {"torque_nm": 1.8, "motor_limit_nm": 0.16, "diameter_max": 80, "plate": 4, "drag_nm": 0.005}
+  },
+  "designs": [
+    {"joint": "J2", "name": "planetary 36:1 (planned)", "type": "planetary", "teeth": [15, 30, 75], "module": [1.25, 1.25], "planets": 3, "width": [12, 30]},
+    {"joint": "J2", "name": "split ring", "type": "split_ring", "teeth": [20, 28, 76, 22, 70], "module": [1.25, 1.25], "planets": 4, "width": [18.5, 21.5]},
+    {"joint": "J2", "name": "stepped planets", "type": "stepped", "teeth": [14, 64, 15, 93], "module": [0.7, 0.7], "planets": 3, "width": [15.5, 62]},
+    {"joint": "J3", "name": "planetary 36:1 (planned)", "type": "planetary", "teeth": [15, 30, 75], "module": [1.0, 1.0], "planets": 3, "width": [8, 18]},
+    {"joint": "J3", "name": "planetary 25:1", "type": "planetary", "teeth": [18, 27, 72], "module": [1.0, 1.0], "planets": 3, "width": [8, 12]},
+    {"joint": "J3", "name": "split ring", "type": "split_ring", "teeth": [23, 37, 97, 28, 88], "module": [0.8, 0.8], "planets": 4, "width": [14, 17]},
+    {"joint": "J3", "name": "stepped planets", "type": "stepped", "teeth": [12, 51, 14, 77], "module": [0.7, 0.7], "planets": 3, "width": [9.5, 29]},
+    {"joint": "J4", "name": "planetary 16:1 (planned)", "type": "planetary", "teeth": [18, 18, 54], "module": [1.0, 1.0], "planets": 3, "width": [6, 8]},
+    {"joint": "J4", "name": "split ring", "type": "split_ring", "teeth": [19, 29, 77, 20, 68], "module": [0.75, 0.75], "planets": 4, "width": [13.5, 17]},
+    {"joint": "J5", "name": "planetary 36:1 (planned)", "type": "planetary", "teeth": [15, 30, 75], "module": [0.75, 0.75], "planets": 3, "width": [6, 11]},
+    {"joint": "J5", "name": "split ring", "type": "split_ring", "teeth": [18, 22, 62, 17, 57], "module": [1.0, 1.0], "planets": 4, "width": [6, 6.5]}
+  ],
+  "rope": {
+    "efficiency": 0.95,
+    "strength_n": {"about": "2 mm: 1000 lb from the shop page. 1 mm: scaled by cross-section, an estimate.", "1": 1110, "2": 4450},
+    "stretch_at_30_percent_load": 0.01,
+    "J1": {"rope": 1, "sheave_pitch": 14, "drum_pitch": 112, "groove_pitch": 1.5, "holding_wraps": 3, "limit_deg": 170, "torque_nm": 1.5, "motor_limit_nm": 0.59, "gear_radius": 60},
+    "J2 last stage": {"rope": 2, "sheave_pitch": 16, "drum_pitch": 96, "groove_pitch": 2.5, "holding_wraps": 3, "limit_deg": 110, "torque_nm": 13.0, "motor_limit_nm": 1.054, "gear_radius": 0}
+  },
+  "backlash_per_mesh": 0.15,
+  "friction": [0.08, 0.12, 0.18],
+  "stress_limit_mpa": {"working": 18, "blocked": 31.5},
+  "pla": {"density_g_cm3": 1.24, "filament_usd_per_kg": 20},
+  "elbow_costs_usd": {
+    "about": "Whole packs for the gears, their pins and bearings. Read 2026-12-27, or a stored copy of the page, unless marked estimate.",
+    "planetary 36:1 (planned)": [["688 bearings, 9 needed", 9.99], ["8 x 18 mm pins, 3 needed", 3.79], ["8 mm longer pins, 3 needed, price of 8 x 36 mm", 13.85], ["screws, nuts, estimate", 3.0]],
+    "planetary 25:1": [["688 bearings, 9 needed", 9.99], ["8 x 18 mm pins, 6 needed", 3.79], ["screws, nuts, estimate", 3.0]],
+    "split ring": [["688 bearings, 10 needed", 9.99], ["8 x 36 mm pins, 4 needed", 13.85], ["screws, nuts, estimate", 3.0]],
+    "stepped planets": [["5 x 16 x 5 mm bearings, 8 needed, price of 688", 9.99], ["5 mm long pins, 3 needed, price of 8 x 36 mm", 13.85], ["screws, nuts, estimate", 3.0]]
+  }
+}

@@ -6,7 +6,7 @@ In a [cycloidal gearbox](gearbox-comparison.md#terms), the motor turns an off-ce
 
 ## Result
 
-**Keep the planetary gearbox for the first test joint.** The cycloidal one is 34 mm shorter, but it costs more, wastes more of the motor's power, and has the weaker durability record in PLA. Try it second, on the same stand, if the arm needs the shorter shoulder.
+**Keep the planetary gearbox for the first test joint.** The cycloidal one is 34 mm shorter, but it costs more, wastes more of the motor's power, and has the weaker durability record in PLA. Try it on the same stand if the arm needs the shorter shoulder. Otherwise a [split ring](gearing-alternatives.md#at-the-shoulder) is the better second test.
 
 | | Planetary, 36:1 | Cycloidal, 35:1 | Better |
 |---|---|---|---|

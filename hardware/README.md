@@ -15,3 +15,4 @@ CAD sources, print files, wiring and parts lists.
 - [`testbed-diagram/`](testbed-diagram/): the script that draws the full testbed from the files above. Shown in [the testbed diagram](../docs/testbed.md).
 - [`test-joint/`](test-joint/): the single shoulder joint to be tested first: its sizes, 3D model, print files and the scripts that check them. Explained in [the shoulder test joint](../docs/test-joint.md).
 - [`cycloidal-gearbox/`](cycloidal-gearbox/): a proposed cycloidal gearbox for the same joint, and the script that compares it with the planetary one. Explained in [the cycloidal gearbox](../docs/cycloidal-gearbox.md).
+- [`gearing-alternatives/`](gearing-alternatives/): split-ring, stepped-planet and rope drives sized for the joints, and the script that compares them with the planned gearing. Explained in [other printed gearing](../docs/gearing-alternatives.md).
