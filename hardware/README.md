@@ -14,3 +14,4 @@ CAD sources, print files, wiring and parts lists.
 - [`supporting-hardware/`](supporting-hardware/): the supporting hardware's sizes and positions, the budget, and the script that checks them. Explained in [supporting hardware](../docs/supporting-hardware.md).
 - [`testbed-diagram/`](testbed-diagram/): the script that draws the full testbed from the files above. Shown in [the testbed diagram](../docs/testbed.md).
 - [`test-joint/`](test-joint/): the single shoulder joint to be tested first: its sizes, 3D model, print files and the scripts that check them. Explained in [the shoulder test joint](../docs/test-joint.md).
+- [`cycloidal-gearbox/`](cycloidal-gearbox/): a proposed cycloidal gearbox for the same joint, and the script that compares it with the planetary one. Explained in [the cycloidal gearbox](../docs/cycloidal-gearbox.md).

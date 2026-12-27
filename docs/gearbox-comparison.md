@@ -32,7 +32,7 @@ Slack is at the gearbox output. At 500 mm reach, 1° of slack at the shoulder mo
 | **Printed planetary, two stages** | About 16 to 50 | [0.5 to 1.0][htm] | 4 to 9 | [78 to 95%][htm] | [3.5 N·m, limited by the motor][htm] | Medium | [About $23][htm] |
 | **Printed split ring** | About 15 to 60 | [0.11][cfb] to [0.53][bipath] | 1 to 5 | Not found. We estimate 55 to 85% | [Loaded to 25 N·m][cfb] | Compact: [90 mm across, 48 mm long][cfb] at 30:1 | Not found |
 | Printed planetary, one stage | Up to about 7 | [0.6][compact] | 5 | [60 to 80%][compact] | [57 hours of walking motion][embir] | Small | Not found |
-| Printed cycloidal | About 10 to 30 | [0.35 to 1.9][bipath], home builds [1.0 to 2.5][htm] | 3 to 22 | [60 to 66%][htm] | [Over 36 N·m in labs][bipath]. A home build [wore out after 2 hours][htm] | Most compact | [About $28][htm] |
+| Printed cycloidal | About 10 to 30 | [0.35 to 1.9][bipath], home builds [1.0 to 2.5][htm] | 3 to 22 | Home build [60 to 66%][htm], lab [about 90%][berkeley] at 15:1 | [Over 36 N·m in labs][bipath]. A home build [wore out after 2 hours][htm] | Most compact | [About $28][htm] |
 | Printed strain wave | 25 in the test | [About 3, including bending][harm] | About 26 | [65%][harm] | [Flexible gear broke][harm] | Compact | Not found |
 | Printed plain gears | About 3 to 8 per pair | Not found. Adjustable by moving the gears closer | - | Not found | [Pairs broke at 29 to 47 N·m][gears] | Large: about 158 mm long at J2 | Lowest part count |
 | Worm | [280 in a bought unit][worm] | Not found | - | Not found | [5 N·m, bought][worm] | Medium | [£35 with motor][worm] |
@@ -60,7 +60,7 @@ At J2 and J3, the arm's weight keeps the teeth pressed to one side in most poses
 
 ### Why not the others
 
-- **Cycloidal:** the most compact, and strong in labs with careful printing. The home build lost a third of its power and wore out in 2 hours, and it needs accurately placed pins. It is the third choice to test.
+- **Cycloidal:** the most compact, and strong in labs with careful printing. The home build lost a third of its power and wore out in 2 hours, and it needs accurately placed pins. It is the third choice to test. [A full design and comparison](cycloidal-gearbox.md) is separate.
 - **Strain wave:** the thin flexible gear breaks in PLA.
 - **Plain gears at J2 and J3:** too large, because one pair of teeth carries the whole load.
 - **Worm:** it can hold the arm without power, but the steady rubbing wastes a lot of power. We found no test of a printed one.
@@ -177,6 +177,7 @@ What it leaves out:
 - **The motor's own spinning mass.** It is small here: about 0.03 kg·m² at J2 through a 36:1 gearbox for the [0.88 N·m NEMA-23][stm23a], which adds about 0.2 N·m when speeding up.
 
 [htm]: https://howtomechatronics.com/how-it-works/what-is-the-best-3d-printed-drive-for-your-next-robotic-project/
+[berkeley]: https://arxiv.org/abs/2504.17249
 [harm]: https://howtomechatronics.com/how-it-works/harmonic-vs-cycloidal-drive-designing-3d-printing-testing
 [gears]: https://howtomechatronics.com/how-it-works/how-to-3d-print-gears-the-ultimate-guide/
 [bipath]: https://arxiv.org/abs/2611.24142

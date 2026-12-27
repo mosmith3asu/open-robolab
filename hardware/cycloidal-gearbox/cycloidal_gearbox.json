@@ -1,0 +1,54 @@
+{
+  "about": "A printed 35:1 cycloidal gearbox that would replace the planetary gears of the shoulder test joint. Millimeters, newton meters, US dollars. Proposed, not approved or built. Explained in docs/cycloidal-gearbox.md. 's' is the distance along the joint axis from the motor's mounting face, as in test_joint.json.",
+  "ring_pins": {"count": 36, "circle_radius": 47, "diameter": 5, "length": 24},
+  "eccentricity": 0.9,
+  "disk": {"count": 2, "width": 10, "gap_per_side": 0.075},
+  "output_pins": {"count": 6, "circle_radius": 31, "diameter": 8, "sleeve_diameter": 10, "length": 36},
+  "center_pin": {"diameter": 8, "length": 36},
+  "cam_bearing": {"type": "6806", "bore": 30, "outside": 42, "width": 7, "static_load_n": 3625},
+  "along_axis": {
+    "pin ring": [10, 44],
+    "hub": [2, 14],
+    "cam rear": [14, 32.5],
+    "cam front": [32.5, 43.5],
+    "rear plate": [14, 21],
+    "disk 1": [22, 32],
+    "disk 2": [33, 43],
+    "ring pins": [20, 44],
+    "front plate": [45, 52],
+    "output pins": [15, 51],
+    "center pin": [21.5, 57.5],
+    "front housing flange": [44, 52],
+    "front housing web": [52, 57],
+    "front housing barrel": [52, 70],
+    "bearing 1": [52, 59],
+    "bearing 2": [63, 70],
+    "lever": [72, 92]
+  },
+  "radius": {"pin_ring_outside": 55, "plate": 42, "stop_shoulder": 36, "cam_flange_hole": 11},
+  "friction": {
+    "about": "Assumed, not measured. Greased plastic on steel or plastic, and lined sleeves on steel.",
+    "plastic": [0.08, 0.12, 0.18], "sleeve": [0.05, 0.08, 0.12],
+    "bearing": 0.0015, "drag_nm_at_motor": 0.02
+  },
+  "pla": {"modulus_mpa": 3000, "poisson": 0.35, "density_g_cm3": 1.24},
+  "costs_usd": {
+    "about": "What you must buy, whole packs, read 2026-12-27 unless marked estimate. Only the parts between the hub and the output bearings, because the rest is shared. The last number is the share of the pack that one gearbox uses.",
+    "planetary": [
+      ["608 bearings, 9 needed", "pack of 10", 6.97, "read", 0.9],
+      ["8 x 20 mm pins, 3 needed", "pack of 10", 3.79, "price of 8 x 18 mm", 0.3],
+      ["8 x 40 mm pins, 3 needed", "pack of 10", 13.85, "price of 8 x 36 mm", 0.3],
+      ["M5 screws and nuts", "", 3.00, "estimate", 1]
+    ],
+    "cycloidal": [
+      ["6806 bearings, 3 needed", "3 single", 12.15, "read", 1],
+      ["608 bearing, 1 needed", "pack of 10", 6.97, "read", 0.1],
+      ["5 x 24 mm ring pins, 36 needed", "pack of 100", 33.21, "read", 0.36],
+      ["8 x 36 mm pins, 7 needed", "pack of 10", 13.85, "read", 0.7],
+      ["8 x 10 x 10 mm lined sleeves, 12 needed", "2 packs of 7", 18.06, "read", 0.857],
+      ["M3 screws and inserts, M5 nuts", "", 3.00, "estimate", 1]
+    ],
+    "filament_per_kg": 20
+  },
+  "planetary_printed_cm3": {"sun-1": 5.7, "planets 1": 24.6, "carrier-1": 47.0, "planets 2": 63.9, "carrier-2-rear": 51.7, "carrier-2-front": 70.3, "ring": 212.0, "washers": 0.6}
+}
