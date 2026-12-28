@@ -105,4 +105,6 @@ On 2026-12-25 on Linux, on a cloud computer with 4 processor cores and no graphi
 - **Quick and slow answers, a late one, a crash, a hang, a reset, a blocked arm and a person steering,** also with a stand-in model.
 - **A model saved by LeRobot's own training,** after a single training step on one short recording, loads and answers.
 
-**Not tested:** any graphics card, Windows, a real arm, and a model that was tuned enough to do a task. The real model was too slow here to think while the arm moves, so only the stand-in model tested that.
+On 2026-12-28 a person ran it on a Linux laptop with an RTX 3080 and saw the arm move smoothly. The model wasn't tuned.
+
+**Not tested:** other graphics cards, Windows, a real arm, and a model that was tuned enough to do a task. The real model was too slow here to think while the arm moves, so only the stand-in model tested that.
