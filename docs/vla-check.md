@@ -51,6 +51,7 @@ The model gets what it will get in the demo: two 512 × 512 pictures of [test sc
 
 - **Fast enough** means that the worst answer, plus drawing the two pictures, takes less than 0.33 s. That is how long 10 actions last at 30 per second, and the next answer has to be ready by then.
 - **Tuning** is timed on made-up actions, with 8 recorded moments per step, and then thrown away.
+- **Drawing** the pictures is tried in up to four ways, each in a program of its own, because a graphics driver can crash there. If it fails, the model gets random pictures, which take it as long, and the time to draw is left out of the verdict.
 - **Not measured:** the arm's program running at the same time, and whether the model does the task.
 
 If it says that no NVIDIA driver was found or that yours is too old, do step 2. To try the program without a card, add `--processor`. This takes a few minutes and says nothing about a card.
@@ -61,6 +62,8 @@ On 2026-12-25 on Linux, on a cloud computer with 4 processor cores and no graphi
 
 - With `--processor`, the whole program ran, and all three formats gave valid numbers. The largest difference from float32 was 0.005 with float16 and 0.06 with the default. An answer took 1.7 to 2.1 s with float32.
 - Without a card, it stopped and said that no driver was found.
-- `pytest software/tests/test_check_vla.py` passed. It covers the advice about drivers, the verdict and the sum of the memory.
+- `pytest software/tests/test_check_vla.py` passed. It covers the advice about drivers, the verdict, the sum of the memory, and a crash while drawing.
+
+On 2026-12-28, an earlier version ended without a message on a laptop with an RTX 3080 and driver 620.73, before it loaded the model. The cause isn't known. Since then a crash is reported with its place.
 
 Not tested: any graphics card, and Windows.

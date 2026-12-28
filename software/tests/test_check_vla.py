@@ -42,3 +42,20 @@ def test_counts_memory_that_no_longer_fits_the_card():
     card = check_vla.Card(SimpleNamespace(cuda=cuda, zeros=lambda *a, **k: None), SimpleNamespace(type="cuda"))
     assert card.before_gb == pytest.approx(1.0)
     assert card.needed_gb() == pytest.approx(8.5)
+
+
+def test_a_crash_while_drawing_is_reported(monkeypatch, tmp_path):
+    crash = "import os, sys; sys.stderr.write('Fatal Python error: Segmentation fault'); sys.stderr.flush(); os.abort()"
+    program = tmp_path / "crash.py"
+    program.write_text(crash, encoding="utf-8")
+    monkeypatch.setattr(check_vla, "__file__", str(program))
+    report = check_vla.try_drawing(tmp_path / "scene.npz")
+    assert "Segmentation fault" in report and ("SIGABRT" in report or "code" in report)
+    pictures, state, command, drawing_s, _ = check_vla.scene_pictures(tmp_path)
+    assert pictures[0].shape == (512, 512, 3) and len(state) == 7 and command and drawing_s is None
+
+
+def test_names_how_a_program_ended():
+    if sys.platform != "win32":
+        assert check_vla.ending(-11) == "crashed with SIGSEGV"
+    assert check_vla.ending(3221225477) == "ended with code 0xc0000005"

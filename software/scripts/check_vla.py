@@ -29,10 +29,13 @@ import gc
 import os
 import platform
 import shutil
+import signal
 import statistics
 import subprocess
 import sys
+import tempfile
 import time
+from pathlib import Path
 
 MODEL = "lerobot/smolvla_base"
 ROWS_PER_S = 30  # of the recordings, so also the model's actions
@@ -73,10 +76,23 @@ def verdict(rows, card_gb, drawing_s=0.0):
     return None
 
 
-def scene_pictures():
-    """Two pictures of a test scene as arrays, the arm's state, the command, and the time to draw in seconds."""
-    if sys.platform == "linux" and not os.environ.get("DISPLAY"):
-        os.environ.setdefault("MUJOCO_GL", "egl")
+def ending(code):
+    """Why a program ended, in words. A crash inside a library gives no Python error, only such a code."""
+    if code < 0:
+        try:
+            return f"crashed with {signal.Signals(-code).name}"
+        except ValueError:
+            pass
+    return f"ended with code {code if abs(code) < 256 else hex(code & 0xFFFFFFFF)}"
+
+
+def draw(file, beside_model):
+    """Save two pictures of a test scene, the arm's state, the command, and the time to draw in seconds."""
+    if beside_model:
+        import torch
+
+        if torch.cuda.is_available():
+            torch.zeros(1, device="cuda")
     import numpy as np
 
     from open_robolab.robot import make_ready
@@ -91,21 +107,57 @@ def scene_pictures():
         make_ready(arm)
         arm.place_objects(scene.poses())
         state = arm.reset_scene()
-        values = np.append(state.position_rad, state.finger_opening_m).astype("float32")
         cameras = SimulatedCameras(arm)
-        try:
-            paint, moment = cameras.painter(), cameras.capture()
-            paint(moment)  # the first one also starts the drawing
-            times = []
-            for _ in range(20):
-                start = time.perf_counter()
-                pictures = paint(moment)
-                times.append(time.perf_counter() - start)
-            return list(pictures.values()), values, scene.command, statistics.median(times)
-        except Exception as error:  # drawing fails in many ways, depending on the system
-            print(f"Drawing the scene failed ({error}). Using random pictures, which take the model as long.")
-            size = (cameras.height_px, cameras.width_px, 3)
-            return [np.random.default_rng(k).integers(0, 256, size, "uint8") for k in range(2)], values, scene.command, None
+        paint, moment = cameras.painter(), cameras.capture()
+        paint(moment)  # the first one also starts the drawing
+        times = []
+        for _ in range(20):
+            start = time.perf_counter()
+            pictures = paint(moment)
+            times.append(time.perf_counter() - start)
+    with open(file, "wb") as target:
+        np.savez(target, pictures=np.stack(list(pictures.values())), command=scene.command,
+                 state=np.append(state.position_rad, state.finger_opening_m).astype("float32"),
+                 drawing_s=statistics.median(times))
+
+
+def try_drawing(file, opengl=None, beside_model=False):
+    """Draw in a program of its own, because a graphics driver can crash the program. Returns what happened."""
+    environment = dict(os.environ)
+    if opengl:
+        environment["MUJOCO_GL"] = opengl
+    elif sys.platform == "linux" and not (environment.get("DISPLAY") or environment.get("WAYLAND_DISPLAY")):
+        environment.setdefault("MUJOCO_GL", "egl")
+    command = [sys.executable, "-X", "faulthandler", __file__, "--draw", str(file)]
+    try:
+        done = subprocess.run(command + ["--beside-model"] * beside_model, env=environment, timeout=120,
+                              capture_output=True, text=True, errors="replace")
+    except subprocess.TimeoutExpired:
+        return "took longer than 120 s"
+    if done.returncode == 0:
+        return "works"
+    # The innermost lines: a crash report starts with them, an error message ends with them
+    lines = done.stderr.strip().splitlines()
+    lines = lines[:12] if "Fatal Python error" in done.stderr else lines[-6:]
+    return "\n    ".join([ending(done.returncode), *lines])
+
+
+def scene_pictures(folder):
+    """Two pictures, the arm's state, the command, the seconds to draw or None, and what each way of drawing did."""
+    import numpy as np
+
+    file, report = Path(folder) / "scene.npz", {}
+    ways = {"as usual": None, **({"with EGL": "egl"} if sys.platform == "linux" else {})}
+    for name, opengl in ways.items():
+        report[name] = try_drawing(file, opengl)
+    for name, opengl in ways.items():
+        report[f"{name}, in one program with PyTorch"] = try_drawing(Path(folder) / "beside.npz", opengl, True)
+    if file.exists():
+        with np.load(file) as saved:
+            return list(saved["pictures"]), saved["state"], str(saved["command"]), float(saved["drawing_s"]), report
+    print("Drawing the scene failed. Using random pictures, which take the model as long.", flush=True)
+    pictures = [np.random.default_rng(k).integers(0, 256, (512, 512, 3), "uint8") for k in range(2)]
+    return pictures, np.zeros(7, "float32"), "put the red block on the yellow square", None, report
 
 
 class Model:
@@ -202,10 +254,26 @@ class Card:
 
 
 def main():
+    """Do the check in a second program, so that a crash there is reported and not silent."""
+    if "--draw" in sys.argv or "--worker" in sys.argv:
+        return measure()
+    code = subprocess.run([sys.executable, "-X", "faulthandler", __file__, "--worker", *sys.argv[1:]]).returncode
+    if code not in (0, 1, 2):
+        print(f"\nThe check {ending(code)}. Send this whole output.")
+        return 2
+    return code
+
+
+def measure():
     parser = argparse.ArgumentParser(description="Check whether this graphics card can run the VLA.")
     parser.add_argument("--processor", action="store_true",
                         help="try the program without a graphics card. Slow, and says nothing about a card")
+    for name in ("--worker", "--beside-model"):  # for the program itself
+        parser.add_argument(name, action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--draw", help=argparse.SUPPRESS)
     options = parser.parse_args()
+    if options.draw:
+        return draw(options.draw, options.beside_model)
     cards = ask_driver()
     try:
         import torch
@@ -216,9 +284,13 @@ def main():
         return 2
     device = torch.device("cpu" if options.processor else "cuda")
     repeats, warm_up = (2, 1) if options.processor else (30, 3)
-    print("Loading. The first run downloads the model, about 3 GB.", flush=True)
-    pictures, state, command, drawing_s = scene_pictures()
+    print("The first run downloads the model, about 3 GB.", flush=True)
+    print("Drawing the scene", flush=True)
+    with tempfile.TemporaryDirectory() as folder:
+        pictures, state, command, drawing_s, drawing_report = scene_pictures(folder)
+    print("Starting the card" if options.processor is False else "Starting without a card", flush=True)
     card = Card(torch, device)
+    print("Loading the model", flush=True)
     noise = torch.randn(1, 50, 32, generator=torch.Generator().manual_seed(0))
     rows, reference, failures = [], {}, []
     for number_format in FORMATS[:1] if options.processor else FORMATS:
@@ -262,6 +334,8 @@ def main():
     if card.on:
         print(f"Card memory: {card.total_gb:.1f} GB, {card.before_gb:.1f} GB in use before the model")
     print("Drawing two pictures: " + ("failed" if drawing_s is None else f"{drawing_s * 1000:.0f} ms"))
+    for way, outcome in drawing_report.items():
+        print(f"  {way}: {outcome}")
     print("\nOne answer:")
     print("format    steps  typical ms  worst ms  model GB  all on card GB  largest difference")
     for row in rows:
