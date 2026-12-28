@@ -4,7 +4,20 @@ Measures whether your computer can run [SmolVLA](vla-model.md), the [VLA](glossa
 
 ## Result
 
-**Not measured on a graphics card yet.** The project's target is a card with 8 GB, an RTX 2080 Super. The program was tried on a cloud computer without a card, see [How it was checked](#how-it-was-checked).
+**An RTX 3080 laptop card with 8 GB is fast enough and has plenty of memory left.** Measured on 2026-12-28, on Linux with driver 620.73 and PyTorch 2.15. An answer must take less than 333 ms, together with drawing the pictures, which took 2 ms.
+
+| Format | Steps | Typical (ms) | Worst (ms) | All on card (GB) | Largest difference |
+|---|---|---|---|---|---|
+| float32 | 10 | 299 | 348, too slow | 2.17 | 0 |
+| float32 | 5 | 235 | 247 | 2.17 | 0 |
+| float16 | 10 | 217 | 221 | 1.31 | 0.003 |
+| float16 | 5 | 130 | 132 | 1.31 | 0.003 |
+| **default** | **10** | **212** | **215** | **1.24** | **0.022** |
+| default | 5 | 128 | 129 | 1.24 | 0.026 |
+
+- **Use the default format with 10 steps on this card.** It keeps the published number of steps and leaves about a third of the time free. The program itself names the first setting that is fast enough, in the order of the table, which here is float32 with 5 steps.
+- **It can also tune the model,** 8 recorded moments at a time: 0.43 s per step and 3.5 GB with the default, or 1.77 s and 5.2 GB with float32.
+- **The RTX 2080 Super, the project's target, isn't measured yet.** It has no fast hardware for bfloat16, so the default may do worse there.
 
 ## Before you start
 
@@ -64,6 +77,6 @@ On 2026-12-25 on Linux, on a cloud computer with 4 processor cores and no graphi
 - Without a card, it stopped and said that no driver was found.
 - `pytest software/tests/test_check_vla.py` passed. It covers the advice about drivers, the verdict, the sum of the memory, and a crash while drawing.
 
-On 2026-12-28, an earlier version ended without a message on a laptop with an RTX 3080 and driver 620.73, before it loaded the model. The cause isn't known. Since then a crash is reported with its place.
+On 2026-12-28, an earlier version ended without a message on a laptop with an RTX 3080 and driver 620.73, before it loaded the model. The cause isn't known. Since then a crash is reported with its place, and the check ran through on the same laptop, with all four ways of drawing.
 
-Not tested: any graphics card, and Windows.
+Not tested: any card but the one above, and Windows.
