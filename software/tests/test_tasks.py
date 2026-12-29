@@ -258,7 +258,7 @@ def test_recording_one_scene_after_another(tmp_path, simple_recorder):
         assert demo.recorder.recording and "RECORDING scene 0: put the red block" in shown(demo)
         assert "Not done yet: the red block isn't on the yellow square" in shown(demo) and "Not saved" in shown(demo)
         operator.pick_and_place("red_block", *SQUARE_CENTER_M)
-        assert " / Done" in shown(demo)
+        assert " / Done. Move the gripper up, then save" in shown(demo)
         operator.press(RECORD)
         assert not demo.recorder.recording
         assert "Scene 1: put the blue cylinder on the yellow square" in shown(demo)

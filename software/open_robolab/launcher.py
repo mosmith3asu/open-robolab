@@ -216,7 +216,8 @@ class Launcher:
             before = "RECORDING scene" if recording else "Scene"
             messages.append((f"{before} {self.scene.number}: {self.scene.command}", recording))
             missing = self._missing()
-            messages.append((f"Not done yet: {missing}" if missing else "Done", False))
+            done = "Done. Move the gripper up, then save" if recording else "Done"
+            messages.append((f"Not done yet: {missing}" if missing else done, False))
 
         if self.recorder is None:
             if self._recording_off:
@@ -290,5 +291,5 @@ def launch(options: argparse.Namespace, run, first_scene: int | None = None) -> 
     except (SettingsError, InputError, RobotError, RecordingError, OSError) as error:
         return str(error)
     except KeyboardInterrupt:
-        print("Stopped")
+        print("Stopped" + (". Kept recordings may still be saved in the background" if options.record else ""))
     return 0

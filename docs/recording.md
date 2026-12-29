@@ -62,6 +62,7 @@ with PhysicsArm(settings.arm_description()) as arm, Viewer(arm, settings, arm.ob
 - **Reset the scene before `begin`,** or a replay starts with the objects in other places.
 - **`interruption`** says why a session stopped growing by itself: the arm stopped following commands, the scene was reset, or the computer paused for more than 0.1 s. The part before can still be kept.
 - **`waiting`** is the number of sessions still to be saved, and **`failure`** says if saving went wrong. The end of the `with` block waits until all are saved.
+- **If the program is stopped while it saves,** a second program goes on in the background until every kept session is saved. Until then, new recordings and the [session check](session-check.md) refuse the folder.
 - **Using the same folder again** adds sessions. It is refused if the cameras or the [testbed settings](settings.md) differ, so that a folder never mixes them.
 - **Without pictures,** leave out the cameras.
 - **Without objects,** as with a real arm, leave out `arm.object_poses`.

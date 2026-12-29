@@ -22,7 +22,7 @@ import numpy as np
 
 from open_robolab.kinematics import Kinematics
 from open_robolab.playback import PlaybackError, Session, count_sessions, open_dataset, split_sessions
-from open_robolab.session_writer import NOTES
+from open_robolab.session_writer import NOTES, lock_folder
 from open_robolab.tasks import FIRST_TEST_SCENE, LET_GO_M, TASKS, TaskScene, task_scene
 
 SCENES = 48  # to begin with, as in docs/vla-tasks.md
@@ -287,6 +287,9 @@ def main(arguments=None):
                         help="how many scenes you want to record, from scene 0 (default: %(default)s)")
     options = parser.parse_args(arguments)
     try:
+        if count_sessions(options.folder) and not (lock := lock_folder(options.folder)):
+            return (f"Recordings in {options.folder} are still being saved, or the demo is still open. "
+                    "Wait until it is done, then check again")
         reports = check_folder(options.folder)
     except (PlaybackError, OSError) as error:
         return str(error)

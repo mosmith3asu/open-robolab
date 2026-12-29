@@ -19,6 +19,23 @@ NOTES = "meta/open_robolab.json"  # our own file in the dataset. LeRobot ignores
 MISSING = 'recording needs LeRobot, with Python 3.12 to 3.14: pip install -e "software[record]"'
 
 
+def lock_folder(folder):
+    """Reserve a folder of sessions for this program until it ends. None if another program has it.
+
+    Two programs that save in the same folder would damage it, and one that reads may miss sessions.
+    """
+    from filelock import FileLock, Timeout  # comes with LeRobot
+
+    folder = Path(folder).resolve()
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    lock = FileLock(folder.with_name(folder.name + ".lock"))
+    try:
+        lock.acquire(timeout=0)
+    except Timeout:
+        return None
+    return lock
+
+
 class Writer:
     def __init__(self, folder, rows_per_s, joint_names, settings, cameras, objects, painter, example, may_work):
         self._folder = Path(folder)
@@ -128,11 +145,14 @@ def receive(inbox, may_work):
 
 def main():
     # Libraries print to the output too, so keep it for our messages and send theirs to the error output
-    answers = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    answers = os.dup(1)
     os.dup2(2, 1)
 
     def answer(kind, text=""):
-        print(json.dumps([kind, text]), file=answers, flush=True)
+        try:
+            os.write(answers, (json.dumps([kind, text]) + "\n").encode())
+        except OSError:
+            pass  # the recording program was stopped. Go on, to save what it already sent
 
     if sys.platform == "linux":  # use only time that no other program wants. On Windows, the recorder sets this
         os.sched_setscheduler(0, os.SCHED_IDLE, os.sched_param(0))
@@ -151,11 +171,16 @@ def main():
         inbox, may_work = queue.SimpleQueue(), threading.Event()
         may_work.set()
         threading.Thread(target=receive, args=(inbox, may_work), daemon=True).start()
-        writer = Writer(**inbox.get(), may_work=may_work)
+        description = inbox.get()
+        if not (lock := lock_folder(description["folder"])):
+            raise RuntimeError(f"an earlier demo still saves recordings in {description['folder']}, or is still open. "
+                               "Wait until it is done, then start again")
+        writer = Writer(**description, may_work=may_work)
         answer("ready")
         while (session := inbox.get()) is not None:
             writer.save(**session)
             answer("saved")
+        lock.release()
         return 0
     except Exception as error:
         import traceback

@@ -10,16 +10,19 @@ import pickle
 import subprocess
 import sys
 import time
+from pathlib import Path
 
 import numpy as np
 import pytest
 from test_motion_control import ARM, KINEMATICS, SETTINGS, START, TOOL_DOWN, Drive
 
+from open_robolab.check_sessions import main as check_sessions
 from open_robolab.motion_control import MotionControl, MotionState
 from open_robolab.motion_target import GripperPose
 from open_robolab.playback import PlaybackError, Session, load_session, main, play
 from open_robolab.recorder import LONGEST_GAP_S, ROWS_PER_S, Recorder, RecordingError
 from open_robolab.robot import make_ready
+from open_robolab.session_writer import lock_folder
 from open_robolab.sim.cameras import SimulatedCameras
 from open_robolab.sim.no_physics import NoPhysicsArm
 from open_robolab.sim.physics import PhysicsArm
@@ -265,6 +268,46 @@ def test_playback_says_what_is_missing(tmp_path):
 
 
 # With LeRobot
+
+
+@needs_lerobot
+def test_all_sessions_are_saved_after_the_demo_was_stopped(tmp_path):
+    """Also those that were still waiting."""
+    program = """
+import os, sys, time
+sys.path.insert(0, sys.argv[2])
+from test_recorder import SETTINGS, Drive, Pictures, Recorder
+drive = Drive()
+recorder = Recorder(sys.argv[1], drive.motion, SETTINGS, Pictures())
+for task in ("one", "two", "three"):
+    recorder.begin(task)
+    drive.steer(lambda: drive.velocity((0, 0.1, 0)), 1.0)
+    recorder.keep()
+while not recorder._outbox.empty():
+    time.sleep(0.01)
+time.sleep(0.2)
+os._exit(0)  # as if it was killed, without waiting for the writer
+"""
+    folder = tmp_path / "blocks"
+    subprocess.run([sys.executable, "-c", program, folder, str(Path(__file__).parent)], check=True)
+    end_s = time.perf_counter() + 60
+    while not (lock := lock_folder(folder)) and time.perf_counter() < end_s:
+        time.sleep(0.1)
+    assert lock
+    lock.release()
+    assert [load_session(folder, k).task for k in range(3)] == ["one", "two", "three"]
+
+
+@needs_lerobot
+def test_a_folder_that_is_in_use_is_refused(tmp_path):
+    folder = tmp_path / "blocks"
+    (folder / "meta").mkdir(parents=True)
+    (folder / "meta/info.json").write_text('{"total_episodes": 1}')
+    lock = lock_folder(folder)
+    with pytest.raises(RecordingError, match="still saves"):
+        Recorder(folder, Drive().motion, SETTINGS, Pictures())
+    assert "still being saved" in check_sessions([str(folder)])
+    lock.release()
 
 
 @needs_lerobot
