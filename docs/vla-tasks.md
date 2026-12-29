@@ -30,7 +30,7 @@ python -m open_robolab.teleoperation --vla-tasks --record
 
 1. Press Enter. The scene is reset and the recording starts.
 2. Do what the window says. Go straight for it, because the model copies detours too.
-3. When it says *Done*, move the gripper at least 50 mm up and press Enter again. The recording is saved and the next scene appears.
+3. When it says *Done*, move the gripper up and press Enter again. The recording is saved and the next scene appears.
 4. If something went wrong, press Delete, then Enter to try the same scene again.
 
 - **Only finished tasks are saved.** Before *Done*, Enter doesn't save.

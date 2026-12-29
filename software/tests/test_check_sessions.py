@@ -19,11 +19,19 @@ from test_recorder import SimpleRecorder, drawing_works, needs_lerobot, sessions
 from test_tasks import ARM, SETTINGS, Placer, start, task_arm
 from test_teleoperation import RECORD, Keyboard, Operator
 
-from open_robolab import check_sessions, launcher
-from open_robolab.check_sessions import Report, check_folder, check_session, find_scene, main, summary
+from open_robolab import check_sessions, launcher, prepare_training
+from open_robolab.check_sessions import (
+    Report,
+    check_folder,
+    check_session,
+    find_scene,
+    main,
+    rows_to_keep,
+    summary,
+)
 from open_robolab.motion_control import MotionControl
 from open_robolab.motion_target import JointTarget
-from open_robolab.playback import PlaybackError, Session
+from open_robolab.playback import Session, count_sessions, load_session, open_dataset
 from open_robolab.recorder import ROWS_PER_S, Recorder
 from open_robolab.robot import make_ready
 from open_robolab.sim.cameras import SimulatedCameras
@@ -151,12 +159,17 @@ def test_pushing_instead_of_lifting(demonstrator):
 
 
 def test_an_object_that_was_let_go_too_high(demonstrator):
-    def drop(scene):
-        *_, z = demonstrator.grasp(scene)
-        demonstrator.place(z, let_go_z=z + 0.024)
-        demonstrator.leave()
+    def drop_from(height_m):
+        def drop(scene):
+            *_, z = demonstrator.grasp(scene)
+            demonstrator.place(z, let_go_z=z + height_m)
+            demonstrator.leave()
 
-    assert "was dropped from 2" in only_problem(demonstrator.record(task_scene(0), drop))
+        return demonstrator.record(task_scene(0), drop)
+
+    assert check(drop_from(0.024)).good
+    problem = only_problem(drop_from(0.034))
+    assert "was dropped from 3" in problem or "fell" in problem
 
 
 def test_an_object_that_fell(demonstrator):
@@ -177,12 +190,12 @@ def test_a_second_grasp(demonstrator):
     assert "closed 2 times" in only_problem(demonstrator.record(task_scene(0), try_twice))
 
 
-def test_a_gripper_that_stays(demonstrator):
+def test_a_gripper_that_stays_is_fine(demonstrator):
     def stay(scene):
         *_, z = demonstrator.grasp(scene)
         demonstrator.place(z)
 
-    assert "Move up before you save" in only_problem(demonstrator.record(task_scene(0), stay))
+    assert check(demonstrator.record(task_scene(0), stay)).good
 
 
 def test_a_detour(demonstrator):
@@ -203,31 +216,50 @@ def test_fingers_that_never_closed(good):
 # How the arm moved
 
 
-@pytest.mark.parametrize("at, where", [(0, "at the start"), (0.5, "after"), (1, "at the end")])
-def test_a_long_pause(good, at, where):
-    rows = np.arange(len(good.position))
-    row = round(at * rows[-1])
-    paused = lambda seconds: edited(good, np.insert(rows, row, [row] * round(seconds * ROWS_PER_S)))  # noqa: E731
-    assert check(paused(1.0)).good
-    problem = only_problem(paused(3.0))
-    assert "stood still for 3" in problem and where in problem
+@pytest.fixture(scope="module")
+def paused(demonstrator):
+    """Like a person at the keyboard, who thinks before each move."""
+    def hesitate(scene):
+        demonstrator.wait(3)
+        *_, z = demonstrator.grasp(scene)
+        demonstrator.wait(1.5)
+        demonstrator.place(z)
+        demonstrator.wait(1.5)
+        demonstrator.leave()
+        demonstrator.wait(3)
+
+    return demonstrator.record(task_scene(0), hesitate)
 
 
-def test_many_short_pauses(good):
-    repeats = np.ones(len(good.position), int)
-    repeats[10::40] = 40
-    assert "% of the time" in only_problem(edited(good, np.repeat(np.arange(len(repeats)), repeats)))
+def test_pauses_are_fine_and_can_be_cut(paused):
+    report = check(paused)
+    assert report.good and report.longest_pause_s > 2.5
+    cut = edited(paused, rows_to_keep(paused))
+    assert paused.seconds - cut.seconds > 7
+    assert check(cut).good and check(cut).longest_pause_s < 0.4
+    # Nothing but standing still is gone, and the rows still follow each other as before
+    assert abs(np.diff(cut.position, axis=0)).max() <= abs(np.diff(paused.position, axis=0)).max() + 1e-9
+    assert abs(cut.command[:-1] - cut.position[1:]).max() <= abs(paused.command[:-1] - paused.position[1:]).max() + 0.01
+
+
+def test_a_pause_stays_if_something_happens_in_it(paused):
+    place, turn = paused.objects["blue_cylinder"]
+    place = place.copy()
+    place[40:, 0] += 0.005  # during the first pause
+    moved = edited(paused, objects={**paused.objects, "blue_cylinder": (place, turn)})
+    assert set(range(80)) <= set(rows_to_keep(moved)) and not set(range(80)) <= set(rows_to_keep(paused))
+    assert "hardly moved for" in only_problem(moved)
 
 
 def test_a_very_slow_session(good):
-    times = np.linspace(0, len(good.position) - 1, 70 * ROWS_PER_S)
+    times = np.linspace(0, len(good.position) - 1, 150 * ROWS_PER_S)
 
     def slow(values):
         return np.column_stack([np.interp(times, np.arange(len(values)), column) for column in values.T])
 
     problems = check(edited(good, position=slow(good.position), command=slow(good.command),
                             objects={name: tuple(map(slow, pose)) for name, pose in good.objects.items()})).problems
-    assert any("it took 70 s" in problem for problem in problems)
+    assert any("without the pauses" in problem for problem in problems)
 
 
 def test_a_gap(good):
@@ -367,6 +399,22 @@ def test_a_good_session_passes_after_saving(tmp_path):
     [report] = check_folder(tmp_path / "s")
     assert report.problems == () and report.scene == scene
     assert main([str(tmp_path / "s"), "--scenes", "1"]) == 1  # scene 0 is missing
+
+    original = load_session(tmp_path / "s")
+    for _ in range(2):  # the second time replaces the first copy
+        assert prepare_training.main([str(tmp_path / "s")]) == 0
+    copy = load_session(tmp_path / "s-training")
+    rows = rows_to_keep(original)
+    assert len(rows) < len(original.position)
+    np.testing.assert_allclose(copy.position, original.position[rows], atol=1e-6)
+    np.testing.assert_allclose(copy.command, original.command[rows], atol=1e-6)
+    pictures, others = open_dataset(tmp_path / "s"), open_dataset(tmp_path / "s-training")
+    for k in range(0, len(rows), 20):  # each picture still belongs to its row
+        for camera in pictures.meta.camera_keys:
+            difference = (pictures[int(rows[k])][camera] - others[k][camera]).abs().mean()
+            assert float(difference) < 0.03
+    assert count_sessions(tmp_path / "s") == 1
+    assert "isn't an earlier copy" in prepare_training.main([str(tmp_path / "s-training"), "--to", str(tmp_path / "s")])
 
 
 class RealTime(Placer):
