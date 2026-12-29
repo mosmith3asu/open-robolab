@@ -19,7 +19,20 @@ from open_robolab.check_sessions import Report, check_sessions, rows_to_keep
 from open_robolab.playback import PlaybackError, count_sessions, open_dataset, split_sessions
 from open_robolab.session_writer import NOTES, lock_folder
 
+# A model gets each number as its distance from the average, divided by its spread. With the keyboard, J4 hardly turns:
+# its spread was 0.0002 rad, so a deviation too small to see would look huge to the model. In rad, and m for the opening
+SMALLEST_SPREAD, SMALLEST_OPENING_SPREAD = 0.01, 0.001
 AUTOMATIC = {"timestamp", "frame_index", "episode_index", "index", "task_index"}  # LeRobot adds these columns
+
+
+def widen_spreads(target):
+    """Raise tiny spreads in the dataset's statistics, which training uses and saves with the model."""
+    file = Path(target) / "meta/stats.json"
+    stats = json.loads(file.read_text(encoding="utf-8"))
+    for name in ("observation.state", "action"):
+        *joints, opening = stats[name]["std"]
+        stats[name]["std"] = [max(value, SMALLEST_SPREAD) for value in joints] + [max(opening, SMALLEST_OPENING_SPREAD)]
+    file.write_text(json.dumps(stats, indent=4), encoding="utf-8")
 
 
 def prepare(folder, target) -> tuple[list[Report], float, float]:
@@ -70,6 +83,7 @@ def prepare(folder, target) -> tuple[list[Report], float, float]:
             before, after = before + count, after + len(rows)
         first_row += count
     copy.finalize()
+    widen_spreads(unfinished)
     notes = json.loads((folder / NOTES).read_text(encoding="utf-8"))
     notes |= {"about": "Made by Open RoboLab's prepare_training: good sessions without their pauses. "
                        "The testbed settings are those of the recordings. SI units and radians.",

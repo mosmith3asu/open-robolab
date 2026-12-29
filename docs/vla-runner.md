@@ -22,7 +22,7 @@ The first start downloads the model, about 0.9 GB. Loading then took about 20 s 
 
 | Option | Meaning |
 |---|---|
-| `--model FOLDER` | Your tuned model: the `pretrained_model` folder that LeRobot's training saved |
+| `--model FOLDER` | Your tuned model: the `pretrained_model` folder that the [training](vla-training.md) saved |
 | `--scene 1001` | Another [numbered scene](vla-tasks.md#scenes), which also sets the command |
 | `--task "..."` | Another command. A tuned model needs it [exactly as recorded](vla-model.md#limits) |
 | `--device cpu` | Don't use the graphics card. Without this, it is used if PyTorch finds one |

@@ -40,6 +40,7 @@ This copies the good sessions to `recordings/vla-tasks-training` and cuts their 
 - **Why cut the pauses:** a person stops to think and to change keys, and a model learns to stand still from that. [OpenVLA's authors][openvla] saw a model freeze after training on demonstrations with motionless steps.
 - **What is cut:** all but 0.2 s of each stretch in which the arm and the fingers stand still.
 - **What stays:** a pause in which an object moves, or in which the arm creeps too far for the rows before and after to fit together.
+- **The spread of joints that hardly turn is raised** in the copy's statistics. [Why](vla-training.md#two-corrections).
 - **The pictures are saved as video a second time,** which costs a little quality.
 
 ## What it refuses
@@ -73,7 +74,7 @@ reports = check_folder("recordings/vla-tasks")
 print([report.number for report in reports if report.good])
 ```
 
-`prepare(folder, target)` from [`prepare_training.py`](../software/open_robolab/prepare_training.py) makes the training data.
+Then [train the model](vla-training.md) on the copy. In code, `prepare(folder, target)` from [`prepare_training.py`](../software/open_robolab/prepare_training.py) makes the training data.
 
 ## How it was checked
 
@@ -88,4 +89,4 @@ It passed on 2026-12-29 on Linux with Python 3.13, LeRobot 0.7.1 and MuJoCo 4.2.
 - **Pauses are cut:** a session with 9 s of waiting lost more than 7 s, and the rest still fits together.
 - **The whole way:** a session with the simulated cameras was recorded, saved with LeRobot, loaded, accepted and copied without its pauses. The numbers and pictures of the copy belong to the right rows.
 
-Not tested: the training copy of a person's sessions, Windows, and training on the result.
+Not tested: the full training on the result, and Windows. On the first person's recordings, the copy was made without errors, but nobody has looked at it closely.
