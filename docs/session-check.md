@@ -89,4 +89,6 @@ It passed on 2026-12-29 on Linux with Python 3.13, LeRobot 0.7.1 and MuJoCo 4.2.
 - **Pauses are cut:** a session with 9 s of waiting lost more than 7 s, and the rest still fits together.
 - **The whole way:** a session with the simulated cameras was recorded, saved with LeRobot, loaded, accepted and copied without its pauses. The numbers and pictures of the copy belong to the right rows.
 
-Not tested: the full training on the result, and Windows. On the first person's recordings, the copy was made without errors, but nobody has looked at it closely.
+On 2026-12-29 a person's 54 recordings were checked on a Linux laptop, and 48 were good, one for each scene. The refused ones pushed the object or grasped twice. The training copy worked with the 44 that were good until then.
+
+Not tested: Windows, and training on the result.
