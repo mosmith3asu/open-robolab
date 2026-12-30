@@ -6,6 +6,7 @@ arm's loop needs the computer for itself. It ends when the input ends, also if t
 crashed, after saving everything that arrived. The columns are explained in docs/recording.md.
 """
 
+import ctypes
 import json
 import os
 import pickle
@@ -34,6 +35,19 @@ def lock_folder(folder):
     except Timeout:
         return None
     return lock
+
+
+def give_back_memory():
+    """Return freed memory to Linux. Call it after each session.
+
+    The C library keeps memory that the pictures and the video encoder no longer use, but can't use most of it again.
+    That was over 100 MB per session, so making a copy of 300 sessions ran out of memory.
+    """
+    if sys.platform == "linux":
+        try:
+            ctypes.CDLL(None).malloc_trim(0)
+        except (AttributeError, OSError):
+            pass  # another C library, which doesn't have this
 
 
 class Writer:
@@ -122,6 +136,7 @@ class Writer:
             })
         dataset.save_episode()
         dataset.finalize()
+        give_back_memory()
 
     def _pictures(self, moment):
         return self._painter(moment) if self._painter else moment
