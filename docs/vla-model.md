@@ -12,7 +12,7 @@ Which open [VLA](glossary.md) drives the arm, and why. Sources were read on 2026
 - **Its weak point is language.** Type the commands exactly as they were recorded. See [Limits](#limits).
 - **The fallback is X-VLA,** which does better in published tests but needs a rented graphics card for full tuning.
 
-An RTX 3080 laptop card answers in about 0.2 s with 1.2 GB in use, as [measured](vla-check.md#result). Not tested: the RTX 2080 Super, and the other models on any graphics card. SmolVLA has [moved the simulated arm](vla-runner.md), but without tuning. To test your own card, run [the graphics card check](vla-check.md).
+An RTX 3080 laptop card answers in about 0.2 s with 1.2 GB in use, as [measured](vla-check.md#result). Not tested: the RTX 2080 Super, and the other models on any graphics card. Tuned on our recordings, SmolVLA [did both tasks](vla-training.md#result) in the simulation. To test your own card, run [the graphics card check](vla-check.md).
 
 ## Terms
 

@@ -57,7 +57,7 @@ This copies the good sessions to `recordings/vla-tasks-training` and cuts their 
 | Jumps or values that aren't numbers | 2 times the fastest joint's speed | The computer paused, or the file is damaged |
 | Pictures unreadable, of a single color, or never changing | | The model learns from the pictures |
 
-- **The limits are chosen, not measured.** They were relaxed after the first 13 recordings by a person, who steered with the keyboard, stood still for up to 60% of the time and let go up to 28 mm above the desk. No model was trained on sessions near them. They are at the top of [`check_sessions.py`](../software/open_robolab/check_sessions.py), to change once training shows what matters.
+- **The limits are chosen, not measured.** They were relaxed after the first 13 recordings by a person, who steered with the keyboard, stood still for up to 60% of the time and let go up to 28 mm above the desk. A [model trained](vla-training.md#result) on 48 sessions that passed did the tasks, but nobody has tried stricter or looser limits. They are at the top of [`check_sessions.py`](../software/open_robolab/check_sessions.py), to change once training shows what matters.
 - **The direct way** goes along one axis at a time, as the keyboard does, and lifts the object by 50 mm.
 - **Pictures can have any size, and cameras any name.** It looks at five moments per session, so a fault between them can go unnoticed.
 - **Only the numbered scenes in the simulation** can be checked, because it needs to know where the objects were. Other sessions are refused as unknown. The real arm doesn't record that.
@@ -91,4 +91,6 @@ It passed on 2026-12-29 on Linux with Python 3.13, LeRobot 0.7.1 and MuJoCo 4.2.
 
 On 2026-12-29 a person's 54 recordings were checked on a Linux laptop, and 48 were good, one for each scene. The refused ones pushed the object or grasped twice. The training copy worked with the 44 that were good until then.
 
-Not tested: Windows, and training on the result.
+A [full training](vla-training.md#result) on the copy of all 48 worked.
+
+Not tested: Windows.

@@ -12,7 +12,7 @@ What the [VLA](glossary.md) learns to do: two typed commands, numbered scenes, a
 - **Every scene has a number,** and the number always gives the same scene, on every computer. A reset puts everything back exactly, to the last digit.
 - **The arm can do them.** With exact positions and no person or model involved, a script finished all 140 scenes tried: 0 to 99 and 1000 to 1039.
 
-No person has recorded these tasks yet, and no model was trained on them.
+A person has recorded all 48 scenes, and a [model trained on them](vla-training.md#result) did both tasks in four test scenes.
 
 ## Try and record
 
@@ -112,4 +112,4 @@ It passed on 2026-12-25 on Linux with Python 3.13 and MuJoCo 4.2.0. The tests co
 - **Recording and playback:** a recorded scene, saved with LeRobot and played back, ended with the block on the square again.
 - **Pictures:** both squares show what the whole pictures show there, and the objects are visible at the start of 8 scenes.
 
-Not tested: a person doing these tasks, Windows, and training.
+Not tested: Windows.

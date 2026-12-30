@@ -5,7 +5,7 @@ Lets the [VLA](glossary.md) move the arm: the model gets the two camera pictures
 ## Result
 
 - **SmolVLA moves the simulated arm.** The [chosen model](vla-model.md), as published, ran on a cloud computer without a graphics card and moved the arm around the task area.
-- **It can't do a task yet.** It was never tuned on this arm, so its motions mean nothing. Tuning comes after the demonstrations are recorded.
+- **As published, it can't do a task.** Tuned on 48 recordings, it [did both tasks](vla-training.md#result) in the four scenes tried.
 - **The arm stays safe whatever the model says.** All limits and the [collision check](collision-check.md) of motion control hold. This was tested with a model that answers at random.
 - **A slow model works too.** The arm then stands still while the model thinks.
 
@@ -105,6 +105,6 @@ On 2026-12-25 on Linux, on a cloud computer with 4 processor cores and no graphi
 - **Quick and slow answers, a late one, a crash, a hang, a reset, a blocked arm and a person steering,** also with a stand-in model.
 - **A model saved by LeRobot's own training,** after a single training step on one short recording, loads and answers.
 
-On 2026-12-28 a person ran it on a Linux laptop with an RTX 3080 and saw the arm move smoothly. The model wasn't tuned.
+On 2026-12-28 a person ran it on a Linux laptop with an RTX 3080 and saw the arm move smoothly. The model wasn't tuned. On 2026-12-29 the same laptop ran the [tuned model](vla-training.md#result): 0.30 to 0.36 s per answer, and the arm kept moving.
 
-**Not tested:** other graphics cards, Windows, a real arm, and a model that was tuned enough to do a task. The real model was too slow here to think while the arm moves, so only the stand-in model tested that.
+**Not tested:** other graphics cards, Windows, and a real arm.

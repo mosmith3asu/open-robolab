@@ -2,7 +2,15 @@
 
 Tunes the [VLA](glossary.md) on your own recordings, so that it can do the [VLA tasks](vla-tasks.md). It starts from the published [SmolVLA](vla-model.md) and ends with a model that the [VLA runner](vla-runner.md) can use. It is part of module S14 of the [modules](modules.md).
 
-**No full run has been made yet.** The command was tried for a few steps on a computer without a graphics card. Whether the tuned model does the tasks is unknown.
+## Result
+
+**The first full run gave a model that does both tasks.** It was made on 2026-12-29 on a Linux laptop with an RTX 3080 laptop card, from a person's 48 recordings, about 8.6 minutes of motion.
+
+- **Tasks:** it finished all four scenes that were tried, 1000 to 1003, and scene 1000 twice. They are one of each kind, and none was used in training.
+- **Training:** 20,000 steps took 1 hour 41 minutes and up to 4.1 GB of the card's memory, as PyTorch counts it.
+- **Running:** the model needed 17 to 20 answers per task, at 0.30 to 0.36 s each, and the arm kept moving.
+
+Four scenes are too few for a success rate. That needs many more.
 
 ## Before you start
 
@@ -36,7 +44,7 @@ Tunes the [VLA](glossary.md) on your own recordings, so that it can do the [VLA 
 
    It prints *Done* when the task is finished. Try several scenes, because one success or failure says little. Any four scenes in a row are the four kinds.
 
-**How long it takes:** about 2.5 hours on the RTX 3080 laptop card, by our estimate. It is 20,000 steps at the [measured 0.43 s](vla-check.md#result), without loading the pictures and with a slightly different way of calculating.
+**How long it takes:** 1 hour 41 minutes on the RTX 3080 laptop card, at 0.30 s per step.
 
 **If you have to stop it,** press Ctrl+C. This goes on from the last saved model, with the same settings, and repeats the steps since then:
 
@@ -57,7 +65,7 @@ Everything stays on your computer. Only the published model is downloaded.
 
 A line appears every 100 steps, and is also saved in `outputs/vla/training.log`.
 
-- **`loss`** is how far the model's actions are from yours. It should fall quickly at first and then slowly. It doesn't say whether the arm can do the task. Only step 3 shows that.
+- **`loss`** is how far the model's actions are from yours. It should fall quickly at first and then slowly. The first full run ended at 0.033. It doesn't say whether the arm can do the task. Only step 3 shows that.
 - **`mem_gb`** is the memory that PyTorch uses on the card, in units of 1.07 GB. The card needs somewhat more.
 - **`data_s`** is the time spent waiting for pictures. If it is a large part of `step_s`, the processor is the slow part, not the card.
 
@@ -75,7 +83,7 @@ These are starting points, not tested on this arm.
 
 | Setting | Value | Why |
 |---|---|---|
-| Steps | 20,000 | [LeRobot's example][smolvla-doc] for about 50 demonstrations. It uses 64 moments per step, which doesn't fit 8 GB. With 8, each recorded moment is seen about 11 times in 8 minutes of motion |
+| Steps | 20,000 | [LeRobot's example][smolvla-doc] for about 50 demonstrations. It uses 64 moments per step, which doesn't fit 8 GB. With 8, each recorded moment was seen about 10 times in the first run, which was enough |
 | Moments per step | 8 | Measured to fit the card |
 | Parts that learn | The action part, 100 of 450 million numbers | SmolVLA's default |
 | Learning rate | Up to 0.0001, falling to 0.0000025 | SmolVLA's default. LeRobot fits the fall to the number of steps |
@@ -92,7 +100,7 @@ These are starting points, not tested on this arm.
 | 0.000051, middle | 14% | 100% |
 | 0.0000049, near the end | 3% | 99.9% |
 
-The study puts the extra memory below 1 GB, so we expect about 4.3 GB on the card instead of the measured 3.5. These 40 steps were far too few to show a difference in the loss or in what the arm does.
+The study puts the extra memory below 1 GB, and the first full run stayed at 4.1 GB. These 40 steps were far too few to show a difference in the loss or in what the arm does, and we made no full run with LeRobot's way.
 
 **Joints that hardly turn don't confuse the model.** It gets each joint angle as the distance from the average, divided by the usual spread. With the keyboard, J4 stays at 0: in sample recordings its spread was 0.0002 rad. A deviation of 0.1 degrees would then look nine times larger than usual. `prepare_training` uses at least 0.01 rad, and 1 mm for the finger opening.
 
@@ -117,4 +125,6 @@ On 2026-12-29 on Linux, on a cloud computer with 4 processor cores and no graphi
 - **Stopping with Ctrl+C and going on** worked, from step 3 to step 8.
 - **The saved model moved the simulated arm** through the VLA runner. After so few steps, its motions meant nothing.
 
-Not tested: a graphics card, a full run, a person's recordings, Windows, and whether the arm learns the tasks.
+The full run on a graphics card is under [Result](#result).
+
+Not tested: a second full run, other graphics cards, Windows, resuming on a graphics card, how often the model succeeds, and a real arm.
