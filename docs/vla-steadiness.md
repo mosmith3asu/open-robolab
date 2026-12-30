@@ -4,7 +4,7 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 
 ## Result
 
-**Joined answers alone didn't help.** On 2026-12-30 the first tuned model was tested in 40 unseen scenes, with and without them. It finished 37 scenes both times, missed 6 of 45 grasps without and 6 of 46 with them, and its jitter was 41.5 and 41.8 m/s³.
+**Joined answers alone didn't bring more finished tasks or fewer missed grasps.** On 2026-12-30 the first tuned model was tested in 40 unseen scenes, with and without them. It finished 37 scenes both times, and missed 6 of 45 grasps without and 6 of 46 with them. **Their effect on the jitter isn't known yet:** the first measurement had an error and has to be repeated.
 
 ![The tuned model in two scenes, without joined answers on the left and with them on the right](images/vla-side-by-side.gif)
 
@@ -130,7 +130,7 @@ On 2026-12-30 on Linux, on a cloud computer with 4 processor cores and no graphi
 - **Demonstrations:** all 200 whole tasks and 100 corrections succeeded, without pictures. 6 of each were recorded with pictures, and the [session check](session-check.md) found all 12 good.
 - **Making the training copy** used up to 1.6 GB of memory and stayed level over 72 sessions. Before 2026-12-30 it grew by about 120 MB per session, and Linux stopped it (*Killed*) at session 86 of 300 on a laptop.
 - **Training with the penalty** ran for 6 steps on these 12 and saved a model.
-- **The comparison** ran from start to end with that model, in one scene for 1.5 s. The jump between two answers fell from 41.9 mm to 2.7 mm with joined answers. The jitter hardly changed, 16.8 and 16.6 m/s³. This model can't do a task yet, so it says little about a trained one.
+- **The comparison** ran from start to end with that model, in one scene for 1.5 s. The jump between two answers fell from 41.9 mm to 2.7 mm with joined answers. This model can't do a task yet, so it says little about a trained one.
 - **The measures** were checked with motions whose result is known, and with a stand-in program that knows where the objects are. The same test gives the same result twice.
 
 Not tested: a full training on these demonstrations, whether the last three changes improve success or jitter, Windows, and a real arm.
