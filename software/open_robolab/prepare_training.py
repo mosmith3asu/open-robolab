@@ -17,7 +17,7 @@ import numpy as np
 
 from open_robolab.check_sessions import Report, check_sessions, rows_to_keep
 from open_robolab.playback import PlaybackError, count_sessions, open_dataset, split_sessions
-from open_robolab.session_writer import NOTES, lock_folder
+from open_robolab.session_writer import NOTES, give_back_memory, lock_folder
 
 # A model gets each number as its distance from the average, divided by its spread. With the keyboard, J4 hardly turns:
 # its spread was 0.0002 rad, so a deviation too small to see would look huge to the model. In rad, and m for the opening
@@ -80,6 +80,7 @@ def prepare(folder, target) -> tuple[list[Report], float, float]:
                     **{name: (pictures[name].permute(1, 2, 0) * 255).round().byte().numpy() for name in cameras},
                 })
             copy.save_episode()
+            give_back_memory()
             before, after = before + count, after + len(rows)
         first_row += count
     copy.finalize()
