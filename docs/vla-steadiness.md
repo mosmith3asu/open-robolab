@@ -4,7 +4,11 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 
 ## Result
 
-**Not measured yet on a fully trained model.** The programs work, but the comparison needs a new training on a graphics card. [How it was checked](#how-it-was-checked) lists what was tried.
+**Joined answers alone didn't help.** On 2026-12-30 the first tuned model was tested in 40 unseen scenes, with and without them. It finished 37 scenes both times, missed 6 of 45 grasps without and 6 of 46 with them, and its jitter was 41.5 and 41.8 m/s³.
+
+![The tuned model in two scenes, without joined answers on the left and with them on the right](images/vla-side-by-side.gif)
+
+**The other three changes aren't measured yet,** because they need a new training on a graphics card. [How it was checked](#how-it-was-checked) lists what was tried.
 
 ## Do it yourself
 
@@ -129,4 +133,4 @@ On 2026-12-30 on Linux, on a cloud computer with 4 processor cores and no graphi
 - **The comparison** ran from start to end with that model, in one scene for 1.5 s. The jump between two answers fell from 41.9 mm to 2.7 mm with joined answers. The jitter hardly changed, 16.8 and 16.6 m/s³. This model can't do a task yet, so it says little about a trained one.
 - **The measures** were checked with motions whose result is known, and with a stand-in program that knows where the objects are. The same test gives the same result twice.
 
-Not tested: a full training on these demonstrations, whether the changes improve success or jitter of a trained model, a graphics card, Windows, and a real arm.
+Not tested: a full training on these demonstrations, whether the last three changes improve success or jitter, Windows, and a real arm.
