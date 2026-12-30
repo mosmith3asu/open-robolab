@@ -9,6 +9,8 @@ Lets the [VLA](glossary.md) move the arm: the model gets the two camera pictures
 - **The arm stays safe whatever the model says.** All limits and the [collision check](collision-check.md) of motion control hold. This was tested with a model that answers at random.
 - **A slow model works too.** The arm then stands still while the model thinks.
 
+To type commands one after another, use the [VLA demo](vla-demo.md). This page is about the part behind it.
+
 ## Try it
 
 After [installing the package](../software/README.md#install), add the parts for the VLA. This needs Python 3.12 to 3.14 and about 6 GB on Linux. It includes what [recording](recording.md#install) needs.
@@ -89,6 +91,7 @@ with PhysicsArm(settings.arm_description(), desk=TASK_DESK) as arm:
 ```
 
 - **`VlaRunner(...)` loads the model** and returns when it is ready. It takes the same choices as the options above, such as `number_format="float16"`.
+- **`wait=False`** makes it return at once, while the model still loads. `ready` says when it is loaded.
 - **`start(task)`** begins or changes the task, and **`stop()`** ends it.
 - **A real arm** works the same way, with [real cameras](recording.md#cameras) in place of `SimulatedCameras`. No real arm or camera was tried.
 

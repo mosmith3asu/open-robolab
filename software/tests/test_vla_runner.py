@@ -268,7 +268,7 @@ def test_a_model_that_does_not_load_is_an_error():
     drive = Drive()
     with pytest.raises(VlaError, match="no such model"):
         SimpleRunner(drive.arm, drive.motion, SETTINGS, Pictures(), model="broken")
-    with pytest.raises(ValueError, match="1 to 50"):
+    with pytest.raises(VlaError, match="1 to 50"):
         SimpleRunner(drive.arm, drive.motion, SETTINGS, Pictures(), rows_used=51)
 
 

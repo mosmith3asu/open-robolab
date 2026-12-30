@@ -42,7 +42,7 @@ Four scenes are too few for a success rate. That needs many more.
    python -m open_robolab.vla_runner --model outputs/vla/checkpoints/020000/pretrained_model --scene 1000
    ```
 
-   It prints *Done* when the task is finished. Try several scenes, because one success or failure says little. Any four scenes in a row are the four kinds.
+   It prints *Done* when the task is finished. To type the commands yourself, use the [VLA demo](vla-demo.md). Try several scenes, because one success or failure says little. Any four scenes in a row are the four kinds.
 
 **How long it takes:** 1 hour 41 minutes on the RTX 3080 laptop card, at 0.30 s per step.
 

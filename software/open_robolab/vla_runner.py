@@ -75,6 +75,8 @@ class VlaRunner:
         model was tuned with.
     model, device, number_format, steps: as in vla_model.Model.
     rows_used: how many rows of an answer to follow before the next look.
+    wait: False returns at once, while the model still loads. Until `ready`, only `start`, `stop`, `failure` and
+        `close` make sense.
 
     Making one loads the model, which takes some seconds, or minutes when it has to be downloaded first. Use it
     with `with`, which calls `tick` in a second thread. Or call `tick` yourself about 30 times per second of the
@@ -85,12 +87,12 @@ class VlaRunner:
 
     def __init__(self, arm, motion: MotionControl, settings: Settings, cameras, model: str = BASE_MODEL,
                  device: str | None = None, number_format: str | None = None, steps: int | None = None,
-                 rows_used: int = ROWS_USED):
+                 rows_used: int = ROWS_USED, wait: bool = True):
         self._motion, self._cameras = motion, cameras
         about = arm.description
         self._low = np.append(about.min_position_rad, 0.0)
         self._high = np.append(about.max_position_rad, settings.max_finger_opening_m)
-        self._used_s = rows_used / ROWS_PER_S
+        self._rows_used, self._used_s = rows_used, rows_used / ROWS_PER_S
         self._lock = threading.Lock()
         self._task = ""
         self._answers = self._dropped = 0
@@ -120,16 +122,14 @@ class VlaRunner:
             "state": self._numbers(self._state),
         })
         try:
-            self._ready.wait()
+            if wait:
+                self._ready.wait()
         except BaseException:  # Ctrl+C while the model loads
             self._end_program()
             raise
-        if self._failure:
+        if wait and self._failure:
             self._end_program()
             raise VlaError(self._failure)
-        if not 1 <= rows_used <= self._rows:
-            self._end_program()
-            raise ValueError(f"rows_used must be 1 to {self._rows}")
         motion.watch(self._note)
 
     # For demos and the launcher
@@ -155,6 +155,11 @@ class VlaRunner:
     def task(self) -> str:
         """What it is doing, or ""."""
         return self._task
+
+    @property
+    def ready(self) -> bool:
+        """Whether the model is loaded and works."""
+        return self._ready.is_set() and not self._failure
 
     @property
     def failure(self) -> str:
@@ -202,6 +207,8 @@ class VlaRunner:
 
     def tick(self) -> None:
         """Send the target for this moment, and ask the model when it's time. Never waits."""
+        if not self.ready:
+            return
         with self._lock:
             state = self._state
             now_s = state.time_s
@@ -332,6 +339,8 @@ class VlaRunner:
                 if kind == "ready":
                     self._rows, self._thinking_s = content["rows"], content["seconds"]
                     self.device, self.tuned = content["device"], content["tuned"]
+                    if not 1 <= self._rows_used <= self._rows:
+                        self._fail(f"rows_used must be 1 to {self._rows}")
                     self._ready.set()
                 elif kind == "actions":
                     self._inbox.put((content["number"], np.array(content["rows"])))
@@ -342,10 +351,10 @@ class VlaRunner:
         self._ready.set()
 
 
-def add_model_options(parser: argparse.ArgumentParser) -> None:
-    """The options about the model, for every program that runs it."""
-    parser.add_argument("--model", default=BASE_MODEL,
-                        help=f"a folder with a tuned model, or a name on huggingface.co (default: {BASE_MODEL})")
+def add_model_options(parser: argparse.ArgumentParser, model: str | None = BASE_MODEL, instead: str = BASE_MODEL) -> None:
+    """The options about the model, for every program that runs it. instead: what is used without --model, in words."""
+    parser.add_argument("--model", default=model,
+                        help=f"a folder with a tuned model, or a name on huggingface.co (default: {instead})")
     parser.add_argument("--device", help="cuda for an NVIDIA graphics card, or cpu (default: the card if there is one)")
     parser.add_argument("--number-format", choices=NUMBER_FORMATS, help="how to store numbers (default: the model's own)")
     parser.add_argument("--steps", type=int, help="steps per answer. Fewer are faster (default: the model's own)")

@@ -6,7 +6,8 @@
 
 That is the whole teleoperation demo. It brings the simulated arm, its 3D view, motion control, the controls
 window with buttons, and optionally a recorder. A demo that finds its own targets calls `read` in the same
-way, but sends those instead of what `read` returns. Explained in docs/teleoperation.md. Units are SI and radians.
+way, but sends those instead of what `read` returns. With `typed`, the window takes typed commands instead, as
+in the VLA demo. Explained in docs/teleoperation.md. Units are SI and radians.
 """
 
 import argparse
@@ -17,6 +18,7 @@ import time
 import webbrowser
 from contextlib import ExitStack
 
+from open_robolab.command_input import CommandInput
 from open_robolab.gamepad_input import READ_RATE_HZ, Button, GamepadInput, InputError
 from open_robolab.motion_control import THREAD_SWITCH_S, MotionControl, MotionState
 from open_robolab.motion_target import GripperVelocity
@@ -27,7 +29,7 @@ from open_robolab.settings import Settings, SettingsError, load_settings
 from open_robolab.sim.cameras import SimulatedCameras
 from open_robolab.sim.physics import PhysicsArm
 from open_robolab.sim.scene import DESK, TASK_DESK
-from open_robolab.tasks import task_scene
+from open_robolab.tasks import TASKS, Task, task_scene
 from open_robolab.viewer import Viewer
 
 RESET = Button("Reset the scene", "backspace", "back")
@@ -45,10 +47,12 @@ class Launcher:
     seconds: end by itself after this time.
     first_scene: start with this numbered scene of the VLA's tasks (docs/vla-tasks.md), which also sets the
         task. Each finished scene leads to the next. None is the usual scene, with any task.
+    typed: the operator types commands instead of steering. `read` then returns the text just entered, or "". The
+        demo chooses the scenes with `show_scene`, and says in `progress` how it is going.
     """
 
     def __init__(self, settings: Settings, record_to=None, task="", open_browser=True, seconds=math.inf,
-                 first_scene: int | None = None):
+                 first_scene: int | None = None, typed: bool = False):
         self.scene = None if first_scene is None else task_scene(first_scene)
         if self.scene:
             task = self.scene.command
@@ -56,6 +60,8 @@ class Launcher:
             raise RecordingError("say in a few words what the task is")
         self._settings, self._record_to, self._task = settings, record_to, task
         self._open_browser, self._seconds = open_browser, seconds
+        self._typed = typed
+        self.progress = ("", False)  # a text for the window, and whether it is a warning
         self.recorder = None
         self._recording_off = ""  # why
         self._kept = 0
@@ -79,10 +85,11 @@ class Launcher:
                 webbrowser.open(self.viewer.url)
             # Last, so that it opens in front of the browser
             self.operator = parts.enter_context(
+                CommandInput([task.command for task in TASKS]) if self._typed else
                 GamepadInput(self._settings.max_finger_opening_m, mark_tried=True, buttons=buttons))
             self._put_back()  # the objects settled a little while everything started
             self.motion.watch(self._count)
-            print("Click the controls window to steer. Close it to stop.", flush=True)
+            print(f"Click the controls window to {'type' if self._typed else 'steer'}. Close it to stop.", flush=True)
             self._end_s = time.perf_counter() + self._seconds
             self._parts = parts.pop_all()
         return self
@@ -105,7 +112,7 @@ class Launcher:
                   f'python -m open_robolab.playback "{self._record_to}"', flush=True)
         return ended
 
-    def read(self) -> GripperVelocity | None:
+    def read(self) -> GripperVelocity | str | None:
         """What the operator asks for now, or None when the demo should end. Waits, to keep the right pace.
 
         It also does what the buttons say, and keeps the messages in the window up to date.
@@ -117,8 +124,22 @@ class Launcher:
         for button in self.operator.pressed:
             self._do(button)
         self.operator.messages = self._messages()
+        if self._typed:
+            return target
         # Not the opening from before a reset
         return dataclasses.replace(target, finger_opening_m=self.operator.finger_opening_m)
+
+    def show_scene(self, number: int, task: Task | None = None) -> None:
+        """Put everything where this scene starts. task: do this there, instead of the scene's own task."""
+        self.scene = task_scene(number)
+        if task:
+            self.scene = dataclasses.replace(self.scene, task=task)
+        self._task = self.scene.command
+        self._put_back()
+
+    def missing(self) -> str:
+        """What is still to do in this numbered scene, or "" if the task is done."""
+        return self._missing()
 
     @property
     def updates_per_s(self) -> float:
@@ -200,7 +221,8 @@ class Launcher:
         status, arm = self.motion.status(), self.arm.status()
         messages = []
         if status.needs_resume:
-            then = ("Press Space or A to go on, or reset the scene" if arm.state is ArmState.READY
+            go_on = "Type a command to start over" if self._typed else "Press Space or A to go on, or reset the scene"
+            then = (go_on if arm.state is ArmState.READY
                     else "Close this window, look at the arm, and start again")
             messages.append((f"Stopped: {status.reason}. {then}", True))
             if self._stop_told != status.reason:
@@ -212,7 +234,9 @@ class Launcher:
         self._stop_told = status.reason if status.needs_resume else ""
 
         recording = self.recorder is not None and self.recorder.recording
-        if self.scene:
+        if self._typed:
+            messages.append(self.progress)
+        elif self.scene:
             before = "RECORDING scene" if recording else "Scene"
             messages.append((f"{before} {self.scene.number}: {self.scene.command}", recording))
             missing = self._missing()
@@ -272,21 +296,25 @@ def first_scene_for(folder) -> int:
         return 0  # nothing there yet
 
 
-def add_options(parser: argparse.ArgumentParser, record_to: str, task: str) -> None:
-    """The options that every demo has. record_to and task are the defaults."""
-    parser.add_argument("--record", nargs="?", const=record_to, metavar="FOLDER",
-                        help=f"offer to record sessions, into this folder (default: {record_to})")
-    parser.add_argument("--task", default=task, help=f'what is being done, saved with each recording (default: "{task}")')
+def add_options(parser: argparse.ArgumentParser, record_to: str | None = None, task: str = "") -> None:
+    """The options that every demo has. record_to and task are the defaults. Without record_to, it can't record."""
+    if record_to is None:
+        parser.set_defaults(record=None, task=task)
+    else:
+        parser.add_argument("--record", nargs="?", const=record_to, metavar="FOLDER",
+                            help=f"offer to record sessions, into this folder (default: {record_to})")
+        parser.add_argument("--task", default=task,
+                            help=f'what is being done, saved with each recording (default: "{task}")')
     parser.add_argument("--settings", help="your settings file, if you have one")
     parser.add_argument("--no-browser", action="store_true", help="only print the address of the 3D view")
     parser.add_argument("--seconds", type=float, default=math.inf, help="stop after this time")
 
 
-def launch(options: argparse.Namespace, run, first_scene: int | None = None) -> int | str:
+def launch(options: argparse.Namespace, run, first_scene: int | None = None, typed: bool = False) -> int | str:
     """Start what the options ask for, call run(demo), and stop everything. Returns the program's exit code."""
     try:
         with Launcher(load_settings(options.settings), options.record, options.task, not options.no_browser,
-                      options.seconds, first_scene) as demo:
+                      options.seconds, first_scene, typed) as demo:
             run(demo)
     except (SettingsError, InputError, RobotError, RecordingError, OSError) as error:
         return str(error)

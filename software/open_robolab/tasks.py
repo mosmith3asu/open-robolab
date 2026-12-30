@@ -12,7 +12,9 @@ A number always gives the same scene, on every computer. Explained in docs/vla-t
 radians, in the arm's base frame.
 """
 
+import difflib
 import math
+import re
 from dataclasses import dataclass
 
 FIRST_TEST_SCENE = 1000  # never record these, so that they show what a model does in scenes it hasn't seen
@@ -40,6 +42,45 @@ TASKS = (
     Task("put the red block on the yellow square", "red_block"),
     Task("put the blue cylinder on the yellow square", "blue_cylinder"),
 )
+
+
+# Words that a command may have besides those of the known one
+FILLERS = {"please", "now", "move", "place", "set", "onto", "to", "in", "into", "your", "my", "a", "an", "of", "middle"}
+LEAST_ALIKE = 0.8  # for a misspelled word, from 0 to 1
+
+
+def understand(text: str) -> tuple[Task | None, str]:
+    """The task that a typed text means, or None and why not.
+
+    The model knows only the exact sentences of its recordings, so other wording is replaced by one of them. A text
+    that may mean something else is refused, because the model would do one of its tasks anyway.
+    """
+    can = "I can only: " + ", or ".join(task.command for task in TASKS)
+    exact = {task: task.command.split() for task in TASKS}
+    known = {word for words in exact.values() for word in words}
+    # The words of one task only, such as "red", and those of the place, which all tasks share
+    names = {task: set(words).difference(*(other for one, other in exact.items() if one != task))
+             for task, words in exact.items()}
+    place = set(TASKS[0].command.rpartition(" the ")[2].split())
+
+    words = []
+    for word in re.findall(r"\w+(?:['\u2019]\w+)?", text.lower()):
+        if word not in known | FILLERS:
+            alike = [] if word in {"black"} else difflib.get_close_matches(word, known, 1, LEAST_ALIKE)  # not "block"
+            if not alike:
+                return None, f'I don\'t know "{word}". {can}'
+            word = alike[0]
+        words.append(word)
+    meant = [task for task in TASKS if names[task] & set(words)]
+    if len(meant) != 1:
+        return None, ("Name only one object. " if meant else "Name the object. ") + can
+    object_at = max(at for at, word in enumerate(words) if word in names[meant[0]])
+    place_at = [at for at, word in enumerate(words) if word in place]
+    if not place_at:
+        return None, f"Say where to put it. {can}"
+    if place_at[0] < object_at:  # "put the yellow square on the red block"
+        return None, can
+    return meant[0], ""
 
 
 @dataclass(frozen=True)

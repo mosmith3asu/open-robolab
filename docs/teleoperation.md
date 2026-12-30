@@ -88,6 +88,7 @@ with Launcher(load_settings()) as demo:
 - **A demo that finds its own targets** still calls `read()`, but sends its own [targets](motion-control.md#targets) instead. Work that takes longer than 0.02 s belongs in a second thread, or the window reacts late.
 - **`demo.arm`, `demo.motion`, `demo.viewer`, `demo.operator` and `demo.recorder`** are the running parts. `recorder` is `None` without recording.
 - **`add_options` and `launch`** give your demo the same command line options, as in [`teleoperation.py`](../software/open_robolab/teleoperation.py).
+- **A demo that takes typed commands** passes `typed=True`. The window is then for typing, and `read()` returns the text just entered, or an empty one. The [VLA demo](vla-demo.md) works this way.
 - **It starts only the simulated arm so far.** The choice of a real arm comes with its driver.
 
 ## How it was checked
