@@ -77,7 +77,7 @@ Positions are in the arm's base frame, as in the desk layout: x forward, y left,
 
 ## Assumed webcam
 
-The models on hand aren't known yet. The calculation uses the published values of a [Logitech C920e](https://support.logi.com/hc/en-ca/articles/16186962732567-Specification-C920e-Business-Webcam): 70.4° × 43.3° (78° diagonal), 1080p at 30 frames per second.
+The scene camera on hand is assumed to be a [Logitech C920S](../hardware/parts-on-hand.md#cameras-and-sensors), which lists the same 78° diagonal view. Any webcam that passes the checks below can take its place. The calculation uses the published values of a [Logitech C920e](https://support.logi.com/hc/en-ca/articles/16186962732567-Specification-C920e-Business-Webcam): 70.4° × 43.3° (78° diagonal), 1080p at 30 frames per second.
 
 ### Check a webcam you own
 

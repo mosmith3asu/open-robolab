@@ -75,7 +75,13 @@ The gripper design makes the final choice. The [servo in the budget](../docs/sup
 
 | Model | Count | Key specs | Source |
 |---|---|---|---|
-| USB webcam, model not known yet | Not known yet | 1080p | unconfirmed |
+| Logitech C920S Pro HD webcam | 2 | 1080p at 30 frames per second, 78° diagonal view, autofocus | [maker's page][c1]. Model and count are assumed for planning |
+
+- **One fits the scene camera's place.** It has the same view as the webcam used in the [camera calculations](../docs/cameras.md#assumed-webcam), so nothing there changes. Before use, check that its focus can be locked.
+- **It is probably too heavy for the wrist.** The similar C920e weighs 162 g, and the wrist has room for about 70 g. The small camera board in the [camera costs](../docs/cameras.md#cost) stays the plan there, and the second webcam is a spare.
+- **Any webcam that passes the [same checks](../docs/cameras.md#check-a-webcam-you-own) can replace it.** The design must not depend on this model.
+
+[c1]: https://www.logitech.com/en-us/products/webcams/c920s-pro-hd-webcam.960-001257.html
 
 ## Bearings, fasteners and other parts
 
