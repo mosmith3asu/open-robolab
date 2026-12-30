@@ -35,8 +35,9 @@ Parts already available for the build. The testbed budget still counts each one 
 |---|---|---|---|---|
 | 360-24, maker not known yet | 1 | 24 | 15 | label |
 
-- **It can replace the [supply to buy](parts-to-buy.md#power-supply),** if the checks below pass. The arm is planned for 8.0 A, and 10 A is the most its connector may carry.
-- **Check before use:** the label shows a safety mark such as UL or ETL, and the output reads 24.0 V on a multimeter with nothing connected. The drivers take 24 V at most.
+- **It can replace the [supply to buy](parts-to-buy.md#power-supply),** if the check below passes. The arm is planned for 8.0 A, and 10 A is the most its connector may carry.
+- **Safety mark:** it has an ETL label, as reported by its owner.
+- **Check before use:** the output reads 24.0 V on a multimeter with nothing connected. The drivers take 24 V at most.
 - Many makers sell a similar supply as S-360-24. [One of them][ps] lists overload and short-circuit protection, an adjustment range of 23.5 to 24.5 V, and a size of 215 x 115 x 50 mm. That is 20 mm taller than the supply the power box is planned around. Whether this one matches is unconfirmed.
 - It still needs the 10 A fuse on the 24 V side, a covered enclosure and a grounded cord.
 
