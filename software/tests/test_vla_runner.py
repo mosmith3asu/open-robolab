@@ -20,7 +20,7 @@ from open_robolab.robot import make_ready
 from open_robolab.sim.cameras import SimulatedCameras
 from open_robolab.sim.physics import PhysicsArm
 from open_robolab.sim.scene import TASK_DESK, load_scene
-from open_robolab.vla_model import BASE_MODEL
+from open_robolab.vla_model import BASE_MODEL, Model, hold_shares
 from open_robolab.vla_runner import BLEND_S, ROWS_PER_S, SENDER, VlaError, VlaRunner
 
 UPDATE_S = 0.005
@@ -318,3 +318,74 @@ def test_the_published_model_moves_the_arm(monkeypatch):
             time.sleep(0.5)
             assert vla.answers >= 2
             assert np.abs(arm.latest_state().position_rad - start_rad).max() > 0.02
+
+
+class Watched:
+    """A queue that remembers what was put in."""
+
+    def __init__(self, inside):
+        self.inside, self.seen, self.empty, self.get = inside, [], inside.empty, inside.get
+
+    def put(self, what):
+        self.seen.append(what)
+        self.inside.put(what)
+
+
+def test_a_joined_answer_is_asked_with_the_rest_of_the_one_before():
+    with Rig(thinking_s=0.3) as rig:
+        rig.vla._looks = Watched(rig.vla._looks)
+        asked = rig.vla._looks.seen
+        rig.vla.start("turn")
+        rig.run(2.0)
+        assert asked[0]["previous"] is None
+        previous = asked[2]["previous"]  # the first answer that came while the arm moved
+        assert 30 <= len(previous) <= 36 and previous.shape[1] == 7  # 50 rows without the 15 that were followed
+        assert np.diff(previous[:, 0]) == pytest.approx(SPEED_RAD_S / 30, rel=1e-3)
+        assert asked[2]["kept"] in (9, 10)  # the arm follows these while the model thinks for 0.3 s
+        assert len(rig.vla.jumps) == rig.vla.answers - 1
+    with Rig(join=False) as rig:
+        rig.vla._looks = Watched(rig.vla._looks)
+        asked = rig.vla._looks.seen
+        rig.vla.start("turn")
+        rig.run(2.0)
+        assert len(asked) > 2 and all(question["previous"] is None for question in asked)
+
+
+def test_a_set_thinking_time_replaces_the_real_one():
+    drive = Drive()
+    vla = SimpleRunner(drive.arm, drive.motion, SETTINGS, Pictures(), thinking_s=0.5)
+    try:
+        vla.start("turn")
+        for step in range(500):
+            if step % 7 == 0:
+                vla.tick()
+                assert vla._plan is None or vla.thinking_s == pytest.approx(0.5, abs=0.04)
+            drive.motion.update()
+        assert vla.answers >= 2 and vla.dropped == 0
+    finally:
+        vla.close()
+
+
+def test_a_joined_answer_is_held_less_and_less():
+    shares = hold_shares(50, kept=10, known=35)
+    assert (shares[:10] == 1).all() and (np.diff(shares) <= 0).all() and (shares[20:] == 0).all()
+    assert 0 < shares[15] < 1
+    assert (hold_shares(50, kept=10, known=5)[5:] == 0).all()  # nothing to hold on to there
+
+
+@pytest.mark.skipif(not has_published_model(), reason="the published model isn't on this computer")
+def test_the_published_model_goes_on_from_its_answer_before(monkeypatch):
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    model = Model(BASE_MODEL, 7, ("scene", "wrist"), "cpu", "float32", 4)
+    state = np.append(START[:6], 0.05)
+    pictures = {name: np.full((512, 512, 3), 90, np.uint8) for name in ("scene", "wrist")}
+    model.start_again(3)
+    first = model.answer("put the red block on the yellow square", state, pictures)
+    model.start_again(3)
+    assert np.allclose(model.answer("put the red block on the yellow square", state, pictures), first)
+    rest = first[15:]
+    joined = model.answer("put the red block on the yellow square", state, pictures, rest, 10)
+    afresh = model.answer("put the red block on the yellow square", state, pictures)
+    assert joined.shape == afresh.shape == (50, 7)
+    apart = [np.abs(answer[:10, :6] - rest[:10, :6]).max() for answer in (joined, afresh)]
+    assert apart[0] < 0.002 and apart[1] > 10 * apart[0]

@@ -147,7 +147,8 @@ def _handling_problems(session, scene, grasp_m):
     if pushed_m > MOST_PUSHED_M:
         problems.append(f"the {text} was pushed {1000 * pushed_m:.0f} mm along the desk. Lift it instead")
 
-    closed = _closed_stretches(opening_m)
+    # A correction may begin with the fingers closed on nothing, which isn't a grasp
+    closed = [stretch for stretch in _closed_stretches(opening_m) if stretch[0] > 0]
     if not closed:
         problems.append("the fingers never closed around anything")
         return problems, math.nan

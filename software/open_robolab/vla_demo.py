@@ -126,7 +126,8 @@ def main(arguments=None):
 
     def run(demo):
         with VlaRunner(demo.arm, demo.motion, load_settings(options.settings), SimulatedCameras(demo.arm), str(model),
-                       options.device, options.number_format, options.steps, options.rows_used, wait=False) as vla:
+                       options.device, options.number_format, options.steps, options.rows_used,
+                       not options.separate_answers, wait=False) as vla:
             steps = VlaDemo(demo, vla)
             text = options.command
             while text is not None:

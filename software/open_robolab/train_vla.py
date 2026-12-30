@@ -31,6 +31,8 @@ LOG_EVERY = 100
 SEED = 1000
 CAMERAS = {"observation.images.scene": "observation.images.camera1",  # ours, and what the model calls them
            "observation.images.wrist": "observation.images.camera2"}
+JOINTS = 6  # the first numbers of an action. The finger opening follows
+JERK_PENALTY = 0.01  # weight of `penalize_jerk`. Small, so that following the demonstrations stays more important
 RECORD, LOG = "training.json", "training.log"  # in the folder of the run
 
 
@@ -101,12 +103,45 @@ def keep_small_changes():
     SmolVLMWithExpertModel.__init__ = make_in_float32
 
 
-def _train(arguments, run, record):
+def penalize_jerk(weight):
+    """Add a small penalty for sudden changes within an answer to SmolVLA's training.
+
+    From each noisy training example, the model's result also says what its finished answer would be. The penalty is
+    the square of how much the acceleration of each joint changes there from row to row (the jerk). The fingers are
+    left out, because they should open and close quickly. 0 turns it off.
+    """
+    from lerobot.policies.smolvla.modeling_smolvla import VLAFlowMatching
+
+    forward = getattr(VLAFlowMatching.forward, "__wrapped__", VLAFlowMatching.forward)
+
+    @functools.wraps(forward)
+    def forward_and_penalize(self, images, img_masks, lang_tokens, lang_masks, state, actions, noise=None, time=None):
+        noise = self.sample_noise(actions.shape, actions.device) if noise is None else noise
+        time = self.sample_time(actions.shape[0], actions.device) if time is None else time
+        seen = []
+        hook = self.action_out_proj.register_forward_hook(lambda part, given, result: seen.append(result))
+        try:
+            losses = forward(self, images, img_masks, lang_tokens, lang_masks, state, actions, noise, time)
+        finally:
+            hook.remove()
+        part = time.reshape(-1, 1, 1)  # of noise, from 0 to 1
+        joints = slice(0, JOINTS)
+        answer = (part * noise + (1 - part) * actions - part * seen[-1])[:, :, joints]
+        jerk = answer.diff(n=3, dim=1)
+        added = losses.new_zeros(losses.shape)
+        added[:, 3:, joints] = jerk.square().to(losses.dtype)  # per row, so that rows after a session's end don't count
+        return losses + weight * added
+
+    VLAFlowMatching.forward = forward_and_penalize if weight else forward
+
+
+def _train(arguments, run, record, jerk_penalty):
     """Run LeRobot's training here, with our corrections, and write `record` and a log to the folder `run`."""
     from lerobot.scripts import lerobot_train
     from lerobot.utils.utils import init_logging
 
     keep_small_changes()
+    penalize_jerk(jerk_penalty)
 
     def start_log(**options):  # LeRobot calls this once it has accepted the settings and the empty folder
         run.mkdir(parents=True, exist_ok=True)
@@ -140,12 +175,17 @@ def main(arguments=None):
                         help="recorded moments per step. More need more memory (default: %(default)s)")
     parser.add_argument("--save-every", type=int, default=SAVE_EVERY, metavar="STEPS",
                         help="how often to save the model on the way (default: %(default)s)")
+    parser.add_argument("--jerk-penalty", type=float, default=JERK_PENALTY, metavar="WEIGHT",
+                        help="how much sudden changes in an answer count against it, 0 for not at all "
+                             "(default: %(default)s)")
     parser.add_argument("--device", help="cpu to try it without a graphics card, which is far too slow for a real run")
     parser.add_argument("--resume", action="store_true", help="go on with an interrupted run in the folder of --to, "
                                                               "with its own settings and from its last saved model")
     options = parser.parse_args(arguments)
     if min(options.steps, options.batch, options.save_every) < 1:
         return "--steps, --batch and --save-every must be at least 1"
+    if options.jerk_penalty < 0:
+        return "--jerk-penalty can't be negative"
     os.environ.setdefault("HF_HUB_DISABLE_TELEMETRY", "1")
     os.environ.setdefault("HF_DATASETS_DISABLE_PROGRESS_BARS", "1")
     run = Path(options.to)
@@ -162,6 +202,11 @@ def main(arguments=None):
         model = newest_model(run)
         if not model:
             return f"{run} holds no saved model to go on from. Delete the folder and start without --resume"
+        try:  # runs from before the penalty existed had none
+            before = json.loads((run / RECORD).read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            before = {}
+        jerk_penalty = before.get("jerk_penalty", 0.0)
         record, settings = None, ["--resume=true", f"--config_path={model / 'train_config.json'}"]
         print(f"Going on after step {int(model.parent.name)}", flush=True)
     else:
@@ -171,7 +216,7 @@ def main(arguments=None):
             return str(error)
         if run.exists():
             return f"{run} exists already. Choose a new folder with --to, or go on with that run with --resume"
-        device = options.device or "cuda"
+        device, jerk_penalty = options.device or "cuda", options.jerk_penalty
         if device.startswith("cuda") and not torch.cuda.is_available():
             return "PyTorch finds no NVIDIA graphics card. See docs/vla-check.md"
         settings = lerobot_arguments(options.folder, run, options.steps, options.batch, options.save_every, device)
@@ -179,8 +224,10 @@ def main(arguments=None):
         record = {
             "about": "What Open RoboLab's train_vla started. To repeat it, see docs/vla-training.md",
             "started": time.strftime("%Y-%m-%d %H:%M:%S"),
-            "data": {"made_from": notes["made_from"], "sessions": notes["sessions"], "rows": info["total_frames"]},
+            "data": {"made_from": notes["made_from"], "sessions": notes["sessions"], "rows": info["total_frames"],
+                     **({"automatic": notes["automatic"]} if "automatic" in notes else {})},
             "lerobot_train": settings,
+            "jerk_penalty": jerk_penalty,
             "versions": {"python": platform.python_version(),
                          **{name: version(name) for name in ("lerobot", "torch", "transformers", "accelerate")}},
             "device": torch.cuda.get_device_name() if device.startswith("cuda") else device,
@@ -190,7 +237,7 @@ def main(arguments=None):
               f"{options.steps} steps, which see each moment about {passes:.1f} times.", flush=True)
         print("The first time, it downloads about 1 GB. Ctrl+C stops it.", flush=True)
     try:
-        _train(settings, run, record)
+        _train(settings, run, record, jerk_penalty)
     except KeyboardInterrupt:
         if not newest_model(run):
             return "\nStopped before the first model was saved"

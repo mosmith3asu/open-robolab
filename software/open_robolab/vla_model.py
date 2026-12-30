@@ -24,6 +24,18 @@ NUMBER_FORMATS = ("float32", "float16")  # float16: only the parts that were pub
 STAND_IN_MEAN = (0.0, 0.49, 1.65, 0.0, 1.0, 0.0, 0.063)
 STAND_IN_SPREAD = (0.33, 0.23, 0.16, 0.05, 0.22, 0.33, 0.014)
 
+EASE_ROWS = 10  # a joined answer changes over from the one before to its own within these rows. Chosen, not tuned
+
+
+def hold_shares(rows, kept, known):
+    """How much each row of a joined answer is held to the one before, from 1 to 0.
+
+    kept: the rows that pass while the model thinks. The arm follows the old answer there, so they are held fully.
+    known: how many rows the old answer still had.
+    """
+    shares = np.clip((kept + EASE_ROWS + 1 - np.arange(1, rows + 1)) / (EASE_ROWS + 1), 0, 1)
+    return np.where(np.arange(rows) < known, shares, 0.0)
+
 
 class Model:
     """A SmolVLA model, or another one that LeRobot can load, for an arm with `size` numbers per action.
@@ -75,6 +87,33 @@ class Model:
             numbers = {"mean": torch.tensor(STAND_IN_MEAN), "std": torch.tensor(STAND_IN_SPREAD)}
             self._before, self._after = make_pre_post_processors(
                 config, dataset_stats={"observation.state": numbers, "action": numbers})
+        self._noise = self._held = None
+        self.can_join = config.type == "smolvla"
+        if self.can_join:
+            self._policy.model.denoise_step = self._hold_to_previous(self._policy.model.denoise_step)
+
+    def start_again(self, seed):
+        """Make the random numbers from now on the same as after any other call with this seed."""
+        self._torch.manual_seed(seed)
+
+    def _hold_to_previous(self, denoise_step):
+        """Pull each step of SmolVLA's calculation toward the answer before, as far as `hold_shares` says.
+
+        This is "convex blending" from https://arxiv.org/abs/2612.10747. The model still calculates the other rows
+        to fit the ones that are held, which mixing two finished answers can't do.
+        """
+        def step(x_t, timestep, **options):
+            velocity = denoise_step(x_t=x_t, timestep=timestep, **options)
+            if self._held is None:
+                return velocity
+            previous, shares = self._held
+            time = timestep.reshape(-1, 1, 1)  # from 1, only noise, to 0, the answer
+            answer = x_t - time * velocity  # where this step thinks that it will end
+            size = previous.shape[-1]
+            answer[..., :size] += shares * (previous - answer[..., :size])
+            return (x_t - answer) / time
+
+        return step
 
     def _fit_to_arm(self, config, size):
         """Let the published model take this arm's numbers and the names of our cameras."""
@@ -88,25 +127,45 @@ class Model:
                for name in self._cameras}}
         config.output_features = {"action": PolicyFeature(type=FeatureType.ACTION, shape=(size,))}
 
-    def answer(self, task, state, pictures) -> np.ndarray:
+    def answer(self, task, state, pictures, previous=None, kept=0) -> np.ndarray:
         """What to do next: one row per 1/30 s, each with the joint angles in rad and the finger opening in m.
 
         pictures: a height x width x 3 array of 8-bit color per camera name.
+        previous: the rows that are left of the answer before, from the row after this moment, to go on from
+            there. None to start afresh.
+        kept: how many of them the arm will have followed when this answer comes.
         """
         torch = self._torch
+        join = self.can_join and previous is not None and len(previous) > 0
         question = self._before({
             "task": task,
             "observation.state": torch.tensor(np.asarray(state), dtype=torch.float32),
             **{f"observation.images.{name}": torch.from_numpy(np.array(pictures[name])).permute(2, 0, 1).float() / 255
                for name in self._cameras},
+            **({"action": torch.tensor(np.asarray(previous), dtype=torch.float32)} if join else {}),
         })
+        previous = question.pop("action", None)  # now in the model's own numbers
         # A model leaves out cameras that it doesn't get, without saying so
         used = [name for name in self._policy.config.image_features if name in question]
         if len(used) != len(self._cameras):
             raise ValueError(f"the model wants the cameras {', '.join(self._policy.config.image_features)}, "
                              f"but got {', '.join(self._cameras)}")
+        options = {}
+        if self.can_join:
+            config = self._policy.config
+            rows, self._held = config.chunk_size, None
+            if join:
+                previous = previous.reshape(1, -1, previous.shape[-1])[:, :rows].to(self.device, torch.float32)
+                known = previous.shape[1]
+                # The noise decides which of several good ways the model takes. So each moment keeps its noise
+                self._noise = torch.roll(self._noise, known - rows, dims=1)
+                shares = torch.tensor(hold_shares(rows, kept, known), dtype=torch.float32, device=self.device)
+                self._held = (torch.nn.functional.pad(previous, (0, 0, 0, rows - known)), shares.reshape(1, -1, 1))
+            else:
+                self._noise = torch.randn(1, rows, config.max_action_dim, device=self.device)
+            options["noise"] = self._noise
         with torch.no_grad():
-            rows = self._after(self._policy.predict_action_chunk(question))
+            rows = self._after(self._policy.predict_action_chunk(question, **options))
         return rows[0].float().cpu().numpy()
 
 
@@ -137,21 +196,24 @@ def main():
         model = Model(about["model"], len(about["state"]), about["cameras"], about["device"], about["number_format"],
                       about["steps"])
 
-        def think(task, state, moment):
+        def think(task, state, moment, previous=None, kept=0):
             start_s = time.perf_counter()
-            rows = model.answer(task, state, painter(moment))
+            rows = model.answer(task, state, painter(moment), previous, kept)
             return rows, time.perf_counter() - start_s
 
         # The first answer takes longer, and shows now if something doesn't work here
         for _ in range(2):
             rows, seconds = think("get ready", about["state"], about["moment"])
+        if about["seed"] is not None:
+            model.start_again(about["seed"])
         answer("ready", {"rows": len(rows), "seconds": seconds, "device": model.device, "tuned": model.tuned})
         while True:
             try:
                 question = pickle.load(sys.stdin.buffer)
             except EOFError:
                 return 0
-            rows, seconds = think(question["task"], question["state"], question["moment"])
+            rows, seconds = think(question["task"], question["state"], question["moment"], question["previous"],
+                                  question["kept"])
             if not np.isfinite(rows).all():
                 raise RuntimeError("the model's answer has numbers that aren't finite. Try another number format")
             answer("actions", {"number": question["number"], "rows": rows.tolist(), "seconds": seconds})

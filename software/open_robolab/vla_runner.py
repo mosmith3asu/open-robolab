@@ -59,6 +59,11 @@ class _Plan:
     taken_s: float  # when the arm began to follow it
     until_s: float  # stand still there
 
+    def rest(self, time_s):
+        """The rows after this time, also those that the arm wasn't meant to follow. The first is 1/30 s later."""
+        places = np.arange((time_s - self.start_s) * ROWS_PER_S, len(self.rows) - 1 + 1e-6)
+        return np.column_stack([np.interp(places, np.arange(len(self.rows)), column) for column in self.rows.T])
+
     def at(self, time_s):
         """The row for this time, or in between two rows."""
         place = (min(time_s, self.until_s) - self.start_s) * ROWS_PER_S - 1
@@ -75,6 +80,11 @@ class VlaRunner:
         model was tuned with.
     model, device, number_format, steps: as in vla_model.Model.
     rows_used: how many rows of an answer to follow before the next look.
+    join: whether each answer goes on from the one before. Otherwise the model starts afresh every time, and two
+        answers in a row may disagree. Only works with SmolVLA, others always start afresh.
+    thinking_s: take every answer this long after the look, on the arm's clock, however long it really took. For a
+        simulation that doesn't run in real time. `tick` then waits for the model.
+    seed: a number that makes the model's random numbers the same in every run.
     wait: False returns at once, while the model still loads. Until `ready`, only `start`, `stop`, `failure` and
         `close` make sense.
 
@@ -87,12 +97,15 @@ class VlaRunner:
 
     def __init__(self, arm, motion: MotionControl, settings: Settings, cameras, model: str = BASE_MODEL,
                  device: str | None = None, number_format: str | None = None, steps: int | None = None,
-                 rows_used: int = ROWS_USED, wait: bool = True):
+                 rows_used: int = ROWS_USED, join: bool = True, thinking_s: float | None = None,
+                 seed: int | None = None, wait: bool = True):
         self._motion, self._cameras = motion, cameras
         about = arm.description
         self._low = np.append(about.min_position_rad, 0.0)
         self._high = np.append(about.max_position_rad, settings.max_finger_opening_m)
         self._rows_used, self._used_s = rows_used, rows_used / ROWS_PER_S
+        self._join, self._set_thinking_s = join, thinking_s
+        self.jumps = []  # for each answer that followed another: what both say for the moment of the change
         self._lock = threading.Lock()
         self._task = ""
         self._answers = self._dropped = 0
@@ -118,6 +131,7 @@ class VlaRunner:
         self._ticking = None
         self._outbox.put({
             "model": str(model), "device": device, "number_format": number_format, "steps": steps,
+            "seed": seed,
             "cameras": tuple(cameras.names), "painter": cameras.painter(), "moment": cameras.capture(),
             "state": self._numbers(self._state),
         })
@@ -206,7 +220,7 @@ class VlaRunner:
     # About 30 times a second
 
     def tick(self) -> None:
-        """Send the target for this moment, and ask the model when it's time. Never waits."""
+        """Send the target for this moment, and ask the model when it's time. Only waits if `thinking_s` is set."""
         if not self.ready:
             return
         with self._lock:
@@ -254,10 +268,20 @@ class VlaRunner:
         self._number += 1
         self._asked, self._asked_s, self._asked_still = self._number, now_s, still
         self._rests_since_s = None
+        previous, kept = None, 0
+        if self._join and self._plan:
+            previous = self._plan.rest(min(now_s, self._plan.until_s))
+            kept = 0 if still else math.ceil(self._thinking_s * ROWS_PER_S)
         # The arm's loop looks, so that the pictures and the angles are of the same moment
-        self._looks.put((self._number, self._task))
+        self._looks.put({"number": self._number, "task": self._task, "previous": previous, "kept": kept})
 
     def _take_answer(self, now_s):
+        if self._set_thinking_s is not None and self._asked:
+            if now_s < self._asked_s + self._set_thinking_s - 1e-6:
+                return
+            end_s = time.perf_counter() + LONGEST_THINKING_S
+            while self._inbox.empty() and not self._failure and time.perf_counter() < end_s:
+                time.sleep(0.0005)
         while not self._inbox.empty():
             number, rows = self._inbox.get()
             if number != self._asked:
@@ -276,6 +300,8 @@ class VlaRunner:
             self._last_plan = self._plan
             self._plan = _Plan(rows, start_s, self._asked_s, now_s, until_s)
             self._answers += 1
+            if self._last_plan:
+                self.jumps.append((self._last_plan.at(now_s), self._plan.at(now_s)))
 
     def _forget(self):
         """Drop the answers so far, and the one that the model still thinks about."""
@@ -299,9 +325,7 @@ class VlaRunner:
         if command is None:  # the scene was reset, or the arm isn't ready
             self._reset_seen = True
         elif not self._looks.empty():
-            number, task = self._looks.get()
-            self._outbox.put({"number": number, "task": task, "state": self._numbers(state),
-                              "moment": self._cameras.capture()})
+            self._outbox.put({**self._looks.get(), "state": self._numbers(state), "moment": self._cameras.capture()})
 
     @staticmethod
     def _numbers(state):
@@ -337,7 +361,7 @@ class VlaRunner:
             for line in pipe:
                 kind, content = json.loads(line)
                 if kind == "ready":
-                    self._rows, self._thinking_s = content["rows"], content["seconds"]
+                    self._rows, self._thinking_s = content["rows"], self._set_thinking_s or content["seconds"]
                     self.device, self.tuned = content["device"], content["tuned"]
                     if not 1 <= self._rows_used <= self._rows:
                         self._fail(f"rows_used must be 1 to {self._rows}")
@@ -360,6 +384,8 @@ def add_model_options(parser: argparse.ArgumentParser, model: str | None = BASE_
     parser.add_argument("--steps", type=int, help="steps per answer. Fewer are faster (default: the model's own)")
     parser.add_argument("--rows-used", type=int, default=ROWS_USED,
                         help=f"how much of each answer to follow, in 1/30 s (default: {ROWS_USED})")
+    parser.add_argument("--separate-answers", action="store_true",
+                        help="let the model start afresh each time, instead of going on from its answer before")
 
 
 def main(arguments=None):
@@ -391,7 +417,7 @@ def main(arguments=None):
             with MotionControl(arm, settings) as motion:
                 print("Loading the model. The first time, it is downloaded, about 0.9 GB.", flush=True)
                 with VlaRunner(arm, motion, settings, SimulatedCameras(arm), options.model, options.device,
-                               options.number_format, options.steps, options.rows_used) as vla:
+                               options.number_format, options.steps, options.rows_used, not options.separate_answers) as vla:
                     motion.reset(arm.reset_scene)
                     print(f"The 3D view is at {viewer.url}. Press Ctrl+C to stop.", flush=True)
                     if not options.no_browser:

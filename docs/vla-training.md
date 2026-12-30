@@ -10,7 +10,7 @@ Tunes the [VLA](glossary.md) on your own recordings, so that it can do the [VLA 
 - **Training:** 20,000 steps took 1 hour 41 minutes and up to 4.1 GB of the card's memory, as PyTorch counts it.
 - **Running:** the model needed 17 to 20 answers per task, at 0.30 to 0.36 s each, and the arm kept moving.
 
-Four scenes are too few for a success rate. That needs many more.
+Four scenes are too few for a success rate. The [test over many scenes](vla-steadiness.md#test-one-model) measures it. In use, this model trembled and sometimes missed the object. [VLA steadiness](vla-steadiness.md) describes what was changed since.
 
 ## Before you start
 
@@ -57,6 +57,7 @@ python -m open_robolab.train_vla --resume
 | `--to outputs/second` | Another folder for the result. An existing one is never overwritten. Name it with `--resume` too |
 | `--steps 30000` | Train longer |
 | `--batch 4` | Fewer recorded moments per step, if the card's memory is too small |
+| `--jerk-penalty 0` | Train without the [penalty for sudden changes](vla-steadiness.md#4-a-penalty-for-sudden-changes), as in the first run |
 | `--save-every 2000` | Save more often. Each saved model takes 2.1 GB |
 
 Everything stays on your computer. Only the published model is downloaded.
@@ -74,7 +75,7 @@ A line appears every 100 steps, and is also saved in `outputs/vla/training.log`.
 | What you see | Try |
 |---|---|
 | It goes to the wrong object | More recordings, up to [about 100](vla-model.md#limits) |
-| It comes close but misses | An earlier or later saved model, then more steps, then more recordings |
+| It trembles, or comes close but misses | [VLA steadiness](vla-steadiness.md#do-it-yourself). Otherwise an earlier or later saved model, then more steps, then more recordings |
 | It stands still at some place | Look for that place in the recordings with [playback](recording.md) |
 
 These are starting points, not tested on this arm.

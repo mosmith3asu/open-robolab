@@ -31,6 +31,7 @@ The first start downloads the model, about 0.9 GB. Loading then took about 20 s 
 | `--number-format float16` | How to store numbers: `float32` or `float16`. Which is best for your card shows the [graphics card check](vla-check.md) |
 | `--steps 5` | Fewer steps per answer, which is faster. SmolVLA's own number is 10 |
 | `--rows-used 10` | How much of each answer to follow, in 1/30 s. The default is 15 |
+| `--separate-answers` | Let each answer start afresh, as before 2026-12-30. Only useful [to compare](vla-steadiness.md) |
 | `--seconds 60`, `--no-browser`, `--settings` | As in the [teleoperation demo](teleoperation.md#other-options) |
 
 **On Windows,** pip installs a PyTorch that can't use the graphics card. Install the NVIDIA version with the command from [pytorch.org](https://pytorch.org/get-started/locally/) in the same environment.
@@ -47,7 +48,7 @@ When the next look happens depends on how fast the model is:
 
 | Model | What happens |
 |---|---|
-| **Quick**, under about 1 s per answer | The arm keeps moving. It looks again after 15 rows, and the answer continues from the moment of that look, so the rows that passed while thinking are skipped. The change from one answer to the next is blended over 0.1 s |
+| **Quick**, under about 1 s per answer | The arm keeps moving. It looks again after 15 rows, and the answer continues from the moment of that look, so the rows that passed while thinking are skipped. The change from one answer to the next is blended over 0.1 s. With SmolVLA, each answer is also [joined](vla-steadiness.md#1-joined-answers) to the one before |
 | **Slow** | The arm follows 15 rows, stands still, looks, and waits for the answer. Nothing is skipped, because the arm is still where the model saw it |
 
 The runner chooses by the time of the last answer.
