@@ -27,7 +27,19 @@ Parts already available for the build. The testbed budget still counts each one 
 
 | Model | Count | Key specs | Source |
 |---|---|---|---|
-| Model not known yet | 1 | To be checked against the [candidate](parts-to-buy.md#checking-a-part-already-owned) | unconfirmed |
+| A4988-type plug-in driver, red, marked HW-134 | 4 | Step and direction inputs, 8 to 35 V, about 1 A per phase without cooling and 2 A at most | photo; specs from [the same chip on another board][a1] |
+| A4988-type plug-in driver, green, no model marking | 4 | Probably the same as above. Its parts and layout match, but the heat sink hides the chip | photo, unconfirmed |
+| CNC Shield V3.00 | 1 | Holds four plug-in drivers, 12 to 36 V | label |
+| Arduino Uno style board, under the shield | 1 | Model not visible | photo, unconfirmed |
+| ULN2003 board, marked 2PH64011A | 1 | 5 to 12 V, for small 5-wire steppers | label |
+
+- **None of these can replace the [planned drivers](../docs/driver-choice.md).** They have no CAN connection, can't read the motor's position, and need four motor wires each through the arm. The shoulder also needs 2.4 A, more than an A4988 can give.
+- **The shield and A4988 drivers can turn a NEMA-17 on the bench,** for example to check that the motors on hand work or to run a printed gearbox lightly. At about 1 A, a 17HS19-2004S1 gives roughly half its torque.
+- **They can't run the shoulder test joint** at its planned current.
+- **The ULN2003 board doesn't fit any motor in this project.**
+- Before use, set each driver's current limit, and never plug or unplug a motor while the power is on.
+
+[a1]: https://www.pololu.com/product/1182
 
 ## Power supplies
 
