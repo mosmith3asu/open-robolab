@@ -272,14 +272,28 @@ def make_gifs(sides, tests, folder, scenes):
 # Words
 
 
-def results_text(sides, summaries, scenes, shown) -> str:
+def problem_lines(sides, tests) -> list[str]:
+    """The scenes in which something went wrong, so that good averages don't hide them."""
+    lines = []
+    for side, results in zip(sides, tests):
+        lines.append(f"- **{side.title}:**" + ("" if any(one.misses or not one.done for one in results) else " none"))
+        for one in results:
+            if one.misses or not one.done:
+                end = f"done in {one.seconds:.1f} s" if one.done else f"not done, {one.reason}"
+                lines.append(f"  - Scene {one.scene}: {one.misses} of {one.grasps} grasps missed, {end}")
+    return lines
+
+
+def results_text(sides, tests, scenes, shown) -> str:
     def percent(part):
         return f"{part:.0%}"
 
+    summaries = [summarize(results) for results in tests]
     head = "| Measure | " + " | ".join(side.title for side in sides) + " |"
     rows = [
         ("Scenes done", [f"{one.done} of {one.scenes} ({percent(one.success)})" for one in summaries]),
         ("Success rate, 95% range", [" to ".join(map(percent, one.success_range)) for one in summaries]),
+        ("Scenes done without a missed grasp", [f"{one.clean} of {one.scenes}" for one in summaries]),
         ("Missed grasps", [f"{one.misses} of {one.grasps}" for one in summaries]),
         ("Scenes with a missed grasp", [f"{one.scenes_with_miss}" for one in summaries]),
         ("Jitter: jerk of the gripper, in m/s³", [f"{one.jitter_m_s3:.1f}" for one in summaries]),
@@ -294,6 +308,7 @@ def results_text(sides, summaries, scenes, shown) -> str:
         *(f"| {name} | " + " | ".join(values) + " |" for name, values in rows), "",
         "What each one is:", "",
         *(f"- **{side.title}:** `{side.model}`. " + (", ".join(side.methods) or "none of the methods") for side in sides),
+        "", "Scenes with a missed grasp or a task that wasn't done:", "", *problem_lines(sides, tests),
         "", "The GIFs show:", "", *(f"- **Scene {number}:** {why}" for number, why in shown), ""])
 
 
@@ -341,7 +356,7 @@ def main(arguments=None):
         summaries = [summarize(results) for results in tests]
         shown = ([(number, "chosen by hand") for number in options.gif_scenes] if options.gif_scenes
                  else scenes_to_show(tests[0], tests[-1]))
-        text = results_text(sides, summaries, scenes, shown)
+        text = results_text(sides, tests, scenes, shown)
         (folder / "results.md").write_text(text, encoding="utf-8")
         (folder / "results.json").write_text(json.dumps({
             side.name: {"model": str(side.model), "methods": side.methods, "summary": asdict(summary),
