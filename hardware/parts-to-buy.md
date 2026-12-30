@@ -18,7 +18,7 @@ Candidate purchases, **provisional and not ordered**. Quantities follow the [mot
 | Motor | Shaft end reachable from the back |
 |---|---|
 | 17HS19-2004S1 | Yes, seen in a photo of one on hand |
-| 17HS4401 | Not checked. Look at the back of the one on hand |
+| 17HS4401 | Yes, seen in a photo of the one on hand. It sits slightly inside the cover, so check the magnet distance when fitting the driver |
 | 23HE22-2804S | Unknown. The shop page and [datasheet][n23d] don't say |
 | 17HS08-1004S | Unknown. The shop page and [datasheet][m08d] don't say |
 
