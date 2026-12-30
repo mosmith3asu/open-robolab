@@ -33,13 +33,43 @@ Parts already available for the build. The testbed budget still counts each one 
 
 | Model | Count | Voltage (V) | Current (A) | Source |
 |---|---|---|---|---|
-| Model not known yet | 1 | 24 | Not known yet | unconfirmed |
+| 360-24, maker not known yet | 1 | 24 | 15 | label |
+
+- **It can replace the [supply to buy](parts-to-buy.md#power-supply),** if the checks below pass. The arm is planned for 8.0 A, and 10 A is the most its connector may carry.
+- **Check before use:** the label shows a safety mark such as UL or ETL, and the output reads 24.0 V on a multimeter with nothing connected. The drivers take 24 V at most.
+- Many makers sell a similar supply as S-360-24. [One of them][ps] lists overload and short-circuit protection, an adjustment range of 23.5 to 24.5 V, and a size of 215 x 115 x 50 mm. That is 20 mm taller than the supply the power box is planned around. Whether this one matches is unconfirmed.
+- It still needs the 10 A fuse on the 24 V side, a covered enclosure and a grounded cord.
+
+[ps]: https://www.handsontec.com/dataspecs/power%20supply/360W-24V-15A-SMPS.pdf
 
 ## Servos
 
-| Model | Count | Key specs | Source |
-|---|---|---|---|
-| Model not known yet, from a [RoboGrok](https://robogrok.com/Parts.php) course kit | Not known yet | The kit page lists five actuators but no servo model | unconfirmed |
+| Model | Count | Stall torque at 6 V (N·m) | Gears | Weight (g) | Source |
+|---|---|---|---|---|---|
+| TowerPro MG995 | 2 | 1.0 to 1.3 | Metal | 55 | [listing A][s1a], [listing B][s1b] |
+| Futaba S3003 | 2 | 0.40 | Not listed | 37 | [listing][s2] |
+| Parallax Standard Servo | 2 | 0.30 | Plastic | 44 | [datasheet][s3] |
+| Team Associated S1903 | 1 | 0.29 | Plastic | 46 | [listing][s4] |
+| DXW90 micro servo | 2 | 0.15 at 4.8 V | Not listed | 9, from its label | [listing][s5] |
+
+- Models and counts were read from a photo. All nine have a three-wire plug, and none is known to report its position. Nothing has been tested or measured.
+- *Stall torque* is the most a servo can push before it stops. Holding near it overheats the motor.
+- MG995 listings disagree on torque, and copies are common.
+- **Only the MG995 is a candidate for the gripper.** Rough estimate, for a rack-and-pinion gripper that opens 80 mm in half a turn and loses half its force to friction:
+
+| Force of each finger | Servo torque needed (N·m) | What it means |
+|---|---|---|
+| 20 N, the [planned value](../docs/simulated-scene.md#gripper) | 1.0 | At the MG995's limit |
+| 10 N | 0.5 | Within its reach, and holds 0.75 kg with a margin of about 2 |
+
+The gripper design makes the final choice. The [servo in the budget](../docs/supporting-hardware.md#budget) is stronger.
+
+[s1a]: https://belchip.by/sitedocs/28845.pdf
+[s1b]: https://www.tinyosshop.com/index.php?route=product%2Fproduct&product_id=583
+[s2]: https://recreationid.com/futaba-rc/s3003-standard-analog-airplane-servo-mpn-fut01102164-1.html
+[s3]: https://cs.umb.edu/cs341/Lab09/900-00005-StdServo-v2.0.pdf
+[s4]: https://servodatabase.com/servo/associated-electronics/s1903
+[s5]: https://www.ebay.com/itm/264059889165
 
 ## Cameras and sensors
 
