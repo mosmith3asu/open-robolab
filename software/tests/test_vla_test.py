@@ -1,0 +1,129 @@
+"""The test over many unseen scenes, and the comparison of two models. A program that knows where the objects are
+stands in for the model, once steady and once shaky."""
+
+import json
+import sys
+
+import numpy as np
+import pytest
+from test_recorder import drawing_works
+from test_vla_demo import KNOWING_MODEL
+
+from open_robolab import compare_vla, vla_test
+from open_robolab.compare_vla import find_model, scenes_to_show, used_methods
+from open_robolab.settings import load_settings
+from open_robolab.train_vla import RECORD
+from open_robolab.vla_runner import VlaError, VlaRunner
+from open_robolab.vla_test import Result, count_grasps, jitter, summarize, test_model
+
+SETTINGS = load_settings()
+SHAKY_MODEL = KNOWING_MODEL.replace(
+    'say("actions"', 'rows[:, :6] += np.random.default_rng(question["number"]).normal(0, 0.012, 6) '
+    '* ("shaky" in about["model"])\n    say("actions"')
+assert SHAKY_MODEL != KNOWING_MODEL
+
+
+def result(scene, done=True, misses=0, jitter_m_s3=5.0, jump_m=0.001):
+    return Result(scene, done, 8.0, 1 + misses, misses, jitter_m_s3, jump_m, 20, "" if done else "not there")
+
+
+def test_a_grasp_counts_as_missed_if_the_object_stays_down():
+    opening = np.array([0.08] * 5 + [0.03] * 20 + [0.08] * 5 + [0.05] * 20 + [0.08] * 5)
+    height = np.zeros(55)
+    assert count_grasps(opening, height) == (2, 2)
+    height[35:45] = 0.05
+    assert count_grasps(opening, height) == (2, 1)
+    assert count_grasps(opening[7:], height[7:]) == (1, 0)  # closed from the start isn't a grasp
+    assert count_grasps(np.full(9, 0.08), np.zeros(9)) == (0, 0)
+
+
+def test_jitter_is_the_jerk_while_moving():
+    times = np.arange(90) / 30
+    line = np.column_stack([0.1 * times, 0 * times, 0 * times])
+    assert jitter(line) == pytest.approx(0, abs=1e-6)
+    cubic = np.column_stack([0.1 * times + 2 * times ** 3 / 6, 0 * times, 0 * times])
+    assert jitter(cubic) == pytest.approx(2.0, rel=0.01)  # x = a t^3 / 6 has the jerk a
+    shaky = line + np.random.default_rng(0).normal(0, 0.0005, line.shape)
+    assert jitter(shaky) > 20
+    resting = np.concatenate([line, np.repeat(line[-1:], 500, axis=0)])
+    assert jitter(resting) < jitter(shaky) / 5  # standing still doesn't make a model look smoother
+    assert jitter(np.zeros((50, 3))) == 0 and jitter(line[:2]) == 0
+
+
+def test_the_summary_says_how_sure_it_is():
+    summary = summarize([result(k, done=k < 36, misses=k % 4 == 0) for k in range(40)])
+    assert (summary.done, summary.success, summary.misses, summary.scenes_with_miss) == (36, 0.9, 10, 10)
+    assert summary.success_range == pytest.approx((0.769, 0.960), abs=0.001)  # Wilson
+    assert summarize([result(0)]).success_range[1] == 1.0
+    nothing = summarize([result(0, done=False, jump_m=float("nan"))])
+    assert np.isnan(nothing.seconds) and np.isnan(nothing.jump_m)
+    assert "0 of 1" in vla_test.summary_lines(nothing)[0]
+
+
+def test_the_gifs_show_a_fixed_scene_and_a_typical_one():
+    before = [result(1000, jitter_m_s3=20), result(1001, jitter_m_s3=50), result(1002, done=False, jitter_m_s3=22),
+              result(1003, misses=1, jitter_m_s3=60)]
+    after = [result(1000), result(1001), result(1002), result(1003)]
+    shown = scenes_to_show(before, after)
+    assert [number for number, _ in shown] == [1002, 1001]
+    assert "missed" in shown[0][1] and "middle" in shown[1][1]
+    assert all("middle" in why for _, why in scenes_to_show(after, after))
+
+
+def make_run(path, record):
+    model = path / "checkpoints/000040/pretrained_model"
+    model.mkdir(parents=True)
+    (model / "config.json").write_text("{}")
+    (path / RECORD).write_text(json.dumps(record))
+    return model
+
+
+def test_the_methods_come_from_the_notes_of_the_training(tmp_path):
+    old = make_run(tmp_path / "old", {"data": {"sessions": [0]}})
+    new = make_run(tmp_path / "new", {"jerk_penalty": 0.01, "data": {
+        "automatic": {"whole_tasks": 200, "corrections": 100}}})
+    assert find_model(tmp_path / "old") == old == find_model(old)
+    assert find_model(tmp_path / "none") is None
+    assert used_methods(old, False) == () and used_methods(old, True) == ("Joined answers",)
+    assert used_methods(new, True) == ("Joined answers", "200 smooth demonstrations", "100 corrections near the grasp",
+                                       "Jerk penalty in training")
+
+
+@pytest.fixture
+def knowing(monkeypatch):
+    if not drawing_works():
+        pytest.skip("this computer can't draw pictures")
+    monkeypatch.setattr(VlaRunner, "_model_command", (sys.executable, "-c", SHAKY_MODEL))
+
+
+def test_a_stopped_test_goes_on(tmp_path, knowing):
+    told = []
+    first = test_model("steady", tmp_path, [1000], SETTINGS, tell=told.append)
+    assert first[0].done and first[0].misses == 0 and first[0].grasps >= 1
+    again = test_model("steady", tmp_path, [1000, 1001], SETTINGS, tell=told.append)
+    assert again[0] == first[0] and len(told) == 2  # scene 1000 wasn't repeated
+    assert np.load(tmp_path / "scene-1001.npz")["moments"].shape[0] > 60
+    with pytest.raises(VlaError, match="another model"):
+        test_model("steady", tmp_path, [1000], SETTINGS, join=False)
+    elsewhere = test_model("steady", tmp_path / "again", [1000], SETTINGS, tell=told.append)
+    assert elsewhere == first  # the same result however fast the computer is
+
+
+def test_the_comparison_makes_everything(tmp_path, knowing):
+    from PIL import Image
+
+    make_run(tmp_path / "shaky", {})
+    make_run(tmp_path / "steady", {"jerk_penalty": 0.01})
+    folder = tmp_path / "comparison"
+    arguments = ["--before", str(tmp_path / "shaky"), "--after", str(tmp_path / "steady"), "--to", str(folder),
+                 "--scenes", "1", "--longest", "8"]
+    assert compare_vla.main(arguments) == 0
+    results = json.loads((folder / "results.json").read_text())
+    assert list(results) == ["before", "before-joined", "after"]
+    assert results["after"]["summary"]["jitter_m_s3"] < results["before"]["summary"]["jitter_m_s3"]
+    for name in ("before", "after", "side-by-side"):
+        with Image.open(folder / f"{name}.gif") as gif:
+            assert gif.n_frames > 30 and 60 <= gif.info["duration"] <= 70
+    assert "| Missed grasps |" in (folder / "results.md").read_text(encoding="utf-8")
+    assert "among the tested ones" in compare_vla.main([*arguments, "--gif-scenes", "3"])
+    assert "no tuned model" in compare_vla.main(["--before", str(tmp_path / "none")])

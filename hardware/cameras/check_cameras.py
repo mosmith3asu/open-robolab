@@ -330,6 +330,12 @@ def main():
     px = project(np.concatenate([corners, hand]), lens, turn, f)[0]
     crop = np.ptp(px, axis=0).max()
     print(f"      square crop around the task area and gripper: {crop:.0f} px")
+    cut = cameras["model_pictures"]["scene"]
+    crop = cut["side_px"]
+    from_corner = px + [webcam["width_px"] / 2 - cut["left_px"], webcam["height_px"] / 2 - cut["top_px"]]
+    margin = min(from_corner.min(), (crop - from_corner).min())
+    report("the VLA's picture holds the task area and gripper", margin >= 0,
+           f"square of {crop} px, {margin:.0f} px to spare")
     for width in (512, 224):
         print(f"      a 40 mm object in that crop, shrunk to {width} px: at least {0.04 * scale * width / crop:.0f} px across")
 

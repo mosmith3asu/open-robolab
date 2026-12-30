@@ -1,6 +1,7 @@
 """Plays recorded sessions back on an arm (part of module S12).
 
     session = load_session("recordings/blocks", 0)
+    put_objects_back(arm, session)
     motion.reset(arm.reset_scene)
     play(motion, session)
 
@@ -14,7 +15,7 @@ import json
 import sys
 import time
 import webbrowser
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 
 import numpy as np
@@ -24,6 +25,7 @@ from open_robolab.motion_target import JointTarget
 from open_robolab.robot import RobotError, make_ready
 from open_robolab.session_writer import MISSING
 from open_robolab.settings import SettingsError, load_settings
+from open_robolab.tasks import HEIGHTS_M
 
 SENDER = "playback"
 LONGEST_MOVE_S = 60.0  # to the start or the end of a session
@@ -42,6 +44,8 @@ class Session:
     joint_names: tuple[str, ...]
     position: np.ndarray  # where the arm was
     command: np.ndarray  # where it was told to be one row later
+    # Position (m) and quaternion (w, x, y, z) by object name, one row per moment. Empty if not recorded
+    objects: dict[str, tuple[np.ndarray, np.ndarray]] = field(default_factory=dict)
 
     @property
     def seconds(self) -> float:
@@ -60,21 +64,46 @@ def load_session(folder, number: int = -1) -> Session:
     count = count_sessions(folder)
     if not -count <= number < count:
         raise PlaybackError(f"there is no session {number}. {folder} holds {count}, counted from 0")
+    return split_sessions(open_dataset(folder, [number % count]))[0]
+
+
+def open_dataset(folder, numbers=None):
+    """The folder as a LeRobotDataset, with only the sessions in `numbers` if given."""
     try:
         from lerobot.datasets.lerobot_dataset import LeRobotDataset
     except ImportError as error:
         raise PlaybackError(f"{MISSING} ({error})") from None
-    number %= count
-    dataset = LeRobotDataset(f"local/{Path(folder).name}", root=folder, episodes=[number], download_videos=False)
+    return LeRobotDataset(f"local/{Path(folder).name}", root=folder, episodes=numbers, download_videos=False)
+
+
+def split_sessions(dataset) -> list[Session]:
+    """All sessions that were opened, in order, without their pictures."""
     rows = dataset.hf_dataset.with_format("numpy")
+    owner = np.array(rows["episode_index"])
+    position, command = (np.stack(rows[name]).astype(float) for name in ("observation.state", "action"))
     names = dataset.meta.features["action"]["names"]
-    return Session(
-        task=dataset.meta.episodes[number]["tasks"][0],
+    objects = {}
+    if "object_poses" in dataset.meta.features:
+        poses = np.stack(rows["object_poses"]).astype(float)
+        columns = dataset.meta.features["object_poses"]["names"]
+        for at in range(0, len(columns), 7):
+            objects[columns[at].removesuffix(".x_m")] = poses[:, at:at + 3], poses[:, at + 3:at + 7]
+    return [Session(
+        task=dataset.meta.episodes[int(number)]["tasks"][0],
         rows_per_s=dataset.fps,
         joint_names=tuple(name.removesuffix("_rad") for name in names[:-1]),
-        position=np.stack(rows["observation.state"]).astype(float),
-        command=np.stack(rows["action"]).astype(float),
-    )
+        position=position[owner == number],
+        command=command[owner == number],
+        objects={name: (place[owner == number], turn[owner == number]) for name, (place, turn) in objects.items()},
+    ) for number in np.unique(owner)]
+
+
+def put_objects_back(arm, session: Session) -> None:
+    """Let the next reset of the simulated `arm` put the objects where the session started.
+
+    An older session doesn't say where they were. Then they start at their usual places.
+    """
+    arm.place_objects({name: (position[0], quaternion[0]) for name, (position, quaternion) in session.objects.items()})
 
 
 def play(motion: MotionControl, session: Session) -> None:
@@ -118,6 +147,7 @@ def main(arguments=None):
     """Play recorded sessions on the simulated arm, with physics, and watch them in the web browser."""
     # Only needed here, so that other programs don't load them
     from open_robolab.sim.physics import PhysicsArm
+    from open_robolab.sim.scene import DESK, TASK_DESK
     from open_robolab.viewer import Viewer
 
     parser = argparse.ArgumentParser(prog="python -m open_robolab.playback", description=main.__doc__)
@@ -134,7 +164,10 @@ def main(arguments=None):
             if session.joint_names != tuple(settings.position_limits_rad):
                 raise PlaybackError(f"the sessions are for an arm with the joints {', '.join(session.joint_names)}")
         sys.setswitchinterval(THREAD_SWITCH_S)
-        with PhysicsArm(settings.arm_description()) as arm, Viewer(arm, settings, arm.object_poses) as viewer:
+        # A folder holds only sessions with the same objects
+        desk = TASK_DESK if set(sessions[0].objects) == set(HEIGHTS_M) else DESK
+        with (PhysicsArm(settings.arm_description(), desk=desk) as arm,
+              Viewer(arm, settings, arm.object_poses, desk=desk) as viewer):
             make_ready(arm)
             with MotionControl(arm, settings) as motion:
                 print(f"The 3D view is at {viewer.url}. Press Ctrl+C to stop.", flush=True)
@@ -143,6 +176,7 @@ def main(arguments=None):
                     time.sleep(3)  # for the page to load
                 for number, session in zip(numbers, sessions):
                     print(f"Session {number}, {session.seconds:.1f} s: {session.task}", flush=True)
+                    put_objects_back(arm, session)
                     motion.reset(arm.reset_scene)
                     play(motion, session)
                     time.sleep(1)
