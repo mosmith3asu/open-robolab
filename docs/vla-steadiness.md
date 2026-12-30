@@ -68,7 +68,7 @@ Both models do the same [numbered scenes](vla-tasks.md#scenes), from 1000 on, wh
 |---|---|
 | **Success** | The share of scenes in which the object ends up on the square and let go, within 40 s |
 | **Missed grasps** | How often the fingers closed and opened again, or the scene ended, without the object rising by 10 mm |
-| **Jitter** | The typical jerk of the grasp point while it moves faster than 5 mm/s, in m/s³. Jerk is how suddenly the acceleration changes. The number is the middle of all scenes A smooth automatic demonstration gets about 4 |
+| **Jitter** | The typical jerk of the grasp point while it moves faster than 5 mm/s, in m/s³. Jerk is how suddenly the acceleration changes. The number is the middle of all scenes. A smooth automatic demonstration gets about 4 |
 | **Jump between two answers** | How far apart two answers in a row put the grasp point for the same moment |
 
 **Jitter values from before the correction on 2026-12-30 are wrong.** The position was noted up to 5 ms late, which alone gave a smooth demonstration 25 instead of 4 m/s³. Run the same command again: it corrects saved tests from their saved motions, without repeating them.
