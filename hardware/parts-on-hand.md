@@ -12,9 +12,9 @@ Parts already available for the build. The testbed budget still counts each one 
 | 17HS19-2004S1 (StepperOnline) | NEMA-17 | 3 | 0.59 | 2.0 | 48 | 5 mm, 24 mm long, 15 mm flat | [datasheet][m1], [maker's page][m1p] |
 | 17HS4401 (maker not on label) | NEMA-17 | 1 | 0.40 to 0.43 | 1.7 | 40 | 5 mm | unconfirmed: [listing A][m2a], [listing B][m2b] |
 
-- Model numbers were read from the motor labels, and both motors turn 1.8 degrees per step. Nothing has been measured.
+- Model numbers were read from the motor labels, and both motors turn 1.8 degrees per step.
 - 17HS19-2004S1: 1.6 ohm and 3.0 mH per phase, 390 g. No torque-speed curve found yet.
-- 17HS4401: 1.5 ohm and about 2.8 mH per phase (the inductance is from the 17HS4401S listing), 220 g. Several makers use this number; [one version][m2c] is only 0.14 N·m at 0.7 A. Measure the coil resistance before relying on it: about 1.5 ohm fits the values above, about 4 ohm fits the weaker version.
+- 17HS4401: 1.5 ohm and about 2.8 mH per phase (the inductance is from the 17HS4401S listing), 220 g. Several makers use this number, and [one version][m2c] is only 0.14 N·m at 0.7 A with 4 ohm coils. The owner measured 1.5 ohm on this one, which fits the stronger version. Its torque hasn't been measured.
 - No NEMA-14 or NEMA-23 on hand.
 
 [m1]: https://static.maritex.eu/file/display/5sXxpHH1SP-JwnhJEZ0lhfX-xdYKZRi3/17HS19-2004S1_Full_Datasheet.pdf
@@ -36,6 +36,18 @@ Parts already available for the build. The testbed budget still counts each one 
 - **None of these can replace the [planned drivers](../docs/driver-choice.md).** They have no CAN connection, can't read the motor's position, and need four motor wires each through the arm. The shoulder also needs 2.4 A, more than an A4988 can give.
 - **The shield and A4988 drivers can turn a NEMA-17 on the bench,** for example to check that the motors on hand work or to run a printed gearbox lightly. At about 1 A, a 17HS19-2004S1 gives roughly half its torque.
 - **They can't run the shoulder test joint** at its planned current.
+- **Using them only at the NEMA-17 joints isn't recommended either.** Calculated margins at 0.25 m/s with the heavy masses, where below 1 the motor stalls and we aim for 1.5:
+
+  | Joint | A4988 at 1.0 A, no fan | A4988 at 1.5 A, with cooling | Planned driver |
+  |---|---|---|---|
+  | J1 | 0.9 to 1.3 | 1.4 | 1.4 to 1.8 |
+  | J3 | 0.95 to 1.0 | 0.95 to 1.1 | 0.95 to 1.1 |
+  | J4 | 1.3 to 1.7 | 1.7 to 1.9 | 1.7 to 2.0 |
+  | J5, J6 | 1.7 to 2.3 | Not needed | The same |
+
+  - **Torque isn't the main problem.** Without a position sensor, the arm can't notice lost steps, and every position after that is wrong.
+  - **It saves nothing.** In the base, they need four wires per motor through the arm, against the [connector rules](../docs/connector-requirements.md#why-each-module-has-its-own-driver). In each module, they need a small CAN controller, about $12, which is what a SERVO42D costs.
+  - The numbers come from [`motor_choice.py`](motor-choice/motor_choice.py) with a lower current limit.
 - **The ULN2003 board doesn't fit any motor in this project.**
 - Before use, set each driver's current limit, and never plug or unplug a motor while the power is on.
 
@@ -47,9 +59,9 @@ Parts already available for the build. The testbed budget still counts each one 
 |---|---|---|---|---|
 | 360-24, maker not known yet | 1 | 24 | 15 | label |
 
-- **It can replace the [supply to buy](parts-to-buy.md#power-supply),** if the check below passes. The arm is planned for 8.0 A, and 10 A is the most its connector may carry.
+- **It replaces the [supply to buy](parts-to-buy.md#power-supply).** The arm is planned for 8.0 A, and 10 A is the most its connector may carry.
 - **Safety mark:** it has an ETL label, as reported by its owner.
-- **Check before use:** the output reads 24.0 V on a multimeter with nothing connected. The drivers take 24 V at most.
+- **Output:** the owner measured 24 V. The drivers take 24 V at most, so don't turn its adjustment up.
 - Many makers sell a similar supply as S-360-24. [One of them][ps] lists overload and short-circuit protection, an adjustment range of 23.5 to 24.5 V, and a size of 215 x 115 x 50 mm. That is 20 mm taller than the supply the power box is planned around. Whether this one matches is unconfirmed.
 - It still needs the 10 A fuse on the 24 V side, a covered enclosure and a grounded cord.
 
@@ -100,3 +112,8 @@ The gripper design makes the final choice. The [servo in the budget](../docs/sup
 
 | Part | Count | Key specs | Source |
 |---|---|---|---|
+| 608 bearings, with mounts | Plenty | 8 mm bore, 22 mm outside, 7 mm wide. The [test joint](../docs/test-joint.md#parts-to-order) needs 9 | as reported by the owner |
+| 8 mm linear rail | Not counted | Assumed to be round steel rod. Cut to length, it may replace the test joint's 8 mm pins: three of 20 mm and three of 40 mm | as reported by the owner, shape unconfirmed |
+| M3, M4 and M6 bolts and nuts | Plenty | Lengths not known yet. The test joint also needs M2, M5 and M8 | as reported by the owner |
+
+- **Try the rod before cutting it:** it should slide into a 608 bearing by hand without play. Such rod is often hardened, so it needs a cutting disc instead of a hacksaw. Wear eye protection, and round the cut edges.
