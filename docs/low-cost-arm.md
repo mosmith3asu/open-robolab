@@ -100,7 +100,7 @@ Motor margin at 500 mm reach and 1.5 A per motor. The arm stalls below 1, and we
 
 ## Adding sensors later
 
-- **Motor sensors:** screw a [SERVO42D](driver-choice.md) onto the back of each of the three motors. Buying them later costs $40 with a CAN board. The motors have the rear shaft it needs, the belts stay the same, and the present firmware already talks to this type of driver. They notice lost motor steps.
+- **Motor sensors:** screw a [SERVO42D](driver-choice.md) onto the back of each of the three motors. Buying them later costs $40 with a CAN board. The motors have the rear shaft it needs, the belts stay the same, and an earlier version of the firmware, in the Git history before D-210, talks to this type of driver. They notice lost motor steps.
 - **Joint sensors:** a $3.50 AS5600 on each axle also notices a belt that jumps a tooth, which a motor sensor can't. Leave a pocket for it in the first print.
 - **The servos already report their position.**
 - **Until then,** home the arm at every start, and check a home switch between tasks.
