@@ -35,7 +35,7 @@ You need the same things as for the [training](vla-training.md#before-you-start)
 
 **You can run step 4 first.** Without a new model, it compares the old model with and without [joined answers](#1-joined-answers), which needs no training. Later it only tests the new model. A third model works the same way: name it with `--after`, and the tests of the others are kept. The GIFs and tables are replaced, but running the earlier command again brings them back without new tests.
 
-**How long it takes:** the training took 1 hour 41 minutes on an RTX 3080 laptop card with the same number of steps. Step 1 took 24 s per session on a cloud computer with 4 processor cores and no graphics card, so by calculation 2 to 3 hours for all 400, and step 2 about 5 to 7 s per session, so 35 to 45 minutes. Step 4 wasn't timed on a graphics card.
+**How long it takes:** the training took 1 hour 41 minutes on an RTX 3080 laptop card with the same number of steps. Step 1 took 24 s per session on a cloud computer with 4 processor cores and no graphics card, so about 2 hours for all 300, and step 2 about 5 to 7 s per session, so 25 to 35 minutes. Step 4 wasn't timed on a graphics card.
 
 ## What you get
 
@@ -106,7 +106,7 @@ A model moves the way its demonstrations do. With the keyboard, a person starts 
 
 The model has only seen grasps that went well, so it doesn't know what to do when it is a little beside the object. 100 more sessions begin there: 8 to 25 mm off, and in about 40% of them with the fingers closed on nothing above the object. They show the way to a good grasp. How the arm got to the wrong place isn't recorded.
 
-**100 more begin farther away,** 30 to 110 mm beside the object and still above it, mostly off toward the middle of the desk. They were added after [two failures](#what-still-goes-wrong) of the first model that was trained with corrections. Whether they help isn't measured yet.
+**100 more begin farther away,** 30 to 110 mm beside the object and still above it, mostly off toward the middle of the desk. They were added after [two failures](#what-still-goes-wrong) of the first model that was trained with corrections. **They didn't help,** so they are off by default. `--wide-corrections 100` adds them.
 
 **These mistakes are made up.** The model's own mistakes may look different.
 
@@ -124,7 +124,16 @@ During training, the model is scored by how close it comes to the demonstration.
 
 ## What still goes wrong
 
-We looked at the two scenes that the first steady model didn't finish, 1012 and 1021. In both, the gripper moved toward the object, swung back toward the middle of the desk and came down 60 to 70 mm beside it. A finger then hit the object. In two scenes that went well, it came down within 5 mm. The [corrections](#3-corrections-near-the-grasp) begin at most 25 mm beside the object, so they never showed a way back from there. The corrections from farther away are meant to.
+We looked at the two scenes that the first steady model didn't finish, 1012 and 1021. In both, the gripper moved toward the object, swung back toward the middle of the desk and came down 60 to 70 mm beside it. A finger then hit the object. In two scenes that went well, it came down within 5 mm. The [corrections](#3-corrections-near-the-grasp) begin at most 25 mm beside the object, so they never showed a way back from there. 
+
+**Corrections from farther away didn't fix this.** A third model, trained with 100 more that begin 30 to 110 mm away, was measured in the same 40 scenes on 2026-12-30:
+
+| Measure | 200 demonstrations, 100 corrections | The same and 100 from farther away |
+|---|---|---|
+| Tasks finished | 38 of 40 | 35 of 40 |
+| Jitter | 28.2 m/s³ | 29.2 m/s³ |
+
+It missed 34 of 75 grasps, in 4 scenes in which it tried again and again. The two models disagree about 5 scenes, 4 of them against the third model, which is within chance. So it isn't proven worse, but there is no reason to use it. We don't know why it didn't help. All three models were trained for the same number of steps, so with more sessions, each moment was seen less often.
 
 ## How it was checked
 

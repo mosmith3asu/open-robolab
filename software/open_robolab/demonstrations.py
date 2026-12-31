@@ -31,7 +31,7 @@ from open_robolab.settings import SettingsError, load_settings
 from open_robolab.tasks import FIRST_TEST_SCENE, HEIGHTS_M, SQUARE_CENTER_M, TaskScene, task_scene
 
 SENDER = "demonstrations"
-TASKS_SHOWN, CORRECTIONS_SHOWN, WIDE_SHOWN = 200, 100, 100  # by default. Chosen, not tuned
+TASKS_SHOWN, CORRECTIONS_SHOWN, WIDE_SHOWN = 200, 100, 0  # by default. 100 wide ones made the model no better
 TOOL_DOWN = (0.0, 0.0, 1.0, 0.0)
 
 HIGH_M = 0.11  # grasp point above the desk while it carries an object or moves over one
