@@ -22,7 +22,7 @@ from open_robolab.vla_runner import VlaError, VlaRunner, add_model_options
 STEADY, MODELS = "outputs/vla-steady", "outputs/vla"  # where docs/vla-steadiness.md and train_vla save them
 # A tuned model to download when there is none here: its name on huggingface.co and the commit, so that everyone
 # gets the same files. None offers no download
-PUBLISHED: tuple[str, str] | None = None
+PUBLISHED: tuple[str, str] | None = ("mosmith3/open-robolab-smolvla", "19baaee037556b15c6eb935e3974ba8aeefccdc0")
 STOP_WORDS = ("stop", "halt", "wait")
 MOST_ANSWERS = 60  # then give up. The first tuned model needed 17 to 20
 

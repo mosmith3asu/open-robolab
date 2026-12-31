@@ -314,6 +314,7 @@ def test_the_window_can_be_closed_while_the_model_loads():
 
 def test_the_command(monkeypatch, tmp_path, capsys):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(vla_demo, "PUBLISHED", None)
     assert "no tuned model in outputs/vla" in vla_demo.main([])
     assert "I can only" in vla_demo.main(["dance"])
     for steps in ("005000", "020000"):

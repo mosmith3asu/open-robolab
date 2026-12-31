@@ -9,12 +9,12 @@ Type what the simulated arm should do, and a tuned [VLA](glossary.md) model does
 ## Before you start
 
 - **The parts for the VLA.** After [installing the package](../software/README.md#install), run `pip install -e "software[vla]"`. This needs Python 3.12 to 3.14 and about 6 GB.
-- **A tuned model.** The project doesn't offer one for download yet. To make your own, [record the 48 scenes](vla-tasks.md#try-and-record) and [train on them](vla-training.md). The published model alone can't do these tasks.
+- **A tuned model.** The demo downloads [ours](https://huggingface.co/mosmith3/open-robolab-smolvla) the first time, about 1.4 GB, if you have none in `outputs`. To make your own, [record the 48 scenes](vla-tasks.md#try-and-record) and [train on them](vla-training.md). SmolVLA without this tuning can't do these tasks.
 - **An NVIDIA graphics card** that passes the [graphics card check](vla-check.md). Without one, the arm stands still between answers.
 
 ## Run it
 
-From the folder where you trained the model:
+From the repository root:
 
 ```
 python -m open_robolab.vla_demo
@@ -47,7 +47,7 @@ If you type a text that is refused while the arm works, it goes on with what it 
 | Option | Meaning |
 |---|---|
 | `"put the red block on the yellow square"` | Start with this command right away |
-| `--model FOLDER` | Another tuned model. Without it, the [steadier model](vla-steadiness.md) in `outputs/vla-steady` is used, or else the newest one in `outputs/vla` |
+| `--model FOLDER` | Another tuned model. Without it, the [steadier model](vla-steadiness.md) in `outputs/vla-steady` is used, or else the newest one in `outputs/vla`, or else the downloaded one |
 | `--scene 1005` | Start with this scene. The default is 1000, the first that is never used for training |
 
 `--device`, `--number-format`, `--steps` and `--rows-used` are those of the [VLA runner](vla-runner.md#try-it), and `--settings`, `--no-browser` and `--seconds` those of the [teleoperation demo](teleoperation.md#other-options).
@@ -56,7 +56,7 @@ If you type a text that is refused while the arm works, it goes on with what it 
 
 | What you see | What to do |
 |---|---|
-| *There is no tuned model in outputs/vla* | Change to the folder that has `outputs` in it, or name the model with `--model` |
+| *... can't be downloaded* | Check your internet connection and free disk space, or name a model on your computer with `--model` |
 | *Stopped: ... is blocked* | The arm pushed against something. Type a command to start over |
 | *Gave up after 60 answers* | The task wasn't done in time. Type it again, or see [if the model isn't good enough](vla-training.md#if-the-model-isnt-good-enough) |
 
@@ -75,4 +75,6 @@ On 2026-12-30 on Linux, on a cloud computer with 4 processor cores and no graphi
 
 On 2026-12-29, the first tuned model did scenes 1000 to 1003 on a laptop [through the VLA runner](vla-training.md#result), which this demo uses too.
 
-**Not tested:** this demo with a tuned model, a graphics card, Windows and a real arm.
+On 2026-12-31, on the same kind of cloud computer, the demo downloaded [our model](https://huggingface.co/mosmith3/open-robolab-smolvla) into an empty folder without an account, and did both tasks in scene 1000, once each: the red block after 10 answers and the blue cylinder after 11. An answer took about 2.6 s without a graphics card, and the arm waited for each.
+
+**Not tested here:** a graphics card, Windows and a real arm.
