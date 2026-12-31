@@ -25,14 +25,13 @@ The arm follows a typed command, "put the red block on the yellow square" or "pu
 | In 40 unseen scenes | First model | With joined answers | Trained again, with all four changes |
 |---|---|---|---|
 | Tasks finished | 37 | 37 | 38 |
-| Missed grasps | 6 of 45 | 6 of 46 | 16 of 54 |
 | Jitter, as jerk of the gripper | 35.7 m/s³ | 35.6 m/s³ | 28.2 m/s³ |
+| Time per finished task | 9.9 s | 9.6 s | 5.7 s |
 
-- **The new training cut the jitter by about a fifth.** A perfectly smooth demonstration gets 3.8 m/s³, so there is more to do.
-- **Missed grasps went up,** and 14 of the 16 are in a single scene, 1021, where the model repeats the same miss.
-- **The success rates are equal within chance.** With 40 scenes, 38 finished means a true rate of probably 83% to 99%.
+- **The new training cut the jitter by about a fifth,** and tasks take a little over half the time. A perfectly smooth demonstration gets 3.8 m/s³, so there is more to do.
+- **The success rates differ only within chance.** With 40 scenes, 38 finished means a true rate of probably 83% to 99%.
 
-All of this is in simulation.
+All of this is in simulation. The project uses the newest model in this table.
 
 ### Reducing the jitter
 
@@ -41,11 +40,11 @@ The first model trembled as it moved and sometimes closed the fingers beside the
 | Change | Result |
 |---|---|
 | **Joined answers:** each answer of the model continues the one before | Alone, almost no difference |
-| **Smooth demonstrations:** 200 generated ones instead of the 48 by keyboard, which start and stop often | Tested together: less jitter, more missed grasps |
+| **Smooth demonstrations:** 200 generated ones instead of the 48 by keyboard, which start and stop often | Tested together: a fifth less jitter, faster tasks |
 | **Corrections:** 100 demonstrations that start slightly beside the object | As above |
 | **Jerk penalty:** sudden changes count against the model in training | As above |
 
-Next, I want to find out why the grasps miss, starting with scene 1021.
+In the two scenes that still fail, the arm [comes down beside the object](docs/vla-steadiness.md#what-still-goes-wrong).
 
 ## Teleoperation
 

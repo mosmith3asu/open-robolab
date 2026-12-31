@@ -12,6 +12,8 @@ from test_vla_demo import KNOWING_MODEL
 from open_robolab import compare_vla, vla_test
 from open_robolab.compare_vla import Side, find_model, results_text, scenes_to_show, used_methods
 from open_robolab.settings import load_settings
+from open_robolab.sim.scene import TASK_DESK, load_scene
+from open_robolab.tasks import HEIGHTS_M, task_scene
 from open_robolab.train_vla import RECORD
 from open_robolab.vla_runner import VlaError, VlaRunner
 from open_robolab.vla_test import Result, at_even_times, count_grasps, jitter, summarize, test_model
@@ -95,6 +97,28 @@ def test_a_skipped_scene_is_left_out_openly():
     assert "Left out" not in results_text(sides, [before, after], range(1000, 1002), [])
 
 
+def test_nothing_counts_after_the_object_fell_off(tmp_path):
+    """The gripper goes on closing on nothing, which says nothing about its aim."""
+    model, data = load_scene(desk=TASK_DESK)
+    scene = task_scene(1021)
+    name = scene.task.moves
+    moments = np.tile(data.qpos, (100, 1))
+    start = model.jnt_qposadr[model.body_jntadr[model.body(name).id]]
+    moments[:, start + 2] = HEIGHTS_M[name] / 2
+    moments[40:, start + 2] = -0.7
+    fingers = [k for k in range(model.nq) if "finger" in model.joint(k).name] if model.nq == model.njnt else [
+        model.jnt_qposadr[k] for k in range(model.njnt) if "finger" in model.joint(k).name]
+    assert fingers
+    moments[:, fingers] = 0.04
+    for closed in (slice(10, 20), slice(50, 60), slice(70, 80)):  # once before it falls, twice after
+        moments[closed, fingers[0]] = moments[closed, fingers[-1]] = 0.015
+    np.savez(tmp_path / "scene-1021.npz", moments=moments)
+    old = Result(1021, False, 99 / 30, 3, 3, 9.0, 0.001, 9, "the blue cylinder isn't on the yellow square")
+    new = vla_test.measure_again(tmp_path, {1021: old}, SETTINGS)[1021]
+    assert (new.grasps, new.misses, new.reason) == (1, 1, "the blue cylinder fell off the desk")
+    assert new.seconds == pytest.approx(40 / 30) and not new.done
+
+
 def make_run(path, record):
     model = path / "checkpoints/000040/pretrained_model"
     model.mkdir(parents=True)
@@ -157,5 +181,8 @@ def test_the_comparison_makes_everything(tmp_path, knowing):
             assert gif.n_frames > 30 and 60 <= gif.info["duration"] <= 70
     assert "| Scenes done without a missed grasp |" in (folder / "results.md").read_text(encoding="utf-8")
     assert "among the tested ones" in compare_vla.main([*arguments, "--gif-scenes", "3"])
+    another = make_run(tmp_path / "another", {})
+    assert compare_vla.test_folder(folder, "after", find_model(tmp_path / "steady")) == "after"  # its tests are reused
+    assert compare_vla.test_folder(folder, "after", another) == "after-2"
     assert "no scene" in compare_vla.main([*arguments, "--skip", "1000"])
     assert "no tuned model" in compare_vla.main(["--before", str(tmp_path / "none")])

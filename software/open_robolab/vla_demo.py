@@ -18,7 +18,7 @@ from open_robolab.tasks import FIRST_TEST_SCENE, understand
 from open_robolab.train_vla import newest_model
 from open_robolab.vla_runner import VlaError, VlaRunner, add_model_options
 
-MODELS = "outputs/vla"  # where train_vla saves them
+STEADY, MODELS = "outputs/vla-steady", "outputs/vla"  # where docs/vla-steadiness.md and train_vla save them
 STOP_WORDS = ("stop", "halt", "wait")
 MOST_ANSWERS = 60  # then give up. The first tuned model needed 17 to 20
 
@@ -109,7 +109,7 @@ def main(arguments=None):
     """Type what the simulated arm should do, and watch a tuned VLA model do it in the web browser."""
     parser = argparse.ArgumentParser(prog="python -m open_robolab.vla_demo", description=main.__doc__)
     parser.add_argument("command", nargs="?", default="", help="the first command, to start with it right away")
-    add_model_options(parser, None, f"the newest one in {MODELS}")
+    add_model_options(parser, None, f"the newest one in {STEADY}, or else in {MODELS}")
     parser.add_argument("--scene", type=int, default=FIRST_TEST_SCENE,
                         help="where the objects are at first, as a scene number (default: %(default)s). "
                              "Each finished command leads to the next scene")
@@ -119,7 +119,7 @@ def main(arguments=None):
         return "scene numbers start at 0"
     if options.command and not understand(options.command)[0]:
         return understand(options.command)[1]
-    model = options.model or newest_model(MODELS)
+    model = options.model or newest_model(STEADY) or newest_model(MODELS)
     if not model:
         return (f"There is no tuned model in {MODELS}. Name its folder with --model, or tune one as in "
                 "docs/vla-training.md. Run this from the folder that has outputs in it")

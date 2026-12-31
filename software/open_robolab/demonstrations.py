@@ -6,7 +6,7 @@ It knows where the objects are, which only the simulation can tell, and does two
 
 - the whole task, in one flowing motion without stops at the corners
 - a correction: the recording begins with the gripper beside the object, or closed on nothing above it, and shows
-  how to get from there to a good grasp. How the gripper got there isn't recorded, so the model doesn't learn it
+  how to get from there to a good grasp. A wide one begins much farther beside the object, on the way down. How the gripper got there isn't recorded, so the model doesn't learn it
 
 Explained in docs/vla-steadiness.md. Units are SI and radians.
 """
@@ -31,7 +31,7 @@ from open_robolab.settings import SettingsError, load_settings
 from open_robolab.tasks import FIRST_TEST_SCENE, HEIGHTS_M, SQUARE_CENTER_M, TaskScene, task_scene
 
 SENDER = "demonstrations"
-TASKS_SHOWN, CORRECTIONS_SHOWN = 200, 100  # by default. Chosen, not tuned
+TASKS_SHOWN, CORRECTIONS_SHOWN, WIDE_SHOWN = 200, 100, 0  # by default. 100 wide ones made the model no better
 TOOL_DOWN = (0.0, 0.0, 1.0, 0.0)
 
 HIGH_M = 0.11  # grasp point above the desk while it carries an object or moves over one
@@ -45,6 +45,11 @@ GRIP_S, LET_GO_S = 0.55, 0.35  # for the fingers
 FARTHEST_BESIDE_M, LEAST_BESIDE_M = 0.025, 0.008
 MISSED_ABOVE_M = 0.012  # between the object's top and closed fingertips, after a missed grasp
 MISSED_SHARE = 0.4  # of the corrections begin like that
+
+# A wide correction begins here. The first model trained with corrections came down 60 to 70 mm beside the object
+WIDE_LEAST_M, WIDE_FARTHEST_M = 0.03, 0.11
+WIDE_LEAST_X_M, WIDE_REACH_M = 0.15, 0.32  # not over the arm's own base, and within its reach when it is high up
+TO_MIDDLE_SHARE = 0.7  # of them are off toward the middle of the desk, as that model was
 
 
 class DemonstrationError(Exception):
@@ -125,6 +130,22 @@ def wrong_place(scene: TaskScene) -> tuple[np.ndarray, float]:
     return np.array([x + beside * math.cos(turn), y + beside * math.sin(turn), z]), GRIP_M if missed else OPEN_M
 
 
+def wide_place(scene: TaskScene) -> tuple[np.ndarray, float]:
+    """Where wide correction `scene.number` begins, as `wrong_place` gives it. The open fingers are above everything."""
+    random = np.random.default_rng([scene.number, 11])
+    x, y, _ = scene.places[scene.task.moves]
+    while True:
+        beside, turn = random.uniform(WIDE_LEAST_M, WIDE_FARTHEST_M), random.uniform(-math.pi, math.pi)
+        if random.random() < TO_MIDDLE_SHARE:
+            turn = -math.copysign(math.pi / 2, y) + random.normal(0, 0.3)
+        at = np.array([x + beside * math.cos(turn), y + beside * math.sin(turn)])
+        if at[0] > WIDE_LEAST_X_M and np.hypot(*at) < WIDE_REACH_M:
+            break
+    near = [name for name, place in scene.places.items() if math.dist(at, place[:2]) < 0.10 or name == scene.task.moves]
+    lowest = max(HEIGHTS_M[name] for name in near) + 0.012
+    return np.append(at, random.uniform(lowest, HIGH_M + 0.02)), OPEN_M
+
+
 class Demonstrator:
     """Does the tasks with a simulated arm, as fast as the computer can."""
 
@@ -168,11 +189,12 @@ class Demonstrator:
         return self._kinematics.points(self._arm.latest_state().position_rad)[0]["grasp"]
 
 
-def note_what_was_shown(folder, tasks) -> dict:
+def note_what_was_shown(folder, tasks, corrections) -> dict:
     """Write into the folder's notes how many sessions of each kind it has. Training passes this on."""
     scenes = shown_already(folder)
     shown = {"whole_tasks": sum(number < tasks for number in scenes),
-             "corrections": sum(number >= tasks for number in scenes)}
+             "corrections": sum(tasks <= number < tasks + corrections for number in scenes),
+             "wide_corrections": sum(number >= tasks + corrections for number in scenes)}
     file = Path(folder) / NOTES
     notes = json.loads(file.read_text(encoding="utf-8")) | {"automatic": shown}
     file.write_text(json.dumps(notes, indent=2) + "\n", encoding="utf-8")
@@ -190,8 +212,8 @@ def shown_already(folder) -> set[int]:
     return {scene.number for scene in scenes if scene}
 
 
-def record(folder, tasks: int, corrections: int, settings, size_px=None, tell=print) -> list[str]:
-    """Record scenes 0 to tasks - 1 as a whole, and corrections in the scenes after them. Returns what went wrong.
+def record(folder, tasks: int, corrections: int, wide: int, settings, size_px=None, tell=print) -> list[str]:
+    """Record scenes 0 to tasks - 1 as a whole, then corrections, then wide ones. Returns what went wrong.
 
     Scenes that the folder already has are left out, so an interrupted run can go on.
     """
@@ -200,7 +222,7 @@ def record(folder, tasks: int, corrections: int, settings, size_px=None, tell=pr
     from open_robolab.sim.scene import TASK_DESK
 
     done, problems = shown_already(folder), []
-    todo = [number for number in range(tasks + corrections) if number not in done]
+    todo = [number for number in range(tasks + corrections + wide) if number not in done]
     if not todo:
         return problems
     start_s = time.perf_counter()
@@ -212,9 +234,10 @@ def record(folder, tasks: int, corrections: int, settings, size_px=None, tell=pr
                       arm.object_poses) as recorder:
             for count, number in enumerate(todo, 1):
                 scene, corrects = task_scene(number), number >= tasks
-                kind = "correction" if corrects else "whole task"
+                far = number >= tasks + corrections
+                kind = "wide correction" if far else "correction" if corrects else "whole task"
                 try:
-                    demonstrator.begin(scene, wrong_place(scene) if corrects else None)
+                    demonstrator.begin(scene, wide_place(scene) if far else wrong_place(scene) if corrects else None)
                     recorder.begin(scene.command)
                     demonstrator.do(scene, correction if corrects else whole_task)
                 except DemonstrationError as error:
@@ -240,22 +263,25 @@ def main(arguments=None):
     parser.add_argument("--tasks", type=int, default=TASKS_SHOWN, help="how many whole tasks (default: %(default)s)")
     parser.add_argument("--corrections", type=int, default=CORRECTIONS_SHOWN,
                         help="how many corrections near the grasp (default: %(default)s)")
+    parser.add_argument("--wide-corrections", type=int, default=WIDE_SHOWN,
+                        help="how many corrections from farther away, in the scenes after those (default: %(default)s)")
     parser.add_argument("--settings", help="your settings file, if you have one")
     options = parser.parse_args(arguments)
-    if options.tasks < 0 or options.corrections < 0 or not 0 < options.tasks + options.corrections <= FIRST_TEST_SCENE:
-        return f"--tasks and --corrections must be 1 to {FIRST_TEST_SCENE} together. Later scenes are for testing"
+    numbers = options.tasks, options.corrections, options.wide_corrections
+    if min(numbers) < 0 or not 0 < sum(numbers) <= FIRST_TEST_SCENE:
+        return f"--tasks, --corrections and --wide-corrections must be 1 to {FIRST_TEST_SCENE} together. Later scenes are for testing"
     os.environ["HF_HUB_OFFLINE"] = "1"  # everything stays on this computer
     os.environ.setdefault("HF_DATASETS_DISABLE_PROGRESS_BARS", "1")
     try:
-        problems = record(options.folder, options.tasks, options.corrections, load_settings(options.settings),
+        problems = record(options.folder, *numbers, load_settings(options.settings),
                           tell=lambda text: print(text, flush=True))
-        shown = note_what_was_shown(options.folder, options.tasks)
+        shown = note_what_was_shown(options.folder, options.tasks, options.corrections)
     except (RecordingError, RobotError, SettingsError, OSError) as error:
         return str(error)
     except KeyboardInterrupt:
         return "\nStopped. Start it again to go on from here"
-    print(f"\nDone. The folder has {shown['whole_tasks']} whole tasks and {shown['corrections']} corrections, and "
-          f"{len(problems)} scenes were left out. Next, make the training data:\n"
+    print(f"\nDone. The folder has {shown['whole_tasks']} whole tasks, {shown['corrections']} corrections and "
+          f"{shown['wide_corrections']} wide ones. {len(problems)} scenes were left out. Next, make the training data:\n"
           f'  python -m open_robolab.prepare_training "{options.folder}"')
     return 0
 

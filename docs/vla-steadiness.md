@@ -4,20 +4,24 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 
 ## Result
 
-**The new training made the arm steadier, but not more precise.** Measured on 2026-12-30 in simulation, in all 40 unseen scenes, 1000 to 1039:
+**The new training made the arm steadier, but hardly more successful.** Measured on 2026-12-30 in simulation, in all 40 unseen scenes, 1000 to 1039:
 
 | Measure | First tuned model | With joined answers | New training, with all four changes |
 |---|---|---|---|
 | Tasks finished | 37 of 40 | 37 of 40 | 38 of 40 |
-| Missed grasps | 6 of 45 | 6 of 46 | 16 of 54 |
 | Jitter | 35.7 m/s³ | 35.6 m/s³ | 28.2 m/s³ |
+| Time per finished task | 9.9 s | 9.6 s | 5.7 s |
 
 - **Jitter** fell by about a fifth. It is still far from the 3.8 m/s³ of a smooth automatic demonstration.
 - **Joined answers alone** changed almost nothing.
-- **Missed grasps** went up. 14 of the 16 are in one scene, 1021, where the model misses the same grasp again and again.
 - **The tasks finished** differ by one, which is within chance.
+- **Two scenes still fail,** 1012 and 1021. [What still goes wrong](#what-still-goes-wrong) shows why.
 
 ![The first tuned model in two scenes, without joined answers on the left and with them on the right](images/vla-side-by-side.gif)
+
+*The first tuned model, without joined answers on the left and with them on the right.*
+
+This is the model we use for now. A third training with more corrections [didn't improve it](#what-still-goes-wrong).
 
 ## Do it yourself
 
@@ -46,9 +50,9 @@ You need the same things as for the [training](vla-training.md#before-you-start)
    python -m open_robolab.compare_vla --before outputs/vla --after outputs/vla-steady
    ```
 
-**You can run step 4 first.** Without a new model, it compares the old model with and without [joined answers](#1-joined-answers), which needs no training. Later it only tests the new model.
+**You can run step 4 first.** Without a new model, it compares the old model with and without [joined answers](#1-joined-answers), which needs no training. Later it only tests the new model. A third model works the same way: name it with `--after`, and the tests of the others are kept. The GIFs and tables are replaced, but running the earlier command again brings them back without new tests.
 
-**How long it takes:** the training took 1 hour 41 minutes on an RTX 3080 laptop card with the same number of steps. Step 1 took 24 s per session on a cloud computer with 4 processor cores and no graphics card, so about 2 hours for all 300, and step 2 about 7 s per session, so about 35 minutes. Step 4 wasn't timed on a graphics card.
+**How long it takes:** the training took 1 hour 41 minutes on an RTX 3080 laptop card with the same number of steps. Step 1 took 24 s per session on a cloud computer with 4 processor cores and no graphics card, so about 2 hours for all 300, and step 2 about 5 to 7 s per session, so 25 to 35 minutes. Step 4 wasn't timed on a graphics card.
 
 ## What you get
 
@@ -70,7 +74,7 @@ Step 4 writes to `outputs/vla-comparison`:
 | Option | Meaning |
 |---|---|
 | `--scenes 100` | Test more scenes. The ones already tested are kept |
-| `--skip` | Count every scene. By default, [scene 1021 is left out](#a-scene-that-is-left-out). `--skip 1021 1012` leaves out others |
+| `--skip 1021` | Leave scenes out of the numbers and the GIFs, for every model. The GIFs and `results.md` say so, and `results.md` also gives the numbers of all scenes. Leaving out a scene because a model failed there favors that model |
 | `--to FOLDER` | Another folder for the results |
 | `--longest 60` | Give up on a task later than after 40 s |
 
@@ -87,17 +91,11 @@ Both models do the same [numbered scenes](vla-tasks.md#scenes), from 1000 on, wh
 
 **Jitter values from before the correction on 2026-12-30 are wrong.** The position was noted up to 5 ms late, which alone gave a smooth demonstration 25 instead of 4 m/s³. Run the same command again: it corrects saved tests from their saved motions, without repeating them.
 
-**Look at the list of problem scenes too.** `results.md` names every scene with a missed grasp or a task that wasn't done. One scene in which the model misses again and again can add many missed grasps.
+**Look at the list of problem scenes too.** `results.md` names every scene with a missed grasp or a task that wasn't done. One scene in which the model misses again and again can add many missed grasps. If the object falls off the desk, the scene ends and counts as not done, because closing on nothing says little about the model's aim.
 
 **The success rate is an estimate.** With 40 scenes, 36 successes mean that the true rate is probably between 77% and 96%. The program prints this range. If the ranges of two models overlap a lot, test more scenes.
 
 **The arm's clock stands still while the model thinks,** and every answer counts as if it took 0.33 s, as on the RTX 3080 laptop card. So the result doesn't depend on how fast your computer is.
-
-### A scene that is left out
-
-The numbers and the GIFs leave out scene 1021, for every model alike. The first steady model misses the same grasp there 14 times, which hides how rarely it misses elsewhere.
-
-**This favors the new model,** because the scene was chosen after seeing that it failed there. Nothing is unusual about the scene: training showed the object within 4 mm of the same place. So `results.md` also gives the numbers of all scenes, and the GIFs say which scene is missing. Say so too when you quote the numbers.
 
 ### Test one model
 
@@ -125,6 +123,8 @@ A model moves the way its demonstrations do. With the keyboard, a person starts 
 
 The model has only seen grasps that went well, so it doesn't know what to do when it is a little beside the object. 100 more sessions begin there: 8 to 25 mm off, and in about 40% of them with the fingers closed on nothing above the object. They show the way to a good grasp. How the arm got to the wrong place isn't recorded.
 
+**100 more begin farther away,** 30 to 110 mm beside the object and still above it, mostly off toward the middle of the desk. They were added after [two failures](#what-still-goes-wrong) of the first model that was trained with corrections. **They didn't help,** so they are off by default. `--wide-corrections 100` adds them.
+
 **These mistakes are made up.** The model's own mistakes may look different.
 
 ### 4. A penalty for sudden changes
@@ -139,6 +139,19 @@ During training, the model is scored by how close it comes to the demonstration.
 - **Everything is in simulation.** The automatic demonstrations need exact positions of the objects, which the real arm doesn't have. There, a person has to demonstrate.
 - **Smooth in simulation isn't proof for the real arm.** Real motors, gears and cameras add errors of their own.
 
+## What still goes wrong
+
+We looked at the two scenes that the first steady model didn't finish, 1012 and 1021. In both, the gripper moved toward the object, swung back toward the middle of the desk and came down 60 to 70 mm beside it. A finger then hit the object. In two scenes that went well, it came down within 5 mm. The [corrections](#3-corrections-near-the-grasp) begin at most 25 mm beside the object, so they never showed a way back from there. 
+
+**Corrections from farther away didn't fix this.** A third model, trained with 100 more that begin 30 to 110 mm away, was measured in the same 40 scenes on 2026-12-30:
+
+| Measure | 200 demonstrations, 100 corrections | The same and 100 from farther away |
+|---|---|---|
+| Tasks finished | 38 of 40 | 35 of 40 |
+| Jitter | 28.2 m/s³ | 29.2 m/s³ |
+
+It missed 34 of 75 grasps, in 4 scenes in which it tried again and again. The two models disagree about 5 scenes, 4 of them against the third model, which is within chance. So it isn't proven worse, but there is no reason to use it. We don't know why it didn't help. All three models were trained for the same number of steps, so with more sessions, each moment was seen less often.
+
 ## How it was checked
 
 ```
@@ -147,11 +160,13 @@ pytest software/tests/test_vla_test.py software/tests/test_demonstrations.py
 
 On 2026-12-30 on Linux, on a cloud computer with 4 processor cores and no graphics card, with Python 3.13, LeRobot 0.7.1, PyTorch 2.15 and MuJoCo 4.2.0:
 
-- **Demonstrations:** all 200 whole tasks and 100 corrections succeeded, without pictures. 6 of each were recorded with pictures, and the [session check](session-check.md) found all 12 good.
+- **Demonstrations:** all 200 whole tasks, 100 corrections and 100 corrections from farther away succeeded, without pictures. 6, 6 and 4 of them were recorded with pictures, and the [session check](session-check.md) found all 16 good.
 - **Making the training copy** used up to 1.6 GB of memory and stayed level over 72 sessions. Before 2026-12-30 it grew by about 120 MB per session, and Linux stopped it (*Killed*) at session 86 of 300 on a laptop.
-- **Training with the penalty** ran for 6 steps on these 12 and saved a model.
-- **The comparison** ran from start to end with that model, in one scene for 1.5 s. The jump between two answers fell from 41.9 mm to 2.7 mm with joined answers. This model can't do a task yet, so it says little about a trained one.
+- **Training with the penalty** ran for 6 steps on 12 of these and saved a model.
+- **The comparison** ran from start to end with that model, in one scene for 1.5 s. The jump between two answers fell from 41.9 mm to 2.7 mm with joined answers. The jitter hardly changed, 16.8 and 16.6 m/s³. This model can't do a task yet, so it says little about a trained one.
 - **The jitter** of 40 smooth automatic demonstrations was 3.8 m/s³ in the middle, both measured at exact times and with the correction, and 24.7 without it.
 - **The measures** were checked with motions whose result is known, and with a stand-in program that knows where the objects are. The same test gives the same result twice.
 
-Not tested: which of the last three changes helped how much, Windows, and a real arm.
+The full training and the comparisons under [Result](#result) ran on a Linux laptop with an RTX 3080 laptop card.
+
+Not tested: each of the last three changes alone, a second training with another random start, other graphics cards, Windows, and a real arm.

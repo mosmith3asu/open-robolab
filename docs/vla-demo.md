@@ -47,7 +47,7 @@ If you type a text that is refused while the arm works, it goes on with what it 
 | Option | Meaning |
 |---|---|
 | `"put the red block on the yellow square"` | Start with this command right away |
-| `--model FOLDER` | Another tuned model. Without it, the newest one in `outputs/vla` is used |
+| `--model FOLDER` | Another tuned model. Without it, the [steadier model](vla-steadiness.md) in `outputs/vla-steady` is used, or else the newest one in `outputs/vla` |
 | `--scene 1005` | Start with this scene. The default is 1000, the first that is never used for training |
 
 `--device`, `--number-format`, `--steps` and `--rows-used` are those of the [VLA runner](vla-runner.md#try-it), and `--settings`, `--no-browser` and `--seconds` those of the [teleoperation demo](teleoperation.md#other-options).
