@@ -32,7 +32,8 @@ SKIN_MM, INFILL = 1.35, 0.20  # three printed walls, and the rest of the inside 
 SERVO_KG = 0.055              # data sheet
 CONNECTOR_BOLTS_KG = 0.030    # four M6 bolts and nuts, shared by the two halves
 GEARBOX_METAL_KG = 0.33       # 9 small and 1 large bearing, pins and long bolts at the shoulder. An estimate
-SCREWS = 1.05                 # small screws, inserts and wires, as a factor on printed parts
+WIRE = 3.0e-6                 # kg per mm3 of bundle, copper with insulation and air
+SCREWS = 1.05                 # small screws, and inserts, as a factor on printed parts
 MOTOR_KG = {"J1 motor": MOTORS["17HS19-2004S1"]["mass_kg"], "J2 motor": MOTORS["23HS22-2804D"]["mass_kg"], "J3 motor": MOTORS["17HS19-2004S1"]["mass_kg"]}
 GEARBOX_PARTS = {"ring": 1, "front-housing": 1, "centering-ring": 1, "carrier-1": 1, "carrier-2-rear": 1, "carrier-2-front": 1, "spacer": 1,
                  "sun-1-shaft-8": 1, "motor-hub": 1, "planet-1-x3": 3, "planet-2-x3": 3}
@@ -43,8 +44,8 @@ STEPPERS = {"J1": ("17HS19-2004S1", 8), "J2": ("23HS22-2804D", 36), "J3": ("17HS
 SERVO_NM, SERVO_STALL_NM, SERVO_FREE_RAD_S = 1.96, 2.94, 4.71   # cut-off seen in a published test, data sheet, data sheet
 SERVO_ARMATURE = 0.028        # kg m2 at the output, an estimate
 FULL_TORQUE_ERROR_RAD = 0.003
-COLOR = {"base": "0.76 0.80 0.84 1", "turning base": "0.83 0.85 0.88 1", "upper arm": "0.56 0.75 0.90 1", "elbow housing": "0.56 0.75 0.90 1", "forearm": "0.64 0.82 0.67 1",
-         "forearm roll housing": "0.64 0.82 0.67 1", "forearm roll": "0.94 0.78 0.51 1", "hand": "0.94 0.66 0.41 1", "servo": "0.24 0.27 0.31 1", "connector": "0.84 0.28 0.42 1", "bearing": "0.5 0.55 0.6 1"}
+COLOR = {"base": "0.76 0.80 0.84 1", "turning base": "0.83 0.85 0.88 1", "upper arm": "0.56 0.75 0.90 1", "shoulder wire cover": "0.46 0.66 0.82 1", "neck cover": "0.46 0.66 0.82 1", "elbow wire cover": "0.54 0.73 0.58 1", "elbow housing": "0.56 0.75 0.90 1", "forearm": "0.64 0.82 0.67 1",
+         "forearm roll housing": "0.64 0.82 0.67 1", "forearm roll": "0.94 0.78 0.51 1", "hand": "0.94 0.66 0.41 1", "motor": "0.29 0.33 0.38 1", "servo": "0.24 0.27 0.31 1", "connector": "0.84 0.28 0.42 1", "bearing": "0.5 0.55 0.6 1"}
 
 
 def printed_kg(mesh):
@@ -63,14 +64,14 @@ def load():
     for p in parts:
         mesh = p["mesh"] = trimesh.load(MESHES / p["file"])
         kind, name = p["kind"], p["name"]
-        p["kg"] = {"motor": lambda: MOTOR_KG[name], "servo": lambda: SERVO_KG, "connector": lambda: printed_kg(mesh) + CONNECTOR_BOLTS_KG / 2, "bearing": lambda: 0.15,
+        p["kg"] = {"motor": lambda: MOTOR_KG[name], "servo": lambda: SERVO_KG, "connector": lambda: printed_kg(mesh) + CONNECTOR_BOLTS_KG / 2, "bearing": lambda: 0.15, "wire": lambda: mesh.volume * WIRE, "plug": lambda: 0.004,
                    "gearbox": lambda: gearbox_kg(1.0 if name.startswith("J2") else SIZES["elbow"]["scale_of_shoulder"])}.get(kind, lambda: printed_kg(mesh) * SCREWS)()
     return parts
 
 
 HEIGHTS = np.cumsum(jl.offsets(LAYOUT)) * 1000
 ORIGIN = dict(zip(["base", "link1", "link2", "link3", "link4", "link5", "link6"], [0.0, *HEIGHTS]))
-ON_GRIPPER = lambda p: p["kind"] == "gripper" or p["name"] in ("gripper servo", "tool connector, module side")
+ON_GRIPPER = lambda p: p["kind"] == "gripper" or p["name"] in ("gripper servo", "tool connector, module side", "wires in the gripper")
 
 
 def inertial(parts, link):
@@ -94,12 +95,28 @@ def solids():
     block = lambda link, x, y, z: out.append((link, "box", [(x[0] + x[1]) / 2, (y[0] + y[1]) / 2, (z[0] + z[1]) / 2], [(x[1] - x[0]) / 2, (y[1] - y[0]) / 2, (z[1] - z[0]) / 2]))
     turned = lambda link, r, y, z: out.append((link, "y", [0, (y[0] + y[1]) / 2, z], [r, (y[1] - y[0]) / 2]))
     stood = lambda link, r, z: out.append((link, "z", [0, 0, (z[0] + z[1]) / 2], [r, (z[1] - z[0]) / 2]))
-    block("base", (-b["half_x"], b["half_x"]), (-b["half_y"], b["half_y"]), (0, b["height"] - 5))
-    ends, wide = SIZES["shoulder"]["housing_radius"][0], SIZES["shoulder"]["housing_radius"][1]
-    turned("link1", ends[1], (ends[0], -ends[0]), HEIGHTS[1])
-    turned("link1", wide[1], (wide[0], -wide[0]), HEIGHTS[1])
-    w = SIZES["shoulder"]["waist"][2]
-    block("link1", (w[1], w[2]), (-w[3], w[3]), (SIZES["shoulder"]["waist"][0][0], w[0]))
+    stood("base", b["radius"], (0, b["height"] - 5))
+    stood("link1", b["plate_radius"], b["plate"])
+    s = SIZES["shoulder"]
+    motors_ = SIZES["from_maker"]
+
+    def joint(link, z, height, motor):
+        """Housing, motor with its ring, and the wire cover on the next link."""
+        y = [v[0] for v in z["housing_radius"]]
+        turned(link, z["housing_radius"][1][1], (y[0] + 3, y[-1] - 3), height)
+        turned(link, min(z["housing_radius"][0][1], z["housing_radius"][-1][1]), (y[0], y[-1]), height)
+        side, half = z["motor_side"], motor["side"] / 2
+        block(link, (-half, half), sorted((side * z["inner_width"] / 2, side * (z["inner_width"] / 2 + motor["length"]))), (height - half, height + half))
+
+    def cover(link, z):
+        d, side = z["drum"], z["motor_side"]
+        turned(link, d["outside"], sorted((side * d["from"], side * d["to"])), 0)
+
+    joint("link1", s, HEIGHTS[1], motors_["nema23"])
+    cover("link2", s)
+    cover("link3", e)
+    w = s["waist"][2]
+    block("link1", (w[1], w[2]), (-w[3], w[3]), (b["plate"][1], w[0]))
     for link, z, inner in (("link2", u, SIZES["shoulder"]["inner_width"] / 2 + SIZES["shoulder"]["gap"]), ("link3", f, e["inner_width"] / 2 + e["gap"])):
         s = z["sections"]
         for side in (1, -1):
@@ -107,12 +124,11 @@ def solids():
             turned(link, z["cap_radius"], y, 0)
             block(link, (s[2][1], s[2][2]), y, (0, s[2][0]))
         block(link, (s[-1][1], s[-1][2]), (-s[-2][3], s[-2][3]), (s[-2][0], s[-1][0]))
-    rim, neck, ends, wide = e["neck"][0], e["neck"][3], e["housing_radius"][0], e["housing_radius"][1]
+    rim, neck = e["neck"][0], e["neck"][3]
     lift = HEIGHTS[2] - HEIGHTS[1]
     block("link2", (rim[1], rim[2]), (-rim[3], rim[3]), (rim[0], e["neck"][1][0]))
     block("link2", (neck[1], neck[2]), (-neck[3], neck[3]), (e["neck"][1][0], lift - 40))
-    turned("link2", ends[1], (ends[0], -ends[0]), lift)
-    turned("link2", wide[1], (wide[0], -wide[0]), lift)
+    joint("link2", e, lift, motors_["nema17"])
     s = f["sections"][-1]
     block("link3", (s[1], s[2]), (-s[3], s[3]), (s[0], f["roll_housing_top"]))
     r = SIZES["roll"]["sections"]
@@ -155,7 +171,7 @@ def main():
     f = lambda values: " ".join(f"{v:.6g}" for v in np.atleast_1d(values))
     low, full, speed, armature = motors()
     print("Estimated masses, kg:")
-    shown = [p for p in parts if p["kind"] in ("shell", "servo", "connector", "bearing") and not ON_GRIPPER(p)]
+    shown = [p for p in parts if p["kind"] in ("shell", "servo", "connector", "bearing", "motor") and not ON_GRIPPER(p)]
     assets = [f'    <mesh name="{p["file"][:-4]}" file="{p["file"]}" scale="0.001 0.001 0.001" inertia="shell"/>' for p in shown]
     for p in shown:
         shutil.copy(MESHES / p["file"], OUT / "meshes" / p["file"])

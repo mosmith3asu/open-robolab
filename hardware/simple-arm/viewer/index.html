@@ -1,18 +1,18 @@
-<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Simplified robot arm</title><meta name="claude:search" content="Interactive 3D model of the simplified Open RoboLab arm. Turn it, move each joint, look inside the housings, take the modules apart at the connectors and tap a part for its name.">
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Slim robot arm</title><meta name="claude:search" content="Interactive 3D model of the slim Open RoboLab arm with its motors outside. Turn it, move each joint, watch the wires follow, look inside the housings, take the modules apart at the connectors and tap a part for its name.">
 <style>:root{--bg:#f4f6f8;--fg:#1d2733;--card:#ffffffe6;--line:#c8d0d8}@media(prefers-color-scheme:dark){:root{--bg:#161b21;--fg:#e6ebf0;--card:#1f262ee6;--line:#3a4550}}
 :root[data-theme=dark]{--bg:#161b21;--fg:#e6ebf0;--card:#1f262ee6;--line:#3a4550}:root[data-theme=light]{--bg:#f4f6f8;--fg:#1d2733;--card:#ffffffe6;--line:#c8d0d8}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--fg);font:14px/1.4 system-ui,sans-serif;overflow:hidden}canvas{display:block;touch-action:none}
 #p{position:fixed;left:12px;top:12px;width:min(260px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow:auto;box-sizing:border-box;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px}
 h1{font-size:16px;margin:0}summary{cursor:pointer}label{display:block;margin:5px 0}label span{float:right;font-variant-numeric:tabular-nums}input[type=range]{width:100%;display:block;margin:2px 0}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;padding:4px 9px;margin:4px 4px 4px 0;cursor:pointer}#n{min-height:1.4em;font-weight:600;margin-top:6px}</style></head><body>
-<details id="p" open><summary><h1 style="display:inline">Simplified robot arm</h1></summary>
-<div><button data-q="0,0,0,0,0,0">Straight up</button><button data-q="0,25,85,0,70,0">Working</button><button data-q="0,-20,130,0,60,0">Folded</button></div>
+<details id="p" open><summary><h1 style="display:inline">Slim robot arm</h1></summary>
+<div><button data-q="0,0,0,0,0,0">Straight up</button><button data-q="0,25,85,0,70,0">Working</button><button data-q="0,-20,130,0,60,0">Folded</button><button id="w">Show the wires</button></div>
 <div id="j"></div>
 <label>Look inside <input id="x" type="range" min="0" max="1" step="0.01" value="0"></label>
 <label>Take apart at the connectors <input id="e" type="range" min="0" max="1" step="0.01" value="0"></label>
 <div id="n">Tap a part for its name</div><div>Drag to turn, scroll or pinch to zoom</div></details>
-<script type="module">import {WebGLRenderer,Scene,PerspectiveCamera,Group,HemisphereLight,DirectionalLight,Vector3,Vector2,BufferGeometry,Float32BufferAttribute,Mesh,MeshStandardMaterial,LineSegments,EdgesGeometry,LineBasicMaterial,Color,Raycaster,CircleGeometry} from 'https://unpkg.com/three@0.180.0/build/three.module.js';
-const $=i=>document.getElementById(i),parts=await (await fetch('parts.json')).json();
+<script type="module">import {WebGLRenderer,Scene,PerspectiveCamera,Group,HemisphereLight,DirectionalLight,Vector3,Vector2,BufferGeometry,Float32BufferAttribute,Mesh,MeshStandardMaterial,LineSegments,EdgesGeometry,LineBasicMaterial,Color,Raycaster,TubeGeometry,CatmullRomCurve3} from 'https://unpkg.com/three@0.180.0/build/three.module.js';
+const $=i=>document.getElementById(i),[parts,wire]=await Promise.all(['parts.json','wires.json'].map(async f=>(await fetch(f)).json()));
 const J=[['J1','Base turn',-170,170,'z',0],['J2','Shoulder',-110,110,'y',170],['J3','Elbow',-90,130,'y',345],['J4','Forearm roll',-170,170,'z',345],['J5','Wrist bend',-100,100,'y',520],['J6','Tool roll',-180,180,'z',520]];
 const R=new WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(Math.min(devicePixelRatio,2));document.body.appendChild(R.domElement);
 const S=new Scene(),C=new PerspectiveCamera(28,1,10,8000),W=new Group();W.rotation.x=-Math.PI/2;S.add(W);
@@ -23,24 +23,37 @@ const l=document.createElement('label');l.innerHTML=`${q[0]} ${q[1]} <span id="o
 const H={base:0,link1:0,link2:170,link3:345,link4:345,link5:520,link6:520},I={base:0,link1:1,link2:2,link3:3,link4:4,link5:5,link6:6};
 // Modules above a connector plane move away when taken apart. Link groups below them must follow, so each split is its own group.
 const split={2:261,3:419,6:580},above={};for(const k in split){above[k]=new Group();G[k].add(above[k]);if(+k<6)above[k].add(G[+k+1]);}
+// Slack loops, the same shapes as in wires.py. Each hangs on the fixed side of its joint and is redrawn when the joint turns.
+const rad=Math.PI/180,LOOP={J2:[1,'shoulder loop'],J3:[2,'elbow loop'],J4:[3,'forearm roll loop'],J5:[4,'wrist loop'],J6:[5,'tool roll loop']},loops=[];
+function round(l,q,flat){const end=l.to_deg+l.sense*q,a=l.inside,b=l.outside,t=(l.size+a*l.from_deg+b*end)/(a+b),P=[],n=Math.max(2,Math.round((t-l.from_deg)/6)),m=Math.max(2,Math.round((t-end)/6)),h=(b-a)/2,c=(a+b)/2;
+for(let i=0;i<=n;i++)P.push([a,l.from_deg+(t-l.from_deg)*i/n]);for(let i=1;i<6;i++)P.push([c-h*Math.cos(Math.PI*i/6),t+h*Math.sin(Math.PI*i/6)/c/rad]);for(let i=0;i<=m;i++)P.push([b,t+(end-t)*i/m]);
+return P.map(([r,d])=>{const x=r*Math.cos(d*rad),y=r*Math.sin(d*rad);return flat?new Vector3(x,y,l.at):new Vector3(x,l.at,y);});}
+function wrist(w,q){const s=Math.sin(q*rad),c=Math.cos(q*rad),A=new Vector3(...w.from_mm),[x,y,z]=w.to_mm,D=new Vector3(c*x+s*z,y,c*z-s*x);let lo=0,hi=80,P;
+const curve=g=>{const B=A.clone().add(new Vector3(0,g,12)),C=D.clone().add(new Vector3(-12*s,g,-12*c)),o=[];for(let i=0;i<=16;i++){const t=i/16,u=1-t;o.push(new Vector3().addScaledVector(A,u*u*u).addScaledVector(B,3*t*u*u).addScaledVector(C,3*t*t*u).addScaledVector(D,t*t*t));}return o;};
+for(let k=0;k<30;k++){const g=(lo+hi)/2;P=curve(g);let L=0;for(let i=1;i<P.length;i++)L+=P[i].distanceTo(P[i-1]);if(L<w.length_mm)lo=g;else hi=g;}return P;}
+for(const k in LOOP){const [i,name]=LOOP[k],m=new Mesh(new BufferGeometry(),new MeshStandardMaterial({color:'#e8761e',roughness:.7}));m.name=name;m.userData={kind:'wire'};m.position.copy(G[i+1].position);G[i+1].parent.add(m);
+const l=wire.loops[k]||wire.wrist_loop;loops.push([i,m,q=>new TubeGeometry(new CatmullRomCurve3(k=='J5'?wrist(l,q):round(l,q,i>2)),90,l.radius,8)]);}
 const M=[];for(const d of parts){const i=I[d.link],h=H[d.link],g=new BufferGeometry();const v=new Float32Array(d.v.length);let z0=1e9;for(let k=0;k<v.length;k+=3){v[k]=d.v[k]/10;v[k+1]=d.v[k+1]/10;v[k+2]=d.v[k+2]/10-h;z0=Math.min(z0,d.v[k+2]/10);}
 g.setAttribute('position',new Float32BufferAttribute(v,3));g.setIndex(d.f);const n=smooth(g);
 const m=new Mesh(n,new MeshStandardMaterial({color:d.color,roughness:.7,metalness:d.kind=='motor'?.4:0,transparent:true}));m.name=d.name;m.userData=d;
 const e=new LineSegments(new EdgesGeometry(g,38),new LineBasicMaterial({color:0x1b232b,transparent:true,opacity:.45}));m.add(e);
-const up=split[i]!==undefined&&(z0>=split[i]-.6||d.name=='elbow housing'||d.name.startsWith('J3'));(up?above[i]:G[i]).add(m);M.push(m);}
+const up=split[i]!==undefined&&(z0>=split[i]-.6||d.name=='elbow housing'||d.name.startsWith('J3')||d.name=='elbow motor leads');(up?above[i]:G[i]).add(m);M.push(m);}
+M.push(...loops.map(l=>l[1]));
 function smooth(g){const a=g.toNonIndexed();a.computeVertexNormals();const p=a.attributes.position.array,n=a.attributes.normal.array,map=new Map(),o=new Float32Array(n.length);
 for(let i=0;i<p.length;i+=3){const k=p[i].toFixed(1)+','+p[i+1].toFixed(1)+','+p[i+2].toFixed(1);(map.get(k)||map.set(k,[]).get(k)).push(i);}
 for(const l of map.values())for(const i of l){let x=0,y=0,z=0;for(const j of l)if(n[i]*n[j]+n[i+1]*n[j+1]+n[i+2]*n[j+2]>.8){x+=n[j];y+=n[j+1];z+=n[j+2];}const s=Math.hypot(x,y,z)||1;o[i]=x/s;o[i+1]=y/s;o[i+2]=z/s;}
 a.setAttribute('normal',new Float32BufferAttribute(o,3));return a;}
 function pose(){J.forEach((q,i)=>{const a=+$('q'+i).value;$('o'+i).textContent=a+'°';G[i+1].rotation[q[4]]=a*Math.PI/180;});
+for(const [i,m,make] of loops){const q=+$('q'+i).value;if(m.userData.q!==q){m.geometry.dispose();m.geometry=make(q);m.userData.q=q;}}
 const e=+$('e').value*70;for(const k in above)above[k].position.z=e;
-const x=1-.88*$('x').value;for(const m of M)if(m.userData.kind=='shell'||m.userData.name=='gripper'){m.material.opacity=x;m.material.depthWrite=x>.95;m.children[0].material.opacity=.15+.3*x;m.renderOrder=x>.95?0:1;}draw();}
+const x=1-.88*$('x').value;for(const m of M)if(m.userData.kind=='shell'||m.userData.name=='gripper'){m.material.opacity=x;m.material.depthWrite=x>.95;if(m.children[0])m.children[0].material.opacity=.15+.3*x;m.renderOrder=x>.95?0:1;}draw();}
 let th=.7,ph=1.25,r=1750;const T=new Vector3(0,330,0);
 function draw(){const h=r*(1+.25*$('e').value);T.y=330+90*$('e').value;C.position.set(T.x+h*Math.sin(ph)*Math.sin(th),T.y+h*Math.cos(ph),T.z+h*Math.sin(ph)*Math.cos(th));C.lookAt(T);L.position.copy(C.position).add(new Vector3(300,700,100));
 S.background=new Color(getComputedStyle(document.body).backgroundColor);R.render(S,C);}
 function size(){R.setSize(innerWidth,innerHeight);C.aspect=innerWidth/innerHeight;C.fov=C.aspect<1?44:28;C.updateProjectionMatrix();draw();}addEventListener('resize',size);
 document.querySelectorAll('input').forEach(i=>i.addEventListener('input',pose));
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>{b.dataset.q.split(',').forEach((v,i)=>$('q'+i).value=v);pose();});
+$('w').onclick=()=>{$('x').value=+$('x').value>.5?0:.9;pose();};
+document.querySelectorAll('button[data-q]').forEach(b=>b.onclick=()=>{b.dataset.q.split(',').forEach((v,i)=>$('q'+i).value=v);pose();});
 if(innerWidth<600)$('p').open=false;
 const P=new Map();let moved=0,pd=0;const el=R.domElement;
 el.onpointerdown=v=>{el.setPointerCapture(v.pointerId);P.set(v.pointerId,[v.clientX,v.clientY]);moved=0;pd=0};

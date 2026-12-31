@@ -1,6 +1,6 @@
-"""Check the simplified arm's 3D model: joint ranges, and links that touch.
+"""Check the simplified arm's 3D model: joint ranges, links that touch, and room for the wires.
 
-    uv run --python 3.12 --with trimesh --with python-fcl --with numpy --with scipy python hardware/simple-arm/check_simple_arm.py
+    uv run --python 3.12 --with trimesh --with python-fcl --with numpy --with scipy --with rtree python hardware/simple-arm/check_simple_arm.py
 
 Reads the meshes that simple_arm_model.py writes. Takes about a minute.
 """
@@ -12,6 +12,8 @@ from pathlib import Path
 
 import numpy as np
 import trimesh
+
+import wires
 from trimesh.collision import CollisionManager
 
 HERE = Path(__file__).resolve().parent
@@ -79,9 +81,47 @@ def touching(ms):
     return hits
 
 
+def wire_room(parts):
+    """Follow each slack loop through its joint's range and find the least room between it and the two links it joins."""
+    W, ok = SIZES["wires"], True
+    of = {j["name"]: i for i, j in enumerate(JOINTS)}
+    print("Slack of the wires at each joint:")
+    for name in ("J2", "J3", "J4", "J5", "J6"):
+        i = of[name]
+        lo, hi = limits()[i]
+        near = [p for p in parts if p["link"] in (LINKS[i], LINKS[i + 1])]
+        least, where = 1e9, ""
+        for q in np.linspace(lo, hi, 13):
+            if name == "J5":
+                spec = W["wrist_loop"]
+                pts = np.array(wires.wrist_points(spec, q))[1:-1]
+                note = f"{spec['length_mm']:.0f} mm long, free beside the wrist"
+            else:
+                spec = W["loops"][name]
+                size, _, _ = wires.loop_size(spec, (lo, hi), wires.SENSE[name])
+                flat = np.array(wires.loop_points(spec, size, spec["to_deg"] + wires.SENSE[name] * q))[1:-1]
+                level = np.full(len(flat), spec["at"])
+                pts = np.column_stack([flat[:, 0], level, flat[:, 1]] if name in ("J2", "J3") else [flat[:, 0], flat[:, 1], level - (HEIGHT[i] - (J3 if name == "J4" else J5))])
+                note = f"{math.radians(size):.0f} mm long, covered"
+            pts = pts + [0, 0, HEIGHT[i]]
+            angles = np.zeros(6)
+            angles[i] = math.radians(q)
+            turned = np.linalg.inv(poses(angles)[i + 1])
+            for p in near:
+                at = trimesh.transform_points(pts, turned) if p["link"] == LINKS[i + 1] else pts
+                room = -trimesh.proximity.signed_distance(p["mesh"], at).max() - spec["radius"]
+                if room < least:
+                    least, where = room, f"{p['name']} at {q:.0f} degrees"
+        good = least > -0.3                              # a flat cable may lie against a wall
+        ok &= good
+        print(f"  {'ok  ' if good else 'FAIL'} {name}  {note}, least room {least:.1f} mm, at the {where}")
+    return ok
+
+
 def main():
     parts = load()
-    ms = managers(parts)
+    ms = managers([p for p in parts if p["kind"] not in ("wire", "plug")])     # wires bend, and are checked in step 4
+    solid = [p for p in parts if p["kind"] not in ("wire", "plug")]
     ok = True
     # 1. Straight up: nothing on different links may overlap.
     start = touching(ms)
@@ -94,7 +134,7 @@ def main():
             for a in range(1, min(limit + 15, 180) + 1):
                 q = np.zeros(6)
                 q[k] = math.radians(sign * a)
-                move(ms, parts, q)
+                move(ms, solid, q)
                 new = touching(ms) - start
                 if new:
                     hit = " / ".join(sorted(new)[0])
@@ -105,11 +145,13 @@ def main():
             print(f"  {'ok  ' if good else 'FAIL'} {joint['name']} {sign * limit:+5d}  free to {sign * free:+5d}" + (f", stopped by {hit}" if hit else ""))
     # 3. A few poses with several joints turned. Not a search through every combination.
     for name, q in POSES.items():
-        move(ms, parts, np.radians(q))
+        move(ms, solid, np.radians(q))
         new = touching(ms) - start
         ok &= not new
         print(f"  {'FAIL' if new else 'ok  '} {name}" + "".join(f", {' / '.join(h)} touch" for h in sorted(new)))
-    print("All joints reach their limits and all poses are free" if ok else "Some checks FAILED")
+    # 4. Wires at each joint, from limit to limit.
+    ok &= wire_room(solid)
+    print("All joints reach their limits and all poses and wires are free" if ok else "Some checks FAILED")
     return 0 if ok else 1
 
 

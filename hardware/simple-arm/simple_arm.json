@@ -1,5 +1,5 @@
 {
-  "about": "Sizes of the simplified whole arm, in millimeters and degrees. Explained in docs/simple-arm.md. Joint heights come from joint-layout/layout.json and the shoulder gearbox from test-joint/test_joint.json, so they aren't repeated here. 'from_maker' sizes are from data sheets. Every other size is our choice, to be replaced by the detailed design. Heights called 'above_J2' and so on count from that joint's axis. Front is +x.",
+  "about": "Sizes of the simplified whole arm, in millimeters and degrees. Explained in docs/simple-arm.md. Joint heights come from joint-layout/layout.json and the shoulder gearbox from test-joint/test_joint.json, so they aren't repeated here. 'from_maker' sizes are from data sheets. Every other size is our choice, to be replaced by the detailed design. Heights called 'above_J2' and so on count from that joint's axis. Front is +x, left is +y.",
   "from_maker": {
     "nema17": {"side": 42.3, "length": 48, "shaft": 5},
     "nema23": {"side": 57.3, "length": 56, "shaft": 8},
@@ -7,29 +7,45 @@
   },
   "servo_shaft_from_end": 10,
   "wall": 3,
-  "base": {"half_x": 92, "half_y": 90, "height": 72, "turntable_side": 102, "turntable_thickness": 8, "gear_radius": 60, "gear_thickness": 10, "motor_behind_axis": 67.5},
-  "connector": {"diameter": 63, "half_thickness": 8, "bolt_circle": 50, "bolt_hole": 6.4, "pin_hole": 6, "pin_circle": 50},
+  "base": {"radius": 95, "height": 72, "turntable_side": 102, "turntable_thickness": 8, "motor_behind_axis": 67.5, "plate_radius": 75, "plate": [74, 86]},
+  "connector": {"diameter": 63, "half_thickness": 8, "bolt_circle": 50, "bolt_hole": 6.4, "pin_hole": 6, "pin_circle": 50, "wire_bore": 22, "plug": [16, 12]},
   "shoulder": {
-    "inner_width": 180, "gap": 2, "stub": 8,
-    "housing_radius": [[-90, 50], [-74, 69], [74, 69], [90, 50]],
-    "waist": [[80, -41, 50, 70, 18], [94, -30, 42, 69, 16], [108, -24, 38, 69, 14], [126, -24, 38, 69, 14]]
+    "motor_side": 1, "inner_width": 106, "gap": 2,
+    "housing_radius": [[-53, 60], [-46, 69], [50, 69], [53, 67]], "housing_inside": [[-50, 58], [-44.5, 66.3], [51.1, 66.3]],
+    "ring_inside": 41, "ring_outside": 45, "ring_to": 81,
+    "drum": {"inside": 45.5, "outside": 62, "from": 67, "to": 83, "wall": 2},
+    "waist": [[86, -66, 66, 66, 65], [98, -42, 46, 50, 30], [110, -27, 37, 50, 14], [126, -26, 36, 50, 14]]
   },
   "upper_arm": {
-    "cap_radius": 60, "cap_half_width": 104, "clearance": 3, "plane_above_J2": 91,
-    "sections": [[0, -60, 60, 103.4, 11], [25, -58, 56, 103.4, 11], [45, -54.5, 48, 102.5, 12], [60, -49, 39, 99, 15], [75, -43.5, 33.5, 88, 20], [91, -43, 32.5, 74, 26]]
+    "cap_radius": 54, "cap_half_width": 67, "clearance": 3, "plane_above_J2": 91, "output_bolts": [17, 6, 4.5],
+    "sections": [[0, -54, 54, 66.4, 11], [25, -52, 50, 66.4, 11], [45, -47, 43, 66, 12], [60, -43, 37, 65.9, 13], [75, -40, 33.5, 63, 18], [91, -39, 32.5, 54.5, 26]]
   },
   "elbow": {
-    "scale_of_shoulder": 0.8, "inner_width": 146, "gap": 2, "stub": 8,
-    "housing_radius": [[-73, 40], [-60, 55], [60, 55], [73, 40]],
-    "neck": [[91, -43, 32.5, 74, 26], [100, -43, 32.3, 74, 26], [109, -43, 14, 66, 16], [118, -43, 12, 60, 14], [165, -43, 10, 58, 14]]
+    "motor_side": -1, "scale_of_shoulder": 0.8, "inner_width": 86, "gap": 2,
+    "housing_radius": [[-43, 53], [-40, 55], [37, 55], [43, 47]], "housing_inside": [[-39.9, 53], [35.5, 53], [40, 45.5]],
+    "ring_inside": 30, "ring_outside": 34, "ring_to": 65,
+    "drum": {"inside": 34.4, "outside": 50, "from": 55, "to": 66.5, "wall": 1.5},
+    "neck": [[91, -39, 32.5, 54.5, 26], [100, -39, 32.3, 54.5, 26], [109, -39, 14, 50, 16], [118, -39, 12, 45, 14], [165, -38, 10, 41, 14]]
   },
   "forearm": {
-    "cap_radius": 48, "cap_half_width": 86, "clearance": 3, "plane_above_J3": 74,
-    "sections": [[0, -48, 48, 85.4, 10], [20, -45.5, 44, 85.4, 10], [38, -38, 37, 83, 12], [52, -33, 33, 74, 15], [64, -31.5, 31.5, 56, 20], [74, -31.5, 31.5, 40, 26]],
+    "cap_radius": 44, "cap_half_width": 55, "clearance": 3, "plane_above_J3": 74, "output_bolts": [13.6, 6, 3.6],
+    "sections": [[0, -44, 44, 54.4, 10], [20, -42, 41, 54.4, 10], [38, -36, 35.5, 54, 12], [52, -33, 33, 53, 14], [64, -32.3, 32.3, 47.5, 20], [74, -32.3, 32.3, 40, 26]],
     "roll_housing_top": 117
   },
   "roll": {"from_above_J3": 119, "sections": [[119, 31.5, 34, 28], [128, 30, 32, 26], [138, 21, 23, 10], [151, 16.4, 19, 4]], "servo_clearance": 0.3},
   "hand": {"yoke_inner": 20.5, "yoke_outer": 28, "end_radius": 16, "sections": [[19, 15.5, 37.5, 6], [30, 16, 38, 8], [39, 19, 38.5, 14], [51.5, 31, 38.5, 28]], "servo_from": 17},
   "gripper": {"sections": [[8, 31.5, 31.5, 31], [22, 25.5, 52, 12], [32, 25, 55, 6], [48, 25, 55, 6]], "finger_width": 20, "finger_thickness": 10, "past_grasp": 8, "opening": 80},
+  "wires": {
+    "about": "Bundle radii in mm, an estimate for 22 AWG motor wires and 20 AWG servo wires. A loop is a flat cable that lies on the inside wall of a round space, turns around once, and lies back on the outside wall. 'from_deg' and 'to_deg' are where its fixed and moving ends sit with the arm straight up.",
+    "clearance": 0.6,
+    "through_base": 4.2, "to_elbow": 3.2, "servo_bus": 2.0, "tool": 1.6, "motor_leads": 2.2,
+    "loops": {
+      "J2": {"at": 75, "inside": 48.2, "outside": 57, "from_deg": -90, "to_deg": 90, "spare_deg": 5, "radius": 1.8},
+      "J3": {"at": -60.5, "inside": 36.2, "outside": 46.3, "from_deg": -90, "to_deg": 90, "spare_deg": 5, "radius": 1.6},
+      "J4": {"at": 122.5, "inside": 15, "outside": 25.5, "from_deg": 0, "to_deg": 90, "spare_deg": 5, "radius": 1.6},
+      "J6": {"at": 54.5, "inside": 14.7, "outside": 19.8, "from_deg": 90, "to_deg": 270, "spare_deg": 5, "radius": 1.2}
+    },
+    "wrist_loop": {"from_mm": [0, 30.5, -33], "to_mm": [0, 31.5, 19], "length_mm": 59, "radius": 1.6}
+  },
   "limits_deg": {"J3": [-90, 130], "J5": [-100, 100]}
 }

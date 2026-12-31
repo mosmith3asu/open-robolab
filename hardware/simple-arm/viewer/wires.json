@@ -1,0 +1,62 @@
+{
+ "loops": {
+  "J2": {
+   "at": 75,
+   "inside": 48.2,
+   "outside": 57,
+   "from_deg": -90,
+   "to_deg": 90,
+   "spare_deg": 5,
+   "radius": 1.8,
+   "size": 14504.0,
+   "sense": -1
+  },
+  "J3": {
+   "at": -60.5,
+   "inside": 36.2,
+   "outside": 46.3,
+   "from_deg": -90,
+   "to_deg": 90,
+   "spare_deg": 5,
+   "radius": 1.6,
+   "size": 10186.5,
+   "sense": -1
+  },
+  "J4": {
+   "at": 122.5,
+   "inside": 15,
+   "outside": 25.5,
+   "from_deg": 0,
+   "to_deg": 90,
+   "spare_deg": 5,
+   "radius": 1.6,
+   "size": 4102.5,
+   "sense": 1
+  },
+  "J6": {
+   "at": 54.5,
+   "inside": 14.7,
+   "outside": 19.8,
+   "from_deg": 90,
+   "to_deg": 270,
+   "spare_deg": 5,
+   "radius": 1.2,
+   "size": 5464.5,
+   "sense": 1
+  }
+ },
+ "wrist_loop": {
+  "from_mm": [
+   0,
+   30.5,
+   -33
+  ],
+  "to_mm": [
+   0,
+   31.5,
+   19
+  ],
+  "length_mm": 59,
+  "radius": 1.6
+ }
+}
