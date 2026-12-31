@@ -25,10 +25,12 @@ The arm follows a typed command, "put the red block on the yellow square" or "pu
 | In 40 unseen scenes | First model | With joined answers | Trained again, with all four changes |
 |---|---|---|---|
 | Tasks finished | 37 | 37 | 38 |
+| Missed grasps | 5 of 45 | 6 of 46 | 2 of 40 |
 | Jitter, as jerk of the gripper | 35.7 m/s³ | 35.6 m/s³ | 28.2 m/s³ |
 | Time per finished task | 9.9 s | 9.6 s | 5.7 s |
 
 - **The new training cut the jitter by about a fifth,** and tasks take a little over half the time. A perfectly smooth demonstration gets 3.8 m/s³, so there is more to do.
+- **Missed grasps fell from 5 to 2,** which is too few to be sure.
 - **The success rates differ only within chance.** With 40 scenes, 38 finished means a true rate of probably 83% to 99%.
 
 All of this is in simulation. The project uses the newest model in this table.
