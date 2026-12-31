@@ -14,7 +14,7 @@ import json
 import math
 import sys
 import time
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from pathlib import Path
 
 import numpy as np
@@ -35,6 +35,7 @@ AFTER_S = 0.5  # to go on once the task is done
 LIFTED_M = 0.010  # an object that rises this far while the fingers are closed was grasped
 MOVES_M_S = 0.005  # jitter only counts while the grasp point is faster than this
 SEED = 1
+MEASURE = 2  # raise this when `jitter` changes. Saved tests are then measured again, from the saved motions
 
 
 @dataclass(frozen=True)
@@ -62,6 +63,27 @@ def count_grasps(opening_m, height_m) -> tuple[int, int]:
     return len(stretches), lifted.count(False)
 
 
+def at_even_times(values, update_rate_hz):
+    """What the rows would have been every 1/30 s exactly.
+
+    A row can only be noted at an update of the arm, up to 5 ms late. Jitter reacts to that so strongly that a smooth
+    demonstration would get 25 m/s3 instead of 4. So this calculates the values in between, with cubic curves.
+    """
+    values, wanted = np.asarray(values, dtype=float), np.arange(len(values)) / ROWS_PER_S
+    if len(values) < 4:
+        return values
+    noted = np.ceil(wanted * update_rate_hz - 1e-3) / update_rate_hz  # the first update that isn't too early
+    first = np.clip(np.searchsorted(noted, wanted) - 2, 0, len(values) - 4)
+    near = first[:, None] + np.arange(4)
+    result = np.zeros_like(values)
+    for one in range(4):
+        share = np.ones(len(values))
+        for other in set(range(4)) - {one}:
+            share *= (wanted - noted[near[:, other]]) / (noted[near[:, one]] - noted[near[:, other]])
+        result += share[:, None] * values[near[:, one]]
+    return result
+
+
 def jitter(place_m) -> float:
     """The typical (root mean square) jerk of a point in m/s3 while it moves. One row per 1/30 s.
 
@@ -72,6 +94,21 @@ def jitter(place_m) -> float:
     jerk = np.linalg.norm(np.diff(place_m, 3, axis=0), axis=1) * ROWS_PER_S ** 3
     speed = np.linalg.norm(place_m[2:-1] - place_m[1:-2], axis=1) * ROWS_PER_S  # in the middle of the four rows
     return float(np.sqrt(np.mean(jerk[speed > MOVES_M_S] ** 2))) if (speed > MOVES_M_S).any() else 0.0
+
+
+def measure_again(folder, results, settings) -> dict:
+    """The saved results by scene, with the jitter as it is measured now."""
+    from open_robolab.sim.scene import TASK_DESK, load_scene
+
+    model, _ = load_scene(desk=TASK_DESK)
+    columns = [model.joint(name).qposadr[0] for name in settings.arm_description().joint_names]
+    kinematics, rate_hz = Kinematics(settings.arm, settings.position_limits_rad), settings.arm_description().update_rate_hz
+    for number, one in results.items():
+        joints = np.load(Path(folder) / f"scene-{number}.npz")["moments"][:, columns].astype(float)
+        rows = round(one.seconds * ROWS_PER_S) + 1 if one.done else len(joints)
+        place = kinematics.points(joints[:rows])[0]["grasp"]
+        results[number] = replace(one, jitter_m_s3=jitter(at_even_times(place, rate_hz)))
+    return results
 
 
 class SceneTest:
@@ -117,7 +154,7 @@ class SceneTest:
                 break
         vla.stop()
         rows = len(joints) if done_s is None else round(done_s * ROWS_PER_S) + 1
-        place = self._kinematics.points(np.array(joints[:rows]))[0]["grasp"]
+        place = at_even_times(self._kinematics.points(np.array(joints[:rows]))[0]["grasp"], 1 / self._update_s)
         grasps, misses = count_grasps(opening[:rows], np.array(height[:rows]))
         between = [math.dist(*self._kinematics.points(np.array(pair)[:, :6])[0]["grasp"]) for pair in vla.jumps[jumps:]]
         return Result(
@@ -133,6 +170,7 @@ class Summary:
     grasps: int
     misses: int
     scenes_with_miss: int
+    clean: int  # scenes that were done without a missed grasp
     jitter_m_s3: float  # median over the scenes, so that one bad scene doesn't decide
     jump_m: float  # median too
     seconds: float  # median over the scenes that were done, nan if none was
@@ -156,6 +194,7 @@ def summarize(results) -> Summary:
 
     return Summary(len(results), sum(one.done for one in results), sum(one.grasps for one in results),
                    sum(one.misses for one in results), sum(one.misses > 0 for one in results),
+                   sum(one.done and not one.misses for one in results),
                    middle([one.jitter_m_s3 for one in results]), middle([one.jump_m for one in results]),
                    middle([one.seconds for one in results if one.done]))
 
@@ -189,6 +228,15 @@ def test_model(model, folder, scenes, settings, join=True, thinking_s=THINKING_S
     if saved and saved["conditions"] != conditions:
         raise VlaError(f"{folder} holds a test of another model or with other options. Choose another folder")
     results = {one["scene"]: Result(**one) for one in saved["results"]} if saved else {}
+
+    def save():
+        file.write_text(json.dumps({"measure": MEASURE, "conditions": conditions, "results": [
+            asdict(results[key]) for key in sorted(results)]}, indent=1) + "\n", encoding="utf-8")
+
+    if saved and saved.get("measure") != MEASURE:
+        tell(f"Measuring the jitter in {folder} again, from the saved motions")
+        results = measure_again(folder, results, settings)
+        save()
     todo = [number for number in scenes if number not in results]
     if not todo:
         return [results[number] for number in scenes]
@@ -204,8 +252,7 @@ def test_model(model, folder, scenes, settings, join=True, thinking_s=THINKING_S
                 result, moments = test.run(number, longest_s)
                 np.savez_compressed(folder / f"scene-{number}.npz", moments=moments.astype(np.float32))
                 results[number] = result
-                file.write_text(json.dumps({"conditions": conditions, "results": [
-                    asdict(results[key]) for key in sorted(results)]}, indent=1) + "\n", encoding="utf-8")
+                save()
                 left_min = (time.perf_counter() - start_s) / count * (len(todo) - count) / 60
                 what = f"done in {result.seconds:.0f} s" if result.done else f"NOT DONE, {result.reason}"
                 tell(f"Scene {number}: {what}. {result.misses} of {result.grasps} grasps missed, jitter "

@@ -4,7 +4,7 @@ An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-join
 
 ![The fine-tuned VLA model does two tasks in the simulation, with and without joined answers](docs/images/vla-side-by-side.gif)
 
-*A VLA model that I fine-tuned on my own demonstrations moves the simulated arm in two scenes it never saw in training. The right side adds joined answers, a first attempt against the jitter.*
+*A VLA model that I fine-tuned on my own demonstrations moves the simulated arm in two scenes it never saw in training. This is the first model, on the right with joined answers.*
 
 **Status:** the arm works in simulation and does its first tasks with the fine-tuned VLA. I am now working on its jitter. The physical arm is being designed and isn't built yet.
 
@@ -22,23 +22,30 @@ The arm follows a typed command, "put the red block on the yellow square" or "pu
 
 ### Results so far
 
-| In 40 unseen scenes | Fine-tuned model | With joined answers |
-|---|---|---|
-| Tasks finished | 37 (92%) | 37 (92%) |
-| Missed grasps | 6 of 45 | 6 of 46 |
+| In 40 unseen scenes | First model | With joined answers | Trained again, with all four changes |
+|---|---|---|---|
+| Tasks finished | 37 | 37 | 38 |
+| Missed grasps | 6 of 45 | 6 of 46 | 16 of 54 |
+| Jitter, as jerk of the gripper | 35.7 m/s³ | 35.6 m/s³ | 28.2 m/s³ |
 
-With 40 scenes, the true success rate is probably between 80% and 97%. All of this is in simulation. The jitter is being measured again, because the first measurement had an error.
+- **The new training cut the jitter by about a fifth.** A perfectly smooth demonstration gets 3.8 m/s³, so there is more to do.
+- **Missed grasps went up,** and 14 of the 16 are in a single scene, 1021, where the model repeats the same miss.
+- **The success rates are equal within chance.** With 40 scenes, 38 finished means a true rate of probably 83% to 99%.
+
+All of this is in simulation.
 
 ### Reducing the jitter
 
-The arm trembles as it moves and sometimes closes its fingers beside the object. I am testing [four changes](docs/vla-steadiness.md):
+The first model trembled as it moved and sometimes closed the fingers beside the object. I tested [four changes](docs/vla-steadiness.md):
 
-| Change | State |
+| Change | Result |
 |---|---|
-| **Joined answers:** each answer of the model continues the one before | Tested: about as many missed grasps as before. Effect on the jitter not known yet |
-| **Smooth demonstrations:** 200 generated ones instead of the 48 by keyboard, which start and stop often | Built, training next |
-| **Corrections:** 100 demonstrations that start slightly beside the object | Built, training next |
-| **Jerk penalty:** sudden changes count against the model in training | Built, training next |
+| **Joined answers:** each answer of the model continues the one before | Alone, almost no difference |
+| **Smooth demonstrations:** 200 generated ones instead of the 48 by keyboard, which start and stop often | Tested together: less jitter, more missed grasps |
+| **Corrections:** 100 demonstrations that start slightly beside the object | As above |
+| **Jerk penalty:** sudden changes count against the model in training | As above |
+
+Next, I want to find out why the grasps miss, starting with scene 1021.
 
 ## Teleoperation
 
