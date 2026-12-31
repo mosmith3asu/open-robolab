@@ -9,8 +9,8 @@ from test_recorder import drawing_works, needs_lerobot
 
 from open_robolab import demonstrations
 from open_robolab.demonstrations import (
-    FARTHEST_BESIDE_M, FASTEST_M_S, GRIP_M, LEAST_BESIDE_M, OPEN_M, DemonstrationError, Demonstrator, Way, correction,
-    main, record, whole_task, wrong_place,
+    FARTHEST_BESIDE_M, FASTEST_M_S, GRIP_M, LEAST_BESIDE_M, OPEN_M, DemonstrationError, Demonstrator, Way, WIDE_FARTHEST_M, WIDE_LEAST_M, correction,
+    main, record, whole_task, wide_place, wrong_place,
 )
 from open_robolab.motion_control import MotionControl
 from open_robolab.robot import make_ready
@@ -49,6 +49,18 @@ def test_a_correction_begins_a_little_beside_the_object():
     assert 25 <= missed <= 55
 
 
+def test_a_wide_correction_begins_far_beside_the_object_and_above_everything():
+    middle = 0
+    for number in range(300, 400):
+        scene = task_scene(number)
+        place, opening_m = wide_place(scene)
+        x, y, _ = scene.places[scene.task.moves]
+        assert WIDE_LEAST_M <= math.dist(place[:2], (x, y)) <= WIDE_FARTHEST_M and opening_m == OPEN_M
+        assert place[2] > HEIGHTS_M[scene.task.moves] + 0.01
+        middle += abs(place[1]) < abs(y)
+    assert middle > 65
+
+
 @pytest.fixture(scope="module")
 def demonstrator():
     with PhysicsArm(SETTINGS.arm_description(), desk=TASK_DESK, real_time=False) as arm:
@@ -62,6 +74,8 @@ def test_every_kind_of_scene_gets_done(demonstrator, number):
     demonstrator.begin(scene)
     demonstrator.do(scene, whole_task)
     demonstrator.begin(scene, wrong_place(scene))
+    demonstrator.do(scene, correction)
+    demonstrator.begin(scene, wide_place(scene))
     demonstrator.do(scene, correction)
 
 
@@ -78,11 +92,12 @@ def test_recording_goes_on_where_it_stopped(tmp_path, monkeypatch):
         pytest.skip("this computer can't draw pictures")
     monkeypatch.setenv("HF_HUB_OFFLINE", "1")
     folder, told = tmp_path / "smooth", []
-    assert record(folder, 1, 0, SETTINGS, size_px=64, tell=told.append) == []
-    assert record(folder, 1, 1, SETTINGS, size_px=64, tell=told.append) == []
-    assert [text.split(":")[0] for text in told] == ["Scene 0, whole task", "Scene 1, correction"]
-    assert demonstrations.note_what_was_shown(folder, 1) == {"whole_tasks": 1, "corrections": 1}
-    assert json.loads((folder / NOTES).read_text())["automatic"] == {"whole_tasks": 1, "corrections": 1}
+    assert record(folder, 1, 0, 0, SETTINGS, size_px=64, tell=told.append) == []
+    assert record(folder, 1, 1, 1, SETTINGS, size_px=64, tell=told.append) == []
+    assert [text.split(":")[0] for text in told] == ["Scene 0, whole task", "Scene 1, correction", "Scene 2, wide correction"]
+    shown = {"whole_tasks": 1, "corrections": 1, "wide_corrections": 1}
+    assert demonstrations.note_what_was_shown(folder, 1, 1) == shown
+    assert json.loads((folder / NOTES).read_text())["automatic"] == shown
 
 
 def test_the_scenes_for_testing_stay_unseen():

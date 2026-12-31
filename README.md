@@ -2,11 +2,11 @@
 
 An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-joint arm with interchangeable modules, a matching simulation, and demos that run with or without the hardware. Its main uses are teleoperation, vision-language-action (VLA) models and digital twins.
 
-![The fine-tuned VLA model does two tasks in the simulation, with and without joined answers](docs/images/vla-side-by-side.gif)
+![The VLA model before and after the work on its jitter, side by side in the same two simulated scenes](docs/images/vla-side-by-side.gif)
 
-*A VLA model that I fine-tuned on my own demonstrations moves the simulated arm in two scenes it never saw in training. The right side adds a first attempt against the jitter. The numbers come from 40 unseen scenes.*
+*Left: a VLA model that I fine-tuned on my own demonstrations. Right: the model after my work on its jitter. The numbers come from 40 scenes that neither model saw in training. Of the two shown, scene 1007 was picked because the first model missed a grasp in it.*
 
-**Status:** the arm works in simulation and does its first tasks with the fine-tuned VLA. I am now working on its jitter. The physical arm is being designed and isn't built yet.
+**Status:** the arm works in simulation and does its first tasks with a fine-tuned VLA. Its jitter is down by about a fifth, and I am still working on it. The physical arm is being designed and isn't built yet.
 
 ## Fine-tuning a VLA on demonstrations
 
@@ -22,24 +22,31 @@ The arm follows a typed command, "put the red block on the yellow square" or "pu
 
 ### Results so far
 
-| In 40 unseen scenes | Fine-tuned model | With joined answers |
-|---|---|---|
-| Tasks finished | 37 (92%) | 37 (92%) |
-| Missed grasps | 6 of 45 | 6 of 46 |
-| Jitter, as jerk of the gripper | 41.5 m/s³ | 41.8 m/s³ |
+| In 40 unseen scenes | First model | With joined answers | Trained again, with all four changes |
+|---|---|---|---|
+| Tasks finished | 37 | 37 | 38 |
+| Missed grasps | 5 of 45 | 6 of 46 | 2 of 40 |
+| Jitter, as jerk of the gripper | 35.7 m/s³ | 35.6 m/s³ | 28.2 m/s³ |
+| Time per finished task | 9.9 s | 9.6 s | 5.7 s |
 
-With 40 scenes, the true success rate is probably between 80% and 97%. All of this is in simulation.
+- **The new training cut the jitter by about a fifth,** and tasks take a little over half the time. A perfectly smooth demonstration gets 3.8 m/s³, so there is more to do.
+- **Missed grasps fell from 5 to 2,** which is too few to be sure.
+- **The success rates differ only within chance.** With 40 scenes, 38 finished means a true rate of probably 83% to 99%.
+
+All of this is in simulation. The project uses the newest model in this table.
 
 ### Reducing the jitter
 
-The arm trembles as it moves and sometimes closes its fingers beside the object. I am testing [four changes](docs/vla-steadiness.md):
+The first model trembled as it moved and sometimes closed the fingers beside the object. I tested [four changes](docs/vla-steadiness.md):
 
-| Change | State |
+| Change | Result |
 |---|---|
-| **Joined answers:** each answer of the model continues the one before | Tested: no less jitter and no fewer missed grasps |
-| **Smooth demonstrations:** 200 generated ones instead of the 48 by keyboard, which start and stop often | Built, training next |
-| **Corrections:** 100 demonstrations that start slightly beside the object | Built, training next |
-| **Jerk penalty:** sudden changes count against the model in training | Built, training next |
+| **Joined answers:** each answer of the model continues the one before | Alone, almost no difference |
+| **Smooth demonstrations:** 200 generated ones instead of the 48 by keyboard, which start and stop often | Tested together: a fifth less jitter, faster tasks |
+| **Corrections:** 100 demonstrations that start slightly beside the object | As above |
+| **Jerk penalty:** sudden changes count against the model in training | As above |
+
+In the two scenes that still fail, the arm [comes down beside the object](docs/vla-steadiness.md#what-still-goes-wrong).
 
 ## Teleoperation
 

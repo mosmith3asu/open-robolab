@@ -10,11 +10,13 @@ from test_recorder import drawing_works
 from test_vla_demo import KNOWING_MODEL
 
 from open_robolab import compare_vla, vla_test
-from open_robolab.compare_vla import find_model, scenes_to_show, used_methods
+from open_robolab.compare_vla import Side, find_model, results_text, scenes_to_show, used_methods
 from open_robolab.settings import load_settings
+from open_robolab.sim.scene import TASK_DESK, load_scene
+from open_robolab.tasks import HEIGHTS_M, task_scene
 from open_robolab.train_vla import RECORD
 from open_robolab.vla_runner import VlaError, VlaRunner
-from open_robolab.vla_test import Result, count_grasps, jitter, summarize, test_model
+from open_robolab.vla_test import Result, at_even_times, count_grasps, jitter, summarize, test_model
 
 SETTINGS = load_settings()
 SHAKY_MODEL = KNOWING_MODEL.replace(
@@ -50,6 +52,20 @@ def test_jitter_is_the_jerk_while_moving():
     assert jitter(np.zeros((50, 3))) == 0 and jitter(line[:2]) == 0
 
 
+def test_uneven_moments_dont_count_as_jitter():
+    even = np.arange(120) / 30
+    noted = np.ceil(even * 200 - 1e-3) / 200  # as the test notes them, at updates of the arm
+
+    def way(times):
+        return np.column_stack([0.1 * np.sin(1.5 * times), 0.05 * np.cos(times), 0 * times])
+
+    right = jitter(way(even))
+    assert jitter(way(noted)) > 10 * right
+    assert jitter(at_even_times(way(noted), 200)) == pytest.approx(right, rel=0.05)
+    shaky = way(even) + np.random.default_rng(0).normal(0, 0.0005, (120, 3))
+    assert jitter(at_even_times(shaky, 200)) > 10 * right  # real trembling stays
+
+
 def test_the_summary_says_how_sure_it_is():
     summary = summarize([result(k, done=k < 36, misses=k % 4 == 0) for k in range(40)])
     assert (summary.done, summary.success, summary.misses, summary.scenes_with_miss) == (36, 0.9, 10, 10)
@@ -68,6 +84,39 @@ def test_the_gifs_show_a_fixed_scene_and_a_typical_one():
     assert [number for number, _ in shown] == [1002, 1001]
     assert "missed" in shown[0][1] and "middle" in shown[1][1]
     assert all("middle" in why for _, why in scenes_to_show(after, after))
+
+
+def test_a_skipped_scene_is_left_out_openly():
+    sides = [Side("before", "Before", "old", False, ()), Side("after", "After", "new", True, ())]
+    before = [result(1000), result(1001, misses=1)]
+    after = [result(1000), result(1001, done=False, misses=14)]
+    text = results_text(sides, [before, after], range(1000, 1002), [], skipped=[1001])
+    assert "| Scenes done | 1 of 1 (100%) | 1 of 1 (100%) |" in text  # for both models
+    assert "scene 1001" in text and "| Scenes done | 2 of 2 | 1 of 2 |" in text
+    assert "Scene 1001: 14 of 15 grasps missed" in text
+    assert "Left out" not in results_text(sides, [before, after], range(1000, 1002), [])
+
+
+def test_nothing_counts_after_the_object_fell_off(tmp_path):
+    """The gripper goes on closing on nothing, which says nothing about its aim."""
+    model, data = load_scene(desk=TASK_DESK)
+    scene = task_scene(1021)
+    name = scene.task.moves
+    moments = np.tile(data.qpos, (100, 1))
+    start = model.jnt_qposadr[model.body_jntadr[model.body(name).id]]
+    moments[:, start + 2] = HEIGHTS_M[name] / 2
+    moments[40:, start + 2] = -0.7
+    fingers = [k for k in range(model.nq) if "finger" in model.joint(k).name] if model.nq == model.njnt else [
+        model.jnt_qposadr[k] for k in range(model.njnt) if "finger" in model.joint(k).name]
+    assert fingers
+    moments[:, fingers] = 0.04
+    for closed in (slice(10, 20), slice(50, 60), slice(70, 80)):  # once before it falls, twice after
+        moments[closed, fingers[0]] = moments[closed, fingers[-1]] = 0.015
+    np.savez(tmp_path / "scene-1021.npz", moments=moments)
+    old = Result(1021, False, 99 / 30, 3, 3, 9.0, 0.001, 9, "the blue cylinder isn't on the yellow square")
+    new = vla_test.measure_again(tmp_path, {1021: old}, SETTINGS)[1021]
+    assert (new.grasps, new.misses, new.reason) == (1, 1, "the blue cylinder fell off the desk")
+    assert new.seconds == pytest.approx(40 / 30) and not new.done
 
 
 def make_run(path, record):
@@ -103,6 +152,12 @@ def test_a_stopped_test_goes_on(tmp_path, knowing):
     again = test_model("steady", tmp_path, [1000, 1001], SETTINGS, tell=told.append)
     assert again[0] == first[0] and len(told) == 2  # scene 1000 wasn't repeated
     assert np.load(tmp_path / "scene-1001.npz")["moments"].shape[0] > 60
+    file = tmp_path / "test.json"  # as if it came from before the jitter was corrected
+    old = json.loads(file.read_text())
+    old["measure"], old["results"][0]["jitter_m_s3"] = 1, 99.0
+    file.write_text(json.dumps(old))
+    corrected = test_model("steady", tmp_path, [1000, 1001], SETTINGS, tell=told.append)
+    assert "again" in told[-1] and corrected[0].jitter_m_s3 == pytest.approx(first[0].jitter_m_s3, rel=0.01)
     with pytest.raises(VlaError, match="another model"):
         test_model("steady", tmp_path, [1000], SETTINGS, join=False)
     elsewhere = test_model("steady", tmp_path / "again", [1000], SETTINGS, tell=told.append)
@@ -124,6 +179,10 @@ def test_the_comparison_makes_everything(tmp_path, knowing):
     for name in ("before", "after", "side-by-side"):
         with Image.open(folder / f"{name}.gif") as gif:
             assert gif.n_frames > 30 and 60 <= gif.info["duration"] <= 70
-    assert "| Missed grasps |" in (folder / "results.md").read_text(encoding="utf-8")
+    assert "| Scenes done without a missed grasp |" in (folder / "results.md").read_text(encoding="utf-8")
     assert "among the tested ones" in compare_vla.main([*arguments, "--gif-scenes", "3"])
+    another = make_run(tmp_path / "another", {})
+    assert compare_vla.test_folder(folder, "after", find_model(tmp_path / "steady")) == "after"  # its tests are reused
+    assert compare_vla.test_folder(folder, "after", another) == "after-2"
+    assert "no scene" in compare_vla.main([*arguments, "--skip", "1000"])
     assert "no tuned model" in compare_vla.main(["--before", str(tmp_path / "none")])

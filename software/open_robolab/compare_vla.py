@@ -44,11 +44,12 @@ COLORS = {"before": (190, 84, 32), "after": (20, 112, 140)}
 class Side:
     """One of the tested combinations of a model and a way to run it."""
 
-    name: str  # also its folder
+    name: str
     title: str
     model: Path
     join: bool
     methods: tuple[str, ...]
+    folder: str = ""  # for its tests, if not its name
 
 
 def used_methods(model, join) -> tuple[str, ...]:
@@ -63,6 +64,8 @@ def used_methods(model, join) -> tuple[str, ...]:
         methods.append(f"{shown['whole_tasks']} smooth demonstrations")
     if shown.get("corrections"):
         methods.append(f"{shown['corrections']} corrections near the grasp")
+    if shown.get("wide_corrections"):
+        methods.append(f"{shown['wide_corrections']} corrections from farther away")
     if record.get("jerk_penalty"):
         methods.append("Jerk penalty in training")
     return tuple(methods)
@@ -72,6 +75,21 @@ def find_model(name) -> Path | None:
     """The model in this folder: either the model itself, or the newest one of a training run."""
     folder = Path(name)
     return folder if (folder / "config.json").exists() else newest_model(folder)
+
+
+def test_folder(folder, name, model) -> str:
+    """Where the tests of `model` go. If another model was tested as `name` before, it keeps its tests."""
+    for choice in (name, *(f"{name}-{number}" for number in range(2, 1000))):
+        try:
+            tested = json.loads((Path(folder) / choice / "test.json").read_text(encoding="utf-8"))["conditions"]["model"]
+        except (OSError, ValueError, KeyError):
+            return choice
+        if tested == str(Path(model).resolve()):
+            return choice
+    raise VlaError(f"{folder} holds too many tests. Choose another folder with --to")
+
+
+test_folder.__test__ = False  # pytest would take it for a test
 
 
 def scenes_to_show(before: list[Result], after: list[Result], count: int = SHOWN_SCENES) -> list[tuple[int, str]]:
@@ -145,7 +163,7 @@ def _font(size):
     return ImageFont.load_default(size)
 
 
-def _frame(side_color, title, picture, methods, status, summary, other, speeds, now_row, rows):
+def _frame(side_color, title, picture, methods, status, summary, other, speeds, now_row, rows, note):
     """One picture of a GIF. speeds: of the grasp point up to now, in m/s."""
     from PIL import Image, ImageDraw
 
@@ -192,6 +210,7 @@ def _frame(side_color, title, picture, methods, status, summary, other, speeds, 
     draw.line((left, roof, right, roof), fill=LINE)
     draw.text((right, roof + 2), f"{SPEED_AXIS_M_S} m/s", font=_font(11), fill=QUIET, anchor="ra")
     draw.text((right, floor + 3), f"{rows / ROWS_PER_S:.0f} s", font=_font(11), fill=QUIET, anchor="ra")
+    draw.text((left, top + 132), note, font=_font(12), fill=QUIET)
     points = [(left + (right - left) * k / max(rows - 1, 1),
                floor - (floor - roof) * min(speed / SPEED_AXIS_M_S, 1)) for k, speed in enumerate(speeds[:now_row + 1])]
     if len(points) > 1:
@@ -200,7 +219,7 @@ def _frame(side_color, title, picture, methods, status, summary, other, speeds, 
 
 
 def animate(replay, side: Side, color, summary: Summary, other: Summary | None, results: dict, folder, scenes,
-            rows_shown: dict) -> list:
+            rows_shown: dict, note: str = "") -> list:
     """The pictures of one GIF, 15 per second. rows_shown: how long each scene is, the same for both sides."""
     images = []
     for number in scenes:
@@ -222,7 +241,7 @@ def animate(replay, side: Side, color, summary: Summary, other: Summary | None, 
             elif row >= rows_shown[number] - 2 * ROWS_PER_S and not result.done:
                 status = f"Scene {number}   not done in {result.seconds:.0f} s"
             images.append(_frame(color, side.title, replay.draw(moments[at], places[:at + 1], color), side.methods,
-                                 status, summary, other, speeds, at, rows_shown[number]))
+                                 status, summary, other, speeds, at, rows_shown[number], note))
     return images
 
 
@@ -241,8 +260,8 @@ def save_gif(images, file):
                    duration=[(70, 70, 60)[k % 3] for k in range(len(frames))])
 
 
-def make_gifs(sides, tests, folder, scenes):
-    """sides: before and after. tests: their results, in the same order."""
+def make_gifs(sides, tests, folder, scenes, skipped=()):
+    """sides: before and after. tests: their results, in the same order. skipped: scenes that these leave out."""
     from PIL import Image
 
     folder = Path(folder)
@@ -250,10 +269,11 @@ def make_gifs(sides, tests, folder, scenes):
     by_scene = [{result.scene: result for result in results} for results in tests]
     rows = {number: round((min(max(one[number].seconds for one in by_scene), LONGEST_SHOWN_S) + HOLD_S) * ROWS_PER_S)
             for number in scenes}
+    note = f"Without scene{'s' * (len(skipped) > 1)} {', '.join(map(str, skipped))}" if skipped else ""
     replay = Replay()
     try:
         both = [animate(replay, side, COLORS[kind], summary, summaries[0] if kind == "after" else None, results,
-                        folder / side.name, scenes, rows)
+                        folder / (side.folder or side.name), scenes, rows, note)
                 for side, kind, summary, results in zip(sides, COLORS, summaries, by_scene)]
     finally:
         replay.close()
@@ -272,14 +292,33 @@ def make_gifs(sides, tests, folder, scenes):
 # Words
 
 
-def results_text(sides, summaries, scenes, shown) -> str:
+def problem_lines(sides, tests) -> list[str]:
+    """The scenes in which something went wrong, so that good averages don't hide them."""
+    lines = []
+    for side, results in zip(sides, tests):
+        lines.append(f"- **{side.title}:**" + ("" if any(one.misses or not one.done for one in results) else " none"))
+        for one in results:
+            if one.misses or not one.done:
+                end = f"done in {one.seconds:.1f} s" if one.done else f"not done, {one.reason}"
+                lines.append(f"  - Scene {one.scene}: {one.misses} of {one.grasps} grasps missed, {end}")
+    return lines
+
+
+def split(tests, skipped) -> tuple[list, list]:
+    """The results that count, and all of them."""
+    return [[one for one in results if one.scene not in skipped] for results in tests], tests
+
+
+def results_text(sides, tests, scenes, shown, skipped=()) -> str:
     def percent(part):
         return f"{part:.0%}"
 
+    summaries, complete = ([summarize(results) for results in some] for some in split(tests, skipped))
     head = "| Measure | " + " | ".join(side.title for side in sides) + " |"
     rows = [
         ("Scenes done", [f"{one.done} of {one.scenes} ({percent(one.success)})" for one in summaries]),
         ("Success rate, 95% range", [" to ".join(map(percent, one.success_range)) for one in summaries]),
+        ("Scenes done without a missed grasp", [f"{one.clean} of {one.scenes}" for one in summaries]),
         ("Missed grasps", [f"{one.misses} of {one.grasps}" for one in summaries]),
         ("Scenes with a missed grasp", [f"{one.scenes_with_miss}" for one in summaries]),
         ("Jitter: jerk of the gripper, in m/s³", [f"{one.jitter_m_s3:.1f}" for one in summaries]),
@@ -292,8 +331,16 @@ def results_text(sides, summaries, scenes, shown) -> str:
         f"Every answer counts as if it took {THINKING_S} s. What the measures mean: docs/vla-steadiness.md.", "",
         head, "|---" * (len(sides) + 1) + "|",
         *(f"| {name} | " + " | ".join(values) + " |" for name, values in rows), "",
+        *([f"**Left out for every model:** scene {', '.join(map(str, skipped))}. It was chosen after seeing the results, "
+           "which favors the model that failed there. With all scenes:", "",
+           head, "|---" * (len(sides) + 1) + "|",
+           "| Scenes done | " + " | ".join(f"{one.done} of {one.scenes}" for one in complete) + " |",
+           "| Missed grasps | " + " | ".join(f"{one.misses} of {one.grasps}" for one in complete) + " |",
+           "| Jitter, in m/s³ | " + " | ".join(f"{one.jitter_m_s3:.1f}" for one in complete) + " |", ""]
+          if skipped else []),
         "What each one is:", "",
         *(f"- **{side.title}:** `{side.model}`. " + (", ".join(side.methods) or "none of the methods") for side in sides),
+        "", "Scenes with a missed grasp or a task that wasn't done, of all scenes:", "", *problem_lines(sides, tests),
         "", "The GIFs show:", "", *(f"- **Scene {number}:** {why}" for number, why in shown), ""])
 
 
@@ -311,6 +358,8 @@ def main(arguments=None):
                         help=f"how many scenes, from scene {FIRST_TEST_SCENE} (default: %(default)s)")
     parser.add_argument("--gif-scenes", type=int, nargs="+", metavar="SCENE",
                         help="show these scenes (default: one that the change fixed, if any, and a typical one)")
+    parser.add_argument("--skip", type=int, nargs="*", metavar="SCENE", default=[],
+                        help="leave these scenes out of the numbers and the GIFs, for every model. The results say so")
     parser.add_argument("--longest", type=float, default=LONGEST_S, metavar="SECONDS",
                         help="when a task counts as failed (default: %(default)s)")
     parser.add_argument("--device", help="cuda for an NVIDIA graphics card, or cpu (default: the card if there is one)")
@@ -321,13 +370,19 @@ def main(arguments=None):
         return "--scenes must be at least 1"
     if not set(options.gif_scenes or ()) <= set(scenes):
         return f"--gif-scenes must be among the tested ones, {scenes[0]} to {scenes[-1]}"
+    skipped = sorted(set(options.skip) & set(scenes))
+    if len(skipped) == len(scenes):
+        return "--skip leaves no scene"
+    if set(skipped) & set(options.gif_scenes or ()):
+        return "--gif-scenes names a scene that is skipped"
     before, after = find_model(options.before), find_model(options.after)
     if not before:
         return f"There is no tuned model in {options.before}. Name its folder with --before"
     sides = [Side("before", "Before", before, False, used_methods(before, False)),
              Side("before-joined", "Before, with joined answers", before, True, used_methods(before, True))]
     if after:
-        sides.append(Side("after", "After", after, True, used_methods(after, True)))
+        sides.append(Side("after", "After", after, True, used_methods(after, True),
+                          test_folder(options.to, "after", after)))
     else:
         print(f"There is no model in {options.after} yet, so this compares only separate and joined answers of the "
               "old one. Run it again after the new training. It then only tests the new model", flush=True)
@@ -336,19 +391,20 @@ def main(arguments=None):
         settings, tests = load_settings(options.settings), []
         for side in sides:
             print(f"\n{side.title}: {side.model}", flush=True)
-            tests.append(test_model(side.model, folder / side.name, scenes, settings, side.join, THINKING_S,
+            tests.append(test_model(side.model, folder / (side.folder or side.name), scenes, settings, side.join, THINKING_S,
                                     options.longest, options.device, tell=lambda text: print(text, flush=True)))
-        summaries = [summarize(results) for results in tests]
+        counted, _ = split(tests, skipped)
         shown = ([(number, "chosen by hand") for number in options.gif_scenes] if options.gif_scenes
-                 else scenes_to_show(tests[0], tests[-1]))
-        text = results_text(sides, summaries, scenes, shown)
+                 else scenes_to_show(counted[0], counted[-1]))
+        text = results_text(sides, tests, scenes, shown, skipped)
         (folder / "results.md").write_text(text, encoding="utf-8")
         (folder / "results.json").write_text(json.dumps({
-            side.name: {"model": str(side.model), "methods": side.methods, "summary": asdict(summary),
-                        "success_range": summary.success_range, "scenes": [asdict(one) for one in results]}
-            for side, summary, results in zip(sides, summaries, tests)}, indent=1) + "\n", encoding="utf-8")
+            side.name: {"model": str(side.model), "methods": side.methods, "summary": asdict(summarize(some)),
+                        "success_range": summarize(some).success_range, "skipped": skipped,
+                        "summary_with_skipped": asdict(summarize(results)), "scenes": [asdict(one) for one in results]}
+            for side, some, results in zip(sides, counted, tests)}, indent=1) + "\n", encoding="utf-8")
         print(f"\n{text}\nDrawing the GIFs", flush=True)
-        make_gifs((sides[0], sides[-1]), (tests[0], tests[-1]), folder, [number for number, _ in shown])
+        make_gifs((sides[0], sides[-1]), (counted[0], counted[-1]), folder, [number for number, _ in shown], skipped)
     except (VlaError, RobotError, SettingsError, OSError) as error:
         return str(error)
     except KeyboardInterrupt:
