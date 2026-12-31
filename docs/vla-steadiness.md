@@ -9,12 +9,14 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 | Measure | First tuned model | With joined answers | New training, with all four changes |
 |---|---|---|---|
 | Tasks finished | 37 of 40 | 37 of 40 | 38 of 40 |
+| Missed grasps | 5 of 45 | 6 of 46 | 2 of 40 |
 | Jitter | 35.7 m/s³ | 35.6 m/s³ | 28.2 m/s³ |
 | Time per finished task | 9.9 s | 9.6 s | 5.7 s |
 
 - **Jitter** fell by about a fifth. It is still far from the 3.8 m/s³ of a smooth automatic demonstration.
 - **Joined answers alone** changed almost nothing.
 - **The tasks finished** differ by one, which is within chance.
+- **Missed grasps** fell from 5 to 2, both in scene 1012. These are too few to be sure.
 - **Two scenes still fail,** 1012 and 1021. [What still goes wrong](#what-still-goes-wrong) shows why.
 
 This is the model we use for now. A third training with more corrections [didn't improve it](#what-still-goes-wrong).
@@ -144,9 +146,10 @@ We looked at the two scenes that the first steady model didn't finish, 1012 and 
 | Measure | 200 demonstrations, 100 corrections | The same and 100 from farther away |
 |---|---|---|
 | Tasks finished | 38 of 40 | 35 of 40 |
+| Missed grasps | 2 of 40 | 34 of 75 |
 | Jitter | 28.2 m/s³ | 29.2 m/s³ |
 
-It missed 34 of 75 grasps, in 4 scenes in which it tried again and again. The two models disagree about 5 scenes, 4 of them against the third model, which is within chance. So it isn't proven worse, but there is no reason to use it. We don't know why it didn't help. All three models were trained for the same number of steps, so with more sessions, each moment was seen less often.
+Its missed grasps are in 4 scenes, in which it tried again and again. The two models disagree about 5 scenes, 4 of them against the third model, which is within chance. So it isn't proven worse, but there is no reason to use it. We don't know why it didn't help. All three models were trained for the same number of steps, so with more sessions, each moment was seen less often.
 
 ## How it was checked
 
