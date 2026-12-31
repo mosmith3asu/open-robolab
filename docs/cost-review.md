@@ -4,6 +4,8 @@ What the whole arm costs, part by part, and how to bring it down. Prices were re
 
 The full list with shop links is in [`parts.csv`](../hardware/arm-parts/parts.csv).
 
+**A cheaper design is proposed in [A $300 arm](low-cost-arm.md).** Don't order anything until the choice between the two is made.
+
 ## Result
 
 | | Every part bought new | Left to buy, using parts on hand |
@@ -27,7 +29,7 @@ The full list with shop links is in [`parts.csv`](../hardware/arm-parts/parts.cs
 
 ## What to buy first
 
-Only the [shoulder test joint](test-joint.md) needs parts now, about $118. These are needed whichever savings are chosen.
+Only the [shoulder test joint](test-joint.md) needs parts now, about $118. These are needed whichever savings below are chosen, **but the [$300 arm](low-cost-arm.md) drops about $65 of them:** the motor, its driver, the two 6810 bearings and the hubs.
 
 | Part | Cost |
 |---|---|
@@ -39,7 +41,7 @@ Only the [shoulder test joint](test-joint.md) needs parts now, about $118. These
 | Screws in M2, M5 and M8, metal inserts, and grease | $39.59, partly estimated |
 | Angle sensor for the test | $3.50 |
 
-- **The shoulder motor is safe to buy now.** No idea recommended here replaces it. Two were in stock on December 30.
+- **Buy the shoulder motor only if the present design stays.** Two were in stock on December 30.
 - **It isn't urgent.** The longer [23HS30-2804D][n23l] has the same 8 mm shafts at both ends, for $24.31, with 87 in stock. It weighs 1.07 kg, is 20 mm longer, and would need its current limited further.
 - **Hold the rest until the choices below are made,** above all the five small drivers and the J6 motor.
 

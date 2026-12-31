@@ -29,7 +29,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Check the desk layout and redraw its plot: `python hardware/desk-layout/check_desk_layout.py`. Needs `numpy` and `matplotlib`.
 - Check the cameras and redraw their views: `python hardware/cameras/check_cameras.py`. Needs `numpy` and `matplotlib`.
 - Check the supporting hardware and add up the budget: `python hardware/supporting-hardware/check_supporting_hardware.py`. Needs `numpy`.
-- Add up the arm's parts list: `python hardware/arm-parts/check_arm_parts.py`. Check what the cost-saving ideas do to the motors: `python hardware/arm-parts/check_savings.py`, which needs `numpy`.
+- Add up the arm's parts list: `python hardware/arm-parts/check_arm_parts.py`. Check what the cost-saving ideas do to the motors: `python hardware/arm-parts/check_savings.py`, which needs `numpy`. Price and check the proposed $300 arm: `python hardware/arm-parts/check_low_cost_arm.py`, which also needs `numpy`.
 - Draw the full testbed and check the layout tables: `python hardware/testbed-diagram/draw_testbed.py`. Needs `numpy` and `matplotlib`.
 - Check the motor drivers, control board and home switches: `python hardware/driver-choice/check_driver_choice.py`. Needs only Python.
 - Check the shoulder test joint and redraw its section: `python hardware/test-joint/check_test_joint.py`. Needs `numpy` and `matplotlib`.
