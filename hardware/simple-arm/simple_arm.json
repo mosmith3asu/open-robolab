@@ -1,0 +1,19 @@
+{
+  "about": "Sizes of the simplified whole arm, in millimeters and degrees. Explained in docs/simple-arm.md. Joint heights come from joint-layout/layout.json and the shoulder gearbox from test-joint/test_joint.json, so they aren't repeated here. 'from_maker' sizes are from data sheets. Every other size is our choice, to be replaced by the detailed design.",
+  "from_maker": {
+    "nema17": {"side": 42.3, "length": 48, "shaft": 5},
+    "nema23": {"side": 57.3, "length": 56, "shaft": 8},
+    "servo": {"length": 45.2, "width": 24.7, "height": 35}
+  },
+  "servo_shaft_from_end": 10,
+  "base": {"x": [-95, 90], "half_width": 90, "height": 72, "wall": 4, "turntable_side": 102, "turntable_thickness": 8, "turning_plate_radius": 75, "turning_plate_thickness": 8, "saddle_half_depth": 45,
+           "gear_radius": 60, "motor_behind_axis": 67.5},
+  "shoulder": {"far_side_cover": 20, "cover_side": 64, "gap": 2, "stub": 8},
+  "elbow": {"scale_of_shoulder": 0.8, "far_side_cover": 15, "cover_side": 48, "gap": 2, "stub": 8},
+  "upper_arm": {"plate": 12, "plate_half_depth": 34, "crossbar": [72, 83], "crossbar_half_depth": 30, "neck_half_depth": 20, "neck_back": 10, "neck_y": [-27, 50]},
+  "connector": {"diameter": 63, "half_thickness": 8},
+  "forearm": {"plate": 10, "plate_half_depth": 30, "crossbar": [56, 64], "crossbar_half_depth": 30, "roll_flange": [115, 124], "roll_flange_radius": 27, "cup_wall": 4, "cup_top_below_wrist": 24},
+  "wrist": {"horn": 2.5, "yoke_plate": 5, "yoke_half_depth": 12, "tool_servo_from": 17, "tool_servo_wall": 3},
+  "gripper": {"body_height": 40, "half_width": 55, "half_depth": 25, "finger_width": 20, "finger_thickness": 10, "past_grasp": 8, "opening": 80},
+  "limits_deg": {"J3": [-115, 130], "J5": [-103, 103]}
+}
