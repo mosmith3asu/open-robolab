@@ -1,19 +1,35 @@
 {
-  "about": "Sizes of the simplified whole arm, in millimeters and degrees. Explained in docs/simple-arm.md. Joint heights come from joint-layout/layout.json and the shoulder gearbox from test-joint/test_joint.json, so they aren't repeated here. 'from_maker' sizes are from data sheets. Every other size is our choice, to be replaced by the detailed design.",
+  "about": "Sizes of the simplified whole arm, in millimeters and degrees. Explained in docs/simple-arm.md. Joint heights come from joint-layout/layout.json and the shoulder gearbox from test-joint/test_joint.json, so they aren't repeated here. 'from_maker' sizes are from data sheets. Every other size is our choice, to be replaced by the detailed design. Heights called 'above_J2' and so on count from that joint's axis. Front is +x.",
   "from_maker": {
     "nema17": {"side": 42.3, "length": 48, "shaft": 5},
     "nema23": {"side": 57.3, "length": 56, "shaft": 8},
     "servo": {"length": 45.2, "width": 24.7, "height": 35}
   },
   "servo_shaft_from_end": 10,
-  "base": {"x": [-95, 90], "half_width": 90, "height": 72, "wall": 4, "turntable_side": 102, "turntable_thickness": 8, "turning_plate_radius": 75, "turning_plate_thickness": 8, "saddle_half_depth": 45,
-           "gear_radius": 60, "motor_behind_axis": 67.5},
-  "shoulder": {"far_side_cover": 20, "cover_side": 64, "gap": 2, "stub": 8},
-  "elbow": {"scale_of_shoulder": 0.8, "far_side_cover": 15, "cover_side": 48, "gap": 2, "stub": 8},
-  "upper_arm": {"plate": 12, "plate_half_depth": 34, "crossbar": [72, 83], "crossbar_half_depth": 30, "neck_half_depth": 20, "neck_back": 10, "neck_y": [-27, 50]},
-  "connector": {"diameter": 63, "half_thickness": 8},
-  "forearm": {"plate": 10, "plate_half_depth": 30, "crossbar": [56, 64], "crossbar_half_depth": 30, "roll_flange": [115, 124], "roll_flange_radius": 27, "cup_wall": 4, "cup_top_below_wrist": 24},
-  "wrist": {"horn": 2.5, "yoke_plate": 5, "yoke_half_depth": 12, "tool_servo_from": 17, "tool_servo_wall": 3},
-  "gripper": {"body_height": 40, "half_width": 55, "half_depth": 25, "finger_width": 20, "finger_thickness": 10, "past_grasp": 8, "opening": 80},
-  "limits_deg": {"J3": [-115, 130], "J5": [-103, 103]}
+  "wall": 3,
+  "base": {"half_x": 92, "half_y": 90, "height": 72, "turntable_side": 102, "turntable_thickness": 8, "gear_radius": 60, "gear_thickness": 10, "motor_behind_axis": 67.5},
+  "connector": {"diameter": 63, "half_thickness": 8, "bolt_circle": 50, "bolt_hole": 6.4, "pin_hole": 6, "pin_circle": 50},
+  "shoulder": {
+    "inner_width": 180, "gap": 2, "stub": 8,
+    "housing_radius": [[-90, 50], [-74, 69], [74, 69], [90, 50]],
+    "waist": [[80, -41, 50, 70, 18], [94, -30, 42, 69, 16], [108, -24, 38, 69, 14], [126, -24, 38, 69, 14]]
+  },
+  "upper_arm": {
+    "cap_radius": 60, "cap_half_width": 104, "clearance": 3, "plane_above_J2": 91,
+    "sections": [[0, -60, 60, 103.4, 11], [25, -58, 56, 103.4, 11], [45, -54.5, 48, 102.5, 12], [60, -49, 39, 99, 15], [75, -43.5, 33.5, 88, 20], [91, -43, 32.5, 74, 26]]
+  },
+  "elbow": {
+    "scale_of_shoulder": 0.8, "inner_width": 146, "gap": 2, "stub": 8,
+    "housing_radius": [[-73, 40], [-60, 55], [60, 55], [73, 40]],
+    "neck": [[91, -43, 32.5, 74, 26], [100, -43, 32.3, 74, 26], [109, -43, 14, 66, 16], [118, -43, 12, 60, 14], [165, -43, 10, 58, 14]]
+  },
+  "forearm": {
+    "cap_radius": 48, "cap_half_width": 86, "clearance": 3, "plane_above_J3": 74,
+    "sections": [[0, -48, 48, 85.4, 10], [20, -45.5, 44, 85.4, 10], [38, -38, 37, 83, 12], [52, -33, 33, 74, 15], [64, -31.5, 31.5, 56, 20], [74, -31.5, 31.5, 40, 26]],
+    "roll_housing_top": 117
+  },
+  "roll": {"from_above_J3": 119, "sections": [[119, 31.5, 34, 28], [128, 30, 32, 26], [138, 21, 23, 10], [151, 16.4, 19, 4]], "servo_clearance": 0.3},
+  "hand": {"yoke_inner": 20.5, "yoke_outer": 28, "end_radius": 16, "sections": [[19, 15.5, 37.5, 6], [30, 16, 38, 8], [39, 19, 38.5, 14], [51.5, 31, 38.5, 28]], "servo_from": 17},
+  "gripper": {"sections": [[8, 31.5, 31.5, 31], [22, 25.5, 52, 12], [32, 25, 55, 6], [48, 25, 55, 6]], "finger_width": 20, "finger_thickness": 10, "past_grasp": 8, "opening": 80},
+  "limits_deg": {"J3": [-90, 130], "J5": [-100, 100]}
 }

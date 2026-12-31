@@ -17,3 +17,6 @@ outputs/
 recordings/
 # Rebuilt by test_joint_model.py
 hardware/test-joint/*.step
+# Rebuilt by simple_arm_model.py
+hardware/simple-arm/*.step
+hardware/simple-arm/meshes/

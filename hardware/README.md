@@ -14,6 +14,7 @@ CAD sources, print files, wiring and parts lists.
 - [`supporting-hardware/`](supporting-hardware/): the supporting hardware's sizes and positions, the budget, and the script that checks them. Explained in [supporting hardware](../docs/supporting-hardware.md).
 - [`testbed-diagram/`](testbed-diagram/): the script that draws the full testbed from the files above. Shown in [the testbed diagram](../docs/testbed.md).
 - [`test-joint/`](test-joint/): the single shoulder joint to be tested first: its sizes, 3D model, print files and the scripts that check them. Explained in [the shoulder test joint](../docs/test-joint.md).
+- [`simple-arm/`](simple-arm/): the whole arm in its outer shape, with its sizes, 3D model, viewer, simulation model and checks. Explained in [the simplified whole arm](../docs/simple-arm.md).
 - [`cycloidal-gearbox/`](cycloidal-gearbox/): a proposed cycloidal gearbox for the same joint, and the script that compares it with the planetary one. Explained in [the cycloidal gearbox](../docs/cycloidal-gearbox.md).
 - [`gearing-alternatives/`](gearing-alternatives/): split-ring, stepped-planet and rope drives sized for the joints, and the script that compares them with the planned gearing. Explained in [other printed gearing](../docs/gearing-alternatives.md).
 - [`arm-parts/`](arm-parts/): every part of the arm with its price, and the scripts that add them up and check the cost-saving ideas. Explained in [the cost review](../docs/cost-review.md). `low_cost_arm.csv` prices the chosen [$300 arm](../docs/low-cost-arm.md).
