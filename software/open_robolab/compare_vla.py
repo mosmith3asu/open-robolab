@@ -30,7 +30,6 @@ from open_robolab.vla_runner import VlaError
 from open_robolab.vla_test import LONGEST_S, SCENES, THINKING_S, Result, Summary, count_grasps, summarize, test_model
 
 SHOWN_SCENES = 2
-SKIPPED = (1021,)  # The owner chose to leave it out. The first steady model knocks the cylinder off the desk there
 LONGEST_SHOWN_S = 14.0  # per scene
 HOLD_S = 1.0  # at the end of each scene
 WIDTH, HEIGHT, HEAD, PANEL = 720, 460, 48, 150  # in pixels: the picture, the line above it and the numbers below
@@ -341,9 +340,8 @@ def main(arguments=None):
                         help=f"how many scenes, from scene {FIRST_TEST_SCENE} (default: %(default)s)")
     parser.add_argument("--gif-scenes", type=int, nargs="+", metavar="SCENE",
                         help="show these scenes (default: one that the change fixed, if any, and a typical one)")
-    parser.add_argument("--skip", type=int, nargs="*", metavar="SCENE", default=list(SKIPPED),
-                        help="leave these scenes out of the numbers and the GIFs, for every model. Without a number, "
-                             "none (default: %(default)s)")
+    parser.add_argument("--skip", type=int, nargs="*", metavar="SCENE", default=[],
+                        help="leave these scenes out of the numbers and the GIFs, for every model. The results say so")
     parser.add_argument("--longest", type=float, default=LONGEST_S, metavar="SECONDS",
                         help="when a task counts as failed (default: %(default)s)")
     parser.add_argument("--device", help="cuda for an NVIDIA graphics card, or cpu (default: the card if there is one)")
@@ -358,7 +356,7 @@ def main(arguments=None):
     if len(skipped) == len(scenes):
         return "--skip leaves no scene"
     if set(skipped) & set(options.gif_scenes or ()):
-        return "--gif-scenes names a scene that is skipped. Add --skip without a number to show it"
+        return "--gif-scenes names a scene that is skipped"
     before, after = find_model(options.before), find_model(options.after)
     if not before:
         return f"There is no tuned model in {options.before}. Name its folder with --before"
