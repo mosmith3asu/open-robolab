@@ -325,3 +325,36 @@ def test_the_command(monkeypatch, tmp_path, capsys):
     (tmp_path / "outputs/vla-steady/checkpoints/010000/pretrained_model").mkdir(parents=True)
     assert vla_demo.main([RED.command, "--no-browser", "--seconds", "1"]) == 0
     assert "vla-steady" in capsys.readouterr().out  # the steadier model goes first
+
+
+def test_a_published_model_is_downloaded_only_when_there_is_none_here(monkeypatch, tmp_path, capsys):
+    hub = pytest.importorskip("huggingface_hub")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(vla_demo, "VlaRunner", KnowingRunner)
+    monkeypatch.setattr(vla_demo, "PUBLISHED", ("someone/some-model", "abc123"))
+    asked = []
+
+    def fake(name, revision, allow_patterns):
+        asked.append((name, revision))
+        return str(tmp_path / "from-the-hub")
+
+    monkeypatch.setattr(hub, "snapshot_download", fake)
+    short = [RED.command, "--no-browser", "--seconds", "0.5"]
+    assert vla_demo.main(short) == 0
+    assert asked == [("someone/some-model", "abc123")] and "from-the-hub" in capsys.readouterr().out
+    (tmp_path / "outputs/vla/checkpoints/000002/pretrained_model").mkdir(parents=True)
+    assert vla_demo.main(short) == 0
+    assert vla_demo.main([*short, "--model", "another"]) == 0
+    assert len(asked) == 1
+
+
+def test_a_failed_download_is_explained(monkeypatch, tmp_path):
+    hub = pytest.importorskip("huggingface_hub")
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(vla_demo, "PUBLISHED", ("someone/some-model", "abc123"))
+
+    def fail(*_, **__):
+        raise OSError("no internet")
+
+    monkeypatch.setattr(hub, "snapshot_download", fail)
+    assert vla_demo.main([]) == "someone/some-model can't be downloaded: no internet"

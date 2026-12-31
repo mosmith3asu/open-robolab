@@ -16,13 +16,32 @@ from open_robolab.settings import load_settings
 from open_robolab.sim.cameras import SimulatedCameras
 from open_robolab.tasks import FIRST_TEST_SCENE, understand
 from open_robolab.train_vla import newest_model
+from open_robolab.vla_model import MISSING
 from open_robolab.vla_runner import VlaError, VlaRunner, add_model_options
 
 STEADY, MODELS = "outputs/vla-steady", "outputs/vla"  # where docs/vla-steadiness.md and train_vla save them
+# A tuned model to download when there is none here: its name on huggingface.co and the commit, so that everyone
+# gets the same files. None offers no download
+PUBLISHED: tuple[str, str] | None = None
 STOP_WORDS = ("stop", "halt", "wait")
 MOST_ANSWERS = 60  # then give up. The first tuned model needed 17 to 20
 
 UNTUNED = "This model wasn't tuned on this arm, so its motions mean nothing"
+
+
+
+def download(name: str, commit: str) -> str:
+    """The folder with this model from huggingface.co. It is only downloaded the first time. Raises VlaError."""
+    try:
+        from huggingface_hub import snapshot_download
+    except ImportError:
+        raise VlaError(MISSING) from None
+    print(f"There is no tuned model here, so {name} from huggingface.co is used. "
+          "The first time, it is downloaded, about 1.4 GB.", flush=True)
+    try:
+        return snapshot_download(name, revision=commit, allow_patterns=["*.json", "*.jinja", "*.safetensors"])
+    except Exception as error:  # no internet, a full disk, or the model is gone. There is no common kind for these
+        raise VlaError(f"{name} can't be downloaded: {error}") from None
 
 
 class VlaDemo:
@@ -120,6 +139,11 @@ def main(arguments=None):
     if options.command and not understand(options.command)[0]:
         return understand(options.command)[1]
     model = options.model or newest_model(STEADY) or newest_model(MODELS)
+    if not model and PUBLISHED:
+        try:
+            model = download(*PUBLISHED)
+        except VlaError as error:
+            return str(error)
     if not model:
         return (f"There is no tuned model in {MODELS}. Name its folder with --model, or tune one as in "
                 "docs/vla-training.md. Run this from the folder that has outputs in it")
