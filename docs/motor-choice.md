@@ -8,6 +8,17 @@ The choices are in [`drives.json`](../hardware/motor-choice/drives.json). Motor 
 
 > **Changed on 2026-12-30:** the shoulder motor is now the [23HS22-2804D](https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d) ([D-181](decisions.md)), because the 23HE22-2804S is closed at the back. The numbers below are still for the old motor. For the new one, the same calculation gives a margin of 1.6 (1.5 in the cross-check) with heavy masses, 29 to 37 N·m when blocked, and sinking at 4.3 to 6.0° per second without power. It borrows the old motor's torque graph, scaled by holding torque, and its rotor inertia.
 
+> **Also changed on 2026-12-30:** the 17HS08-1004S is closed at the back too, so three joints change ([D-182](decisions.md)). This is calculated, and the space at the wrist isn't checked.
+>
+> | Joint | Motor | Ratio | Margin | Cross-check |
+> |---|---|---|---|---|
+> | J3 Elbow | No change, but it carries more weight | 36:1 | 1.0 | 0.9 |
+> | J4 Forearm roll | 17HS19-2004S1, the spare | 16:1 | 3.0 | 2.2 |
+> | J5 Wrist pitch | 17HS4401 | 16:1, the same gearing as J4 | 2.0 | 1.7 |
+> | J6 Tool roll | 17HS08-1004S, driver without a magnet | 4:1 | 1.9 | 2.2 |
+>
+> The J5 motor's weight is unconfirmed. At 0.22 to 0.30 kg, the change adds 0.2 to 0.3 N·m at the elbow and 0.65 to 0.75 N·m at the shoulder. The shoulder's margin is then 1.5 (1.4 in the cross-check). The elbow reaches the full speed less easily with 0.75 kg, so it needs to slow down a little more.
+
 | Joint | Motor | Gearing | Ratio | Margin | Cross-check |
 |---|---|---|---|---|---|
 | J1 Base turn | [17HS19-2004S1][m19], NEMA-17 | Plain gear pair, 15 and 120 teeth | 8:1 | 1.8 | 1.4 |
@@ -21,7 +32,7 @@ The choices are in [`drives.json`](../hardware/motor-choice/drives.json). Motor 
 
 - **The arm works on 24 V with one NEMA-23.** The elbow is the weakest joint, and misses the target at full load and full speed. See [Elbow](#elbow).
 - **One gear design serves three joints.** J2, J3 and J5 use two 6:1 stages with the same tooth counts. The teeth and widths differ in size.
-- **Still to buy:** one 23HS22-2804D and two 17HS08-1004S. The [motors on hand](../hardware/parts-on-hand.md) cover J1, J3 and J4, with one 17HS19-2004S1 to spare.
+- **Still to buy:** one 23HS22-2804D and one 17HS08-1004S. The [motors on hand](../hardware/parts-on-hand.md) cover J1, J3, J4 and J5, with none to spare.
 
 ## How good the numbers are
 

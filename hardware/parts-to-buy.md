@@ -7,8 +7,8 @@ Candidate purchases, **provisional and not ordered**. Quantities follow the [mot
 | [MKS SERVO42D][d42], **CAN version** | 5 | $11.79 | $58.95 | Driver for the NEMA-17 joints |
 | [MKS SERVO57D][d57], **CAN version** | 1 | $17.69 | $17.69 | Driver for the NEMA-23 shoulder |
 | [23HS22-2804D][n23], NEMA-23 with a rear shaft | 1 | $17.68 | $17.68 | Shoulder motor (J2) |
-| [17HS08-1004S][m08], pancake NEMA-17 | 2 | $7.99 | $15.98 | Wrist motors (J5 and J6) |
-| **Total** | | | **$110.30** | Before shipping, tax and duty |
+| [17HS08-1004S][m08], pancake NEMA-17 | 1 | $7.99 | $7.99 | Tool roll motor (J6) |
+| **Total** | | | **$102.31** | Before shipping, tax and duty |
 
 The 24 V supply is no longer on this list, because one is [on hand](parts-on-hand.md#power-supplies). The section below is for builders who need one.
 
@@ -24,9 +24,9 @@ The 24 V supply is no longer on this list, because one is [on hand](parts-on-han
 | 17HS4401 | Yes, seen in a photo of the one on hand. It sits slightly inside the cover, so check the magnet distance when fitting the driver |
 | 23HS22-2804D | Yes, by its shop page: a rear shaft 8 mm across and 13.5 mm long. The driver then needs spacers, to be measured when both parts arrive |
 | 23HE22-2804S, the first choice | No, as confirmed by the owner. Not used |
-| 17HS08-1004S | Unknown. The shop page and [datasheet][m08d] don't say |
+| 17HS08-1004S | No, as confirmed by the owner. Used only at J6, which is slow enough for its driver to run without a magnet ([driver choice](../docs/driver-choice.md)) |
 
-Ask the seller about the 17HS08-1004S. If the answer is no, choose a different motor or a driver with a separate encoder.
+J5 now uses the 17HS4401 on hand, and J4 the spare 17HS19-2004S1 ([D-182](../docs/decisions.md)). Without a magnet, J6's driver can't notice lost steps. The J6 motor isn't needed for the single-joint test, so it can wait.
 
 ## Drivers
 
@@ -66,5 +66,4 @@ A part on hand can replace one above if it passes every line.
 [manual]: https://manualmachine.com/mks/servo57d/28599338-user-manual
 [n23]: https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d
 [m08]: https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
-[m08d]: https://files.omc-stepperonline.com/17HS08-1004S_Full_Datasheet.pdf
 [install]: https://github-wiki-see.page/m/makerbase-mks/MKS-SERVO42C/wiki/Install-the-motor

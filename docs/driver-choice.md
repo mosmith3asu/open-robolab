@@ -92,7 +92,7 @@ These are rules for F1, to be tested on the single joint.
 
 ## If the motors' rear shafts can't be reached
 
-**The shoulder's 23HE22-2804S is closed at the back,** so the 23HS22-2804D replaces it ([D-181](decisions.md)). The 17HS08-1004S is still open.
+**The shoulder's 23HE22-2804S is closed at the back,** so the 23HS22-2804D replaces it ([D-181](decisions.md)). The 17HS08-1004S is closed too. So J5 uses the 17HS4401, J4 the spare 17HS19-2004S1, and J6 runs without a magnet ([D-182](decisions.md)).
 
 The driver reads a magnet glued to the back end of the motor shaft. The three 17HS19-2004S1 on hand have a reachable one. The maker's drawings of the [23HE22-2804S][n23d] and [17HS08-1004S][m08d] don't show the back, so they don't settle it.
 
