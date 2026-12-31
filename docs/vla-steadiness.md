@@ -33,9 +33,9 @@ You need the same things as for the [training](vla-training.md#before-you-start)
    python -m open_robolab.compare_vla --before outputs/vla --after outputs/vla-steady
    ```
 
-**You can run step 4 first.** Without a new model, it compares the old model with and without [joined answers](#1-joined-answers), which needs no training. Later it only tests the new model.
+**You can run step 4 first.** Without a new model, it compares the old model with and without [joined answers](#1-joined-answers), which needs no training. Later it only tests the new model. A third model works the same way: name it with `--after`, and the tests of the others are kept. The GIFs and tables are replaced, but running the earlier command again brings them back without new tests.
 
-**How long it takes:** the training took 1 hour 41 minutes on an RTX 3080 laptop card with the same number of steps. Step 1 took 24 s per session on a cloud computer with 4 processor cores and no graphics card, so about 2 hours for all 300, and step 2 about 7 s per session, so about 35 minutes. Step 4 wasn't timed on a graphics card.
+**How long it takes:** the training took 1 hour 41 minutes on an RTX 3080 laptop card with the same number of steps. Step 1 took 24 s per session on a cloud computer with 4 processor cores and no graphics card, so by calculation 2 to 3 hours for all 400, and step 2 about 5 to 7 s per session, so 35 to 45 minutes. Step 4 wasn't timed on a graphics card.
 
 ## What you get
 
@@ -106,6 +106,8 @@ A model moves the way its demonstrations do. With the keyboard, a person starts 
 
 The model has only seen grasps that went well, so it doesn't know what to do when it is a little beside the object. 100 more sessions begin there: 8 to 25 mm off, and in about 40% of them with the fingers closed on nothing above the object. They show the way to a good grasp. How the arm got to the wrong place isn't recorded.
 
+**100 more begin farther away,** 30 to 110 mm beside the object and still above it, mostly off toward the middle of the desk. They were added after [two failures](#what-still-goes-wrong) of the first model that was trained with corrections. Whether they help isn't measured yet.
+
 **These mistakes are made up.** The model's own mistakes may look different.
 
 ### 4. A penalty for sudden changes
@@ -122,7 +124,7 @@ During training, the model is scored by how close it comes to the demonstration.
 
 ## What still goes wrong
 
-We looked at the two scenes that the first steady model didn't finish, 1012 and 1021. In both, the gripper moved toward the object, swung back toward the middle of the desk and came down 60 to 70 mm beside it. A finger then hit the object. In two scenes that went well, it came down within 5 mm. The [corrections](#3-corrections-near-the-grasp) begin at most 25 mm beside the object, so they never showed a way back from there.
+We looked at the two scenes that the first steady model didn't finish, 1012 and 1021. In both, the gripper moved toward the object, swung back toward the middle of the desk and came down 60 to 70 mm beside it. A finger then hit the object. In two scenes that went well, it came down within 5 mm. The [corrections](#3-corrections-near-the-grasp) begin at most 25 mm beside the object, so they never showed a way back from there. The corrections from farther away are meant to.
 
 ## How it was checked
 
@@ -132,9 +134,9 @@ pytest software/tests/test_vla_test.py software/tests/test_demonstrations.py
 
 On 2026-12-30 on Linux, on a cloud computer with 4 processor cores and no graphics card, with Python 3.13, LeRobot 0.7.1, PyTorch 2.15 and MuJoCo 4.2.0:
 
-- **Demonstrations:** all 200 whole tasks and 100 corrections succeeded, without pictures. 6 of each were recorded with pictures, and the [session check](session-check.md) found all 12 good.
+- **Demonstrations:** all 200 whole tasks, 100 corrections and 100 corrections from farther away succeeded, without pictures. 6, 6 and 4 of them were recorded with pictures, and the [session check](session-check.md) found all 16 good.
 - **Making the training copy** used up to 1.6 GB of memory and stayed level over 72 sessions. Before 2026-12-30 it grew by about 120 MB per session, and Linux stopped it (*Killed*) at session 86 of 300 on a laptop.
-- **Training with the penalty** ran for 6 steps on these 12 and saved a model.
+- **Training with the penalty** ran for 6 steps on 12 of these and saved a model.
 - **The comparison** ran from start to end with that model, in one scene for 1.5 s. The jump between two answers fell from 41.9 mm to 2.7 mm with joined answers. The jitter hardly changed, 16.8 and 16.6 m/s³. This model can't do a task yet, so it says little about a trained one.
 - **The jitter** of 40 smooth automatic demonstrations was 3.8 m/s³ in the middle, both measured at exact times and with the correction, and 24.7 without it.
 - **The measures** were checked with motions whose result is known, and with a stand-in program that knows where the objects are. The same test gives the same result twice.

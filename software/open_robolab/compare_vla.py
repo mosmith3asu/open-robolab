@@ -44,11 +44,12 @@ COLORS = {"before": (190, 84, 32), "after": (20, 112, 140)}
 class Side:
     """One of the tested combinations of a model and a way to run it."""
 
-    name: str  # also its folder
+    name: str
     title: str
     model: Path
     join: bool
     methods: tuple[str, ...]
+    folder: str = ""  # for its tests, if not its name
 
 
 def used_methods(model, join) -> tuple[str, ...]:
@@ -63,6 +64,8 @@ def used_methods(model, join) -> tuple[str, ...]:
         methods.append(f"{shown['whole_tasks']} smooth demonstrations")
     if shown.get("corrections"):
         methods.append(f"{shown['corrections']} corrections near the grasp")
+    if shown.get("wide_corrections"):
+        methods.append(f"{shown['wide_corrections']} corrections from farther away")
     if record.get("jerk_penalty"):
         methods.append("Jerk penalty in training")
     return tuple(methods)
@@ -72,6 +75,21 @@ def find_model(name) -> Path | None:
     """The model in this folder: either the model itself, or the newest one of a training run."""
     folder = Path(name)
     return folder if (folder / "config.json").exists() else newest_model(folder)
+
+
+def test_folder(folder, name, model) -> str:
+    """Where the tests of `model` go. If another model was tested as `name` before, it keeps its tests."""
+    for choice in (name, *(f"{name}-{number}" for number in range(2, 1000))):
+        try:
+            tested = json.loads((Path(folder) / choice / "test.json").read_text(encoding="utf-8"))["conditions"]["model"]
+        except (OSError, ValueError, KeyError):
+            return choice
+        if tested == str(Path(model).resolve()):
+            return choice
+    raise VlaError(f"{folder} holds too many tests. Choose another folder with --to")
+
+
+test_folder.__test__ = False  # pytest would take it for a test
 
 
 def scenes_to_show(before: list[Result], after: list[Result], count: int = SHOWN_SCENES) -> list[tuple[int, str]]:
@@ -255,7 +273,7 @@ def make_gifs(sides, tests, folder, scenes, skipped=()):
     replay = Replay()
     try:
         both = [animate(replay, side, COLORS[kind], summary, summaries[0] if kind == "after" else None, results,
-                        folder / side.name, scenes, rows, note)
+                        folder / (side.folder or side.name), scenes, rows, note)
                 for side, kind, summary, results in zip(sides, COLORS, summaries, by_scene)]
     finally:
         replay.close()
@@ -363,7 +381,8 @@ def main(arguments=None):
     sides = [Side("before", "Before", before, False, used_methods(before, False)),
              Side("before-joined", "Before, with joined answers", before, True, used_methods(before, True))]
     if after:
-        sides.append(Side("after", "After", after, True, used_methods(after, True)))
+        sides.append(Side("after", "After", after, True, used_methods(after, True),
+                          test_folder(options.to, "after", after)))
     else:
         print(f"There is no model in {options.after} yet, so this compares only separate and joined answers of the "
               "old one. Run it again after the new training. It then only tests the new model", flush=True)
@@ -372,7 +391,7 @@ def main(arguments=None):
         settings, tests = load_settings(options.settings), []
         for side in sides:
             print(f"\n{side.title}: {side.model}", flush=True)
-            tests.append(test_model(side.model, folder / side.name, scenes, settings, side.join, THINKING_S,
+            tests.append(test_model(side.model, folder / (side.folder or side.name), scenes, settings, side.join, THINKING_S,
                                     options.longest, options.device, tell=lambda text: print(text, flush=True)))
         counted, _ = split(tests, skipped)
         shown = ([(number, "chosen by hand") for number in options.gif_scenes] if options.gif_scenes

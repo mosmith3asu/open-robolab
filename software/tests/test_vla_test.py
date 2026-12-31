@@ -181,5 +181,8 @@ def test_the_comparison_makes_everything(tmp_path, knowing):
             assert gif.n_frames > 30 and 60 <= gif.info["duration"] <= 70
     assert "| Scenes done without a missed grasp |" in (folder / "results.md").read_text(encoding="utf-8")
     assert "among the tested ones" in compare_vla.main([*arguments, "--gif-scenes", "3"])
+    another = make_run(tmp_path / "another", {})
+    assert compare_vla.test_folder(folder, "after", find_model(tmp_path / "steady")) == "after"  # its tests are reused
+    assert compare_vla.test_folder(folder, "after", another) == "after-2"
     assert "no scene" in compare_vla.main([*arguments, "--skip", "1000"])
     assert "no tuned model" in compare_vla.main(["--before", str(tmp_path / "none")])
