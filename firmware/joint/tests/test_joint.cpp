@@ -1,11 +1,11 @@
-// Tests of the joint logic against a simulated driver. Run them with run_tests.py.
+// Tests of the joint logic against a simulated joint. Run them with run_tests.py.
 #include <cstdio>
-#include <cstring>
 #include <functional>
+#include <memory>
 #include <string>
 
 #include "console.h"
-#include "fake_driver.h"
+#include "fake_joint.h"
 
 static int failures = 0;
 static const char* current_test = "";
@@ -17,398 +17,411 @@ static const char* current_test = "";
         }                                                                                     \
     } while (0)
 
-struct Bench : Board {  // the joint, its driver and the wires between them
-    FakeDriver driver;
+static constexpr double LARGEST_CHANGE = 1.76 / 0.125 * UPDATE_S + 0.025;  // rad/s, plus the rounding to whole steps
+
+struct Bench : Board {  // the firmware's logic and a simulated joint
+    FakeJoint real;
     JointConfig config;
     Calibration saved;
     std::string said;
-    Joint joint;
-    Console console;
-    int sent = 0;
-    int drop_every = 0;       // lose each n-th message
-    bool corrupt = false;
-    double fastest = 0;       // rad/s, of the real joint
+    std::unique_ptr<Joint> joint;
+    std::unique_ptr<Console> console;
+    bool stepped = false;
     double lowest = 100, highest = -100;
 
-    explicit Bench(JointConfig settings = {}, Calibration calibration = {})
-        : config(settings), joint(settings, *this, calibration), console(joint, *this, settings) {
-        driver.joint = settings;
-        driver.restart();
+    explicit Bench(JointConfig settings = {}, Calibration calibration = {}) : config(settings) {
+        real.built = settings;
+        start(calibration);
     }
-    void send(const mks::Frame& frame) override {
-        sent++;
-        if (drop_every && sent % drop_every == 0) return;
-        for (mks::Frame reply : driver.take(frame)) {
-            if (corrupt) reply.data[1] ^= 0x10;
-            console.show(reply);
-            joint.receive(reply);
-        }
+    void start(Calibration calibration) {  // the control board starts
+        joint = std::make_unique<Joint>(config, *this, calibration);
+        console = std::make_unique<Console>(*joint, *this, config);
+    }
+    void enable_driver(bool on) override { real.enable(on); }
+    void free_windings(bool on) override { real.short_windings(!on); }
+    void step(const Steps& steps) override {
+        real.step(steps);
+        stepped = true;
     }
     void save(const Calibration& calibration) override { saved = calibration; }
     void say(const char* text) override { said += std::string(text) + "\n"; }
-    bool set_bus_rate(uint32_t) override { return true; }
-    int output_counts() override { return int(std::lround((driver.true_rad + 4) * 4096 / 6.283185307)) % 4096; }
     void hang() override {}
 
     void run(double seconds, const std::function<void(double)>& each = nullptr) {
         for (int i = 0; i < std::lround(seconds * UPDATE_RATE_HZ); i++) {
             if (each) each(i * double(UPDATE_S));
-            joint.update();
-            for (int k = 0; k < 5; k++) {
-                const double before = driver.true_rad;
-                driver.step(0.001);
-                fastest = std::max(fastest, std::fabs(driver.true_rad - before) / 0.001);
-                lowest = std::min(lowest, driver.true_rad);
-                highest = std::max(highest, driver.true_rad);
-            }
+            stepped = false;
+            joint->update(real.read());
+            if (!stepped) real.step(Steps{});
+            lowest = std::min(lowest, real.true_rad);
+            highest = std::max(highest, real.true_rad);
         }
     }
     void type(const char* line) {
-        while (*line) console.take(*line++);
-        console.take('\n');
+        while (*line) console->take(*line++);
+        console->take('\n');
     }
     bool heard(const char* text) const { return said.find(text) != std::string::npos; }
+    State state() const { return joint->state(); }
     void switch_on() {
-        run(0.2);
-        CHECK(!joint.switch_on());
+        run(0.1);
+        CHECK(!joint->switch_on());
         run(0.3);
-        CHECK(joint.state() == State::ON);
+        CHECK(state() == State::ON);
+    }
+    void start_homing() {
+        switch_on();
+        CHECK(!joint->set_limits(config.min_rad, config.max_rad));
+        CHECK(!joint->home());
     }
     void make_ready() {
-        switch_on();
-        CHECK(!joint.set_limits(config.min_rad, config.max_rad));
-        CHECK(!joint.home());
+        start_homing();
         run(40);
-        CHECK(joint.state() == State::READY);
-        fastest = 0;
+        CHECK(state() == State::READY);
+        real.fastest = real.fastest_change = 0;
+    }
+    void go(float goal_rad) {
+        CHECK(!joint->target(goal_rad, 0));
+        run(5);
+        CHECK(std::fabs(joint->position_rad() - goal_rad) < 1e-4);
     }
 };
 
-static void messages_match_the_manual() {
-    // Examples printed in the maker's CAN manual V1.0.5
-    const auto same = [](const mks::Frame& frame, std::initializer_list<uint8_t> bytes) {
-        return frame.length == bytes.size() && !memcmp(frame.data, bytes.begin(), bytes.size());
-    };
-    CHECK(same(mks::move_to(1, 0x4000, 600, 2), {0xF5, 0x02, 0x58, 0x02, 0x00, 0x40, 0x00, 0x92}));
-    CHECK(same(mks::stop(1, 4), {0xF5, 0, 0, 4, 0, 0, 0, 0xFA}));
-    CHECK(same(mks::set_work_mode(1), {0x82, 5, 0x88}));
-    CHECK(same(mks::set_current(1, 800), {0x83, 0x03, 0x20, 0xA7}));
-    CHECK(same(mks::move_to(1, -1, 1, 0), {0xF5, 0, 1, 0, 0xFF, 0xFF, 0xFF, 0xF4}));
-    mks::Frame reply;
-    reply.id = 1;
-    reply.length = 8;
-    const uint8_t minus_two[] = {0x31, 0xFF, 0xFF, 0xFF, 0xFF, 0xFF, 0xFE};
-    CHECK(mks::read_reply(mks::message(1, minus_two, 7), 1).value == -2);
-    CHECK(!mks::read_reply(mks::message(2, minus_two, 7), 1).valid);
-}
-
-static void switching_on_sets_up_the_driver() {
-    Bench bench;
-    CHECK(bench.joint.switch_on() != nullptr);  // nothing heard from the driver yet
-    bench.switch_on();
-    CHECK(!bench.driver.protection);
-    CHECK(bench.driver.enabled);
-    const double before = bench.driver.true_rad;
-    bench.run(2);
-    CHECK(std::fabs(bench.driver.true_rad - before) < 1e-4);
-    CHECK(!bench.joint.position_known());
-    CHECK(bench.joint.target(0, 0) != nullptr);
-    CHECK(bench.joint.home() != nullptr);  // no limits yet
-}
-
-static void a_refused_setting_is_a_fault() {
-    for (uint8_t code : {0x82, 0x83, 0x84, 0x88, 0x8C, 0xF3}) {
-        Bench bench;
-        bench.driver.refuses = code;
-        bench.run(0.2);
-        bench.joint.switch_on();
-        bench.run(3);
-        CHECK(bench.joint.state() == State::FAULT);
-        CHECK(!bench.driver.enabled);
+static void pulses_add_up_and_are_even() {
+    double at = 0.3;
+    long total = 0;
+    int direction = 1;
+    double last_us = 0, shortest = 1e9, longest = 0;
+    for (int update = 0; update < 400; update++) {  // 2.37 steps an update
+        Steps steps;
+        CHECK(make_steps(at, at + 2.37, direction, steps));
+        at += 2.37;
+        total += steps.count * steps.direction;
+        for (int i = 0; i < steps.count; i++) {
+            const double now_us = update * double(UPDATE_US) + steps.start_us[i];
+            if (last_us > 0) {
+                shortest = std::min(shortest, now_us - last_us);
+                longest = std::max(longest, now_us - last_us);
+            }
+            last_us = now_us;
+        }
     }
+    CHECK(total == std::lround(std::floor(at + 0.5)));
+    CHECK(longest - shortest < 30);  // of about 2110 us
+    Steps back;
+    CHECK(make_steps(10, 5, 1, back) && back.direction == -1 && back.count == 5);
+    CHECK(back.start_us[0] >= TURN_AROUND_US);
+    CHECK(!make_steps(0, 500, 1, back) && back.count == 0);
+}
+
+static void switching_on_holds_still() {
+    Bench bench;
+    bench.run(0.1);
+    CHECK(!bench.real.motor_on && bench.real.shorted);
+    bench.switch_on();
+    CHECK(bench.real.motor_on && !bench.real.shorted && !bench.real.enabled_while_shorted);
+    const double before = bench.real.true_rad;
+    bench.run(2);
+    CHECK(bench.real.true_rad == before);
+    CHECK(!bench.joint->position_known());
+    CHECK(bench.joint->target(0, 0) != nullptr);
+    CHECK(bench.joint->home() != nullptr);  // no limits yet
 }
 
 static void homing_finds_the_angle_from_anywhere() {
-    for (int direction : {1, -1}) for (int side : {1, -1}) for (double edge : {0.0, 0.3}) {
+    for (int direction : {1, -1}) for (int side : {1, -1}) for (int sensor : {1, -1}) for (double edge : {0.0, 0.3}) {
         JointConfig config;
         config.direction = direction;
         config.pressed_side = side;
+        config.output_direction = sensor;
         config.edge_rad = float(edge);
         for (double start : {-1.9, -0.2, -0.001, 0.0, 0.02, 0.31, 1.9}) {
             Bench bench(config);
-            bench.driver.true_rad = start;
-            bench.driver.restart();
+            bench.real.true_rad = start;
             bench.make_ready();
-            CHECK(std::fabs(bench.joint.position_rad() - bench.driver.true_rad) < 0.002);
-            CHECK(!bench.joint.calibration().valid);
+            CHECK(std::fabs(bench.joint->position_rad() - bench.real.true_rad) < 0.0005);
+            CHECK(!bench.real.bad_pulses);
+            CHECK(!bench.joint->calibration().valid);
         }
     }
 }
 
-static void calibration_makes_homing_exact() {
+static void calibration_corrects_the_edge() {
     Bench first;
-    first.driver.joint.edge_rad = 0.05f;  // the switch isn't quite where the firmware thinks
+    first.real.built.edge_rad = 0.05f;  // the switch isn't quite where the firmware thinks
     first.make_ready();
     // Turn the joint to its real zero, as a person would with the alignment mark
-    first.joint.target(float(first.joint.position_rad() - first.driver.true_rad), 0);
-    first.run(3);
-    const double mark = first.driver.true_rad;
-    CHECK(std::fabs(mark) < 0.001);
-    CHECK(!first.joint.zero_here(first.output_counts()));
-    CHECK(first.saved.valid);
-    CHECK(std::fabs(first.saved.edge_rad - 0.05) < 0.002);
+    first.go(float(first.joint->position_rad() - first.real.true_rad));
+    CHECK(std::fabs(first.real.true_rad) < 0.0005);
+    CHECK(!first.joint->zero_here());
+    CHECK(first.saved.valid && std::fabs(first.saved.edge_rad - 0.05) < 0.0005);
+    CHECK(std::fabs(first.joint->output_rad()) < 0.001);
 
-    for (double moved_edge : {-0.03, 0.0, 0.03}) {  // the switch may be off by up to 0.04 rad
-        for (double start : {-1.5, 0.2, 1.2}) {
-            Bench again({}, first.saved);
-            again.driver.joint.edge_rad = float(0.05 + moved_edge);
-            again.driver.true_rad = start;
-            again.driver.restart();
-            again.make_ready();
-            CHECK(std::fabs(again.joint.position_rad() - (again.driver.true_rad - mark)) < 1e-4);
-            CHECK(std::fabs(again.joint.edge_error_rad() - moved_edge) < 0.003);
-        }
-    }
-    Bench wrong({}, first.saved);
-    wrong.driver.joint.edge_rad = 0.05f + 0.08f;  // half a motor turn off
-    wrong.switch_on();
-    wrong.joint.set_limits(-1.9f, 1.9f);
-    wrong.joint.home();
-    wrong.run(40);
-    CHECK(wrong.joint.state() == State::FAULT);
+    Bench again({}, first.saved);
+    again.real.built.edge_rad = 0.05f;
+    again.make_ready();
+    CHECK(std::fabs(again.joint->position_rad() - again.real.true_rad) < 0.0005);
+    CHECK(std::isnan(again.joint->edge_shift_rad()));  // nothing to compare the first homing with
+    again.real.built.edge_rad = 0.052f;                // the switch moves a little
+    CHECK(!again.joint->home());
+    again.run(30);
+    CHECK(std::fabs(again.joint->edge_shift_rad() - 0.002) < 0.0005);
 }
 
 static void homing_gives_up_safely() {
-    Bench old;
-    old.driver.answers_raw = false;
-    old.switch_on();
-    old.joint.set_limits(-1.9f, 1.9f);
-    old.joint.home();
-    old.run(40);
-    CHECK(old.joint.state() == State::FAULT && old.heard("V1.0.6"));
-
-    Bench broken;  // a switch that never changes
-    broken.driver.joint.edge_rad = 9;
-    broken.driver.wall_above = 1.95;
-    broken.switch_on();
-    broken.joint.set_limits(-1.9f, 1.9f);
-    broken.joint.home();
-    broken.run(40);
-    CHECK(broken.joint.state() == State::FAULT);
-    CHECK(broken.driver.enabled);  // it still holds
+    for (bool sensor : {true, false}) {  // a broken switch: the joint runs into its hard stop
+        Bench bench;
+        bench.real.sensor = sensor;
+        bench.real.built.edge_rad = 9;
+        bench.real.wall_above = 2.0;
+        bench.start_homing();
+        bench.run(40);
+        CHECK(bench.state() == (sensor ? State::ON : State::FAULT));
+        CHECK(bench.joint->lost_steps() == sensor);
+        CHECK(bench.real.motor_on);  // it still holds
+        CHECK(!bench.joint->position_known());
+    }
+    Bench wrong;  // the motor turns the other way than config.h says
+    wrong.real.built.direction = -1;
+    wrong.start_homing();
+    const double before = wrong.real.true_rad;
+    wrong.run(5);
+    CHECK(wrong.state() == State::ON && std::fabs(wrong.real.true_rad - before) < 0.1);
 }
 
 static void moves_reach_the_target_and_stop() {
     Bench bench;
     bench.make_ready();
     for (float goal : {1.9f, -1.9f, 0.0f, 0.001f, 0.5f}) {
-        CHECK(!bench.joint.target(goal, 0));
-        bench.lowest = bench.highest = bench.driver.true_rad;
-        const double start = bench.driver.true_rad;
-        bench.run(4);
-        CHECK(std::fabs(bench.joint.position_rad() - goal) < 0.0005);
-        CHECK(std::fabs(bench.driver.true_rad - goal) < 0.002);
-        CHECK(bench.highest < std::max(start, double(goal)) + 0.002);  // never past it
-        CHECK(bench.lowest > std::min(start, double(goal)) - 0.002);
+        const double start = bench.real.true_rad;
+        bench.lowest = bench.highest = start;
+        bench.go(goal);
+        CHECK(std::fabs(bench.real.true_rad - goal) < 0.0005);
+        CHECK(bench.highest < std::max(start, double(goal)) + 0.0005);  // never past it
+        CHECK(bench.lowest > std::min(start, double(goal)) - 0.0005);
     }
-    CHECK(bench.fastest < 1.76 * 1.1 && bench.fastest > 1.76 * 0.9);
-    CHECK(bench.joint.refused_moves() == 0);
+    CHECK(bench.real.fastest < 1.78 && bench.real.fastest > 1.74);
+    CHECK(bench.real.fastest_change < LARGEST_CHANGE);
+    CHECK(!bench.joint->set_speed(0.3f));
+    bench.real.fastest = 0;
+    bench.joint->target(-1.0f, 0);
+    bench.run(8);
+    CHECK(bench.real.fastest < 0.32 && std::fabs(bench.real.true_rad + 1) < 0.0005);
+    CHECK(bench.joint->set_speed(5) != nullptr && bench.joint->set_speed(NAN) != nullptr);
 }
 
 static void a_stream_of_targets_is_followed_closely() {
     Bench bench;
     bench.make_ready();
-    bench.joint.target(0, 0);
-    bench.run(3);
+    bench.go(0);
     double worst = 0, before = 0;
-    const double size = 0.8, rate = 2.0;  // 1.6 rad/s at the middle
     bench.run(9, [&](double t) {
-        const double start = std::min(t / 3, 1.0);  // fade in
-        const double goal = size * start * start * (3 - 2 * start) * std::sin(rate * t);
-        const double speed = t == 0 ? 0 : (goal - before) / UPDATE_S;
+        if (t > 0) worst = std::max(worst, std::fabs(bench.real.true_rad - before));
+        const double fade = std::min(t / 3, 1.0);
+        const double goal = 0.8 * fade * fade * (3 - 2 * fade) * std::sin(2.0 * t);  // up to 1.6 rad/s
+        CHECK(!bench.joint->target(float(goal), float((goal - before) / UPDATE_S)));
         before = goal;
-        CHECK(!bench.joint.target(float(goal), float(std::clamp(speed, -1.76, 1.76))));
-        worst = std::max(worst, std::fabs(bench.driver.true_rad - goal));
     });
     printf("  largest distance to a moving target: %.4f rad\n", worst);
-    CHECK(worst < 0.01);
-    CHECK(!bench.joint.blocked());
+    CHECK(worst < 0.002);
+    CHECK(bench.real.fastest_change < LARGEST_CHANGE);
+    CHECK(bench.state() == State::READY);
+}
+
+static void the_steps_never_jump() {
+    // Whatever the computer sends, the motor must be able to follow, or it slips unnoticed
+    Bench bench;
+    bench.make_ready();
+    bench.go(0);
+    unsigned dice = 1;
+    bench.run(60, [&](double) {
+        dice = dice * 1103515245 + 12345;
+        const float a = float((dice >> 16) % 1000) / 500 - 1;
+        dice = dice * 1103515245 + 12345;
+        const float b = float((dice >> 16) % 1000) / 500 - 1;
+        if ((dice >> 8) % 3 == 0) CHECK(!bench.joint->target(1.92f * a, 1.76f * b));
+    });
+    CHECK(bench.real.fastest_change < LARGEST_CHANGE);
+    CHECK(bench.real.fastest < 1.78);
+    CHECK(bench.lowest > -1.921 && bench.highest < 1.921);
+    CHECK(!bench.real.bad_pulses);
 }
 
 static void bad_targets_are_refused_whole() {
     Bench bench;
     bench.make_ready();
-    bench.joint.target(0.5f, 0);
-    bench.run(3);
-    for (float position : {1.93f, -1.93f, NAN, INFINITY}) CHECK(bench.joint.target(position, 0) != nullptr);
-    CHECK(bench.joint.target(0, 1.8f) != nullptr);
-    CHECK(bench.joint.target(0, NAN) != nullptr);
+    bench.go(0.5f);
+    for (float position : {1.93f, -1.93f, NAN, INFINITY}) CHECK(bench.joint->target(position, 0) != nullptr);
+    CHECK(bench.joint->target(0, 1.8f) != nullptr);
+    CHECK(bench.joint->target(0, NAN) != nullptr);
     bench.run(1);
-    CHECK(std::fabs(bench.joint.position_rad() - 0.5) < 0.001);
-    CHECK(bench.joint.set_limits(-1, 1) != nullptr);  // not while ready
+    CHECK(std::fabs(bench.real.true_rad - 0.5) < 0.0005);
+    CHECK(bench.joint->set_limits(-1, 1) != nullptr);  // not while ready
 
     Bench narrow;
-    narrow.run(0.2);
-    CHECK(narrow.joint.set_limits(-2, 1) != nullptr);
-    CHECK(narrow.joint.set_limits(1, -1) != nullptr);
-    CHECK(narrow.joint.set_limits(NAN, 1) != nullptr);
+    narrow.run(0.1);
+    CHECK(narrow.joint->set_limits(-2, 1) != nullptr);
+    CHECK(narrow.joint->set_limits(1, -1) != nullptr);
+    CHECK(narrow.joint->set_limits(NAN, 1) != nullptr);
     narrow.switch_on();
-    CHECK(!narrow.joint.set_limits(-0.35f, 1.745f));
-    narrow.joint.home();
+    CHECK(!narrow.joint->set_limits(0.35f, 1.745f));  // the switch's edge is outside
+    narrow.joint->home();
     narrow.run(30);
-    CHECK(narrow.joint.target(-0.36f, 0) != nullptr);
-    CHECK(!narrow.joint.target(-0.35f, 0));
+    CHECK(narrow.state() == State::READY);
+    CHECK(narrow.joint->target(0.34f, 0) != nullptr);
+    narrow.go(0.35f);
 }
 
 static void silence_from_the_computer_ends_at_the_last_target() {
-    Bench bench;
-    bench.make_ready();
-    bench.joint.target(-1, 0);
-    bench.run(4);
-    float goal = -1;
-    bench.run(1, [&](double) { bench.joint.target(goal += 1.7f * UPDATE_S, 1.7f); });
-    bench.highest = -100;
-    bench.run(2);  // nothing more arrives
-    printf("  passed the last target by %.4f rad after silence\n", bench.highest - goal);
-    CHECK(bench.highest < goal + 0.04);  // it can't stop at once from 1.7 rad/s
-    CHECK(std::fabs(bench.joint.position_rad() - goal) < 0.0005);
-    CHECK(bench.joint.state() == State::READY);
-}
-
-static void a_silent_driver_is_a_fault() {
-    Bench bench;
-    bench.make_ready();
-    bench.joint.target(1.5f, 0);
-    bench.run(0.5);
-    bench.driver.connected = false;
-    int updates = 0;
-    while (bench.joint.state() != State::FAULT && updates < 100) {
-        bench.run(UPDATE_S);
-        updates++;
+    for (float goal_end : {0.7f, 1.92f}) {  // in the open, and at a position limit
+        Bench bench;
+        bench.make_ready();
+        bench.go(-1);
+        float goal = -1;
+        bench.run((goal_end + 1) / 1.7, [&](double) {
+            goal = std::min(goal + 1.7f * UPDATE_S, goal_end);
+            bench.joint->target(goal, 1.7f);
+        });
+        bench.highest = -100;
+        bench.run(2);  // nothing more arrives
+        printf("  passed the last target by %.4f rad after silence\n", bench.highest - goal);
+        CHECK(bench.highest < goal + 0.12 && bench.highest < 1.921);
+        CHECK(std::fabs(bench.real.true_rad - goal) < 0.0005);
+        CHECK(bench.real.fastest_change < LARGEST_CHANGE);
+        CHECK(bench.state() == State::READY);
     }
-    CHECK(updates <= 4);
-    const double there = bench.driver.true_rad;
-    bench.run(1);
-    CHECK(bench.driver.true_rad - there < 1.76 * 0.05 + 0.01);  // at most the look-ahead
-    CHECK(!bench.joint.position_known());
-    bench.driver.connected = true;
-    const double here = bench.driver.true_rad;
-    bench.run(1);
-    CHECK(std::fabs(bench.driver.true_rad - here) < 1e-4);  // doesn't start again by itself
-    CHECK(bench.driver.enabled);
-    CHECK(bench.joint.target(0, 0) != nullptr);
-    CHECK(!bench.joint.clear_fault());
-    bench.run(0.5);
-    CHECK(bench.joint.state() == State::OFF && !bench.driver.enabled);
-    bench.make_ready();
 }
 
-static void lost_and_damaged_messages() {
+static void lost_steps_stop_the_joint() {
     Bench bench;
-    bench.drop_every = 7;
+    bench.real.slack_rad = 0.014;  // 0.8 degrees, twice what is expected
     bench.make_ready();
-    bench.joint.target(-1, 0);
-    bench.run(4);
-    CHECK(std::fabs(bench.driver.true_rad + 1) < 0.002);
-    bench.drop_every = 0;
-    bench.corrupt = true;
-    bench.run(0.1);
-    CHECK(bench.joint.state() == State::FAULT && bench.joint.bad_frames() > 0);
-}
-
-static void a_blocked_joint_holds_and_waits() {
-    Bench bench;
-    bench.make_ready();
-    bench.joint.target(-1, 0);
-    bench.run(4);
-    bench.driver.wall_above = 0.2;
-    bench.joint.target(1, 0);
-    bench.run(1.0);
-    CHECK(!bench.joint.blocked());
-    bench.run(0.8);
-    CHECK(bench.joint.blocked());
-    CHECK(bench.joint.state() == State::READY && bench.driver.enabled);
-    CHECK(std::fabs(bench.joint.planned_rad() - bench.driver.true_rad) < 0.002);  // stopped pushing
-    CHECK(bench.joint.target(0, 0) != nullptr);
-    bench.driver.wall_above = 10;
+    bench.go(-1);
+    CHECK(!bench.joint->lost_steps());
+    bench.real.wall_above = 0.2;
+    bench.joint->target(1, 0);
     bench.run(2);
-    CHECK(std::fabs(bench.driver.true_rad - 0.2) < 0.002);  // stays when the way is free again
-    CHECK(!bench.joint.resume());
-    CHECK(!bench.joint.target(1, 0));
-    bench.run(3);
-    CHECK(std::fabs(bench.driver.true_rad - 1) < 0.002);
-
-    Bench homing;
-    homing.driver.true_rad = -1;
-    homing.driver.wall_above = -0.5;
-    homing.driver.restart();
-    homing.switch_on();
-    homing.joint.set_limits(-1.9f, 1.9f);
-    homing.joint.home();
-    homing.run(10);
-    CHECK(homing.joint.state() == State::FAULT && homing.driver.enabled);
+    CHECK(bench.joint->lost_steps() && bench.state() == State::ON);
+    CHECK(bench.real.motor_on);
+    CHECK(bench.joint->target(0, 0) != nullptr);
+    CHECK(!bench.joint->position_known());
+    const long steps = bench.real.steps;
+    bench.real.wall_above = 10;
+    bench.run(2);
+    CHECK(bench.real.steps == steps);  // stays when the way is free again
+    CHECK(!bench.joint->home());
+    bench.run(30);
+    CHECK(bench.state() == State::READY && !bench.joint->lost_steps());
+    bench.go(1);
+    CHECK(std::fabs(bench.real.true_rad - 1) < 0.0005);
 }
 
-static void a_released_or_restarted_driver_is_a_fault() {
-    Bench released;
-    released.make_ready();
-    released.driver.released = true;
-    released.run(0.3);
-    CHECK(released.joint.state() == State::FAULT);
+static void without_the_sensor_lost_steps_go_unnoticed() {
+    // This is how the arm's joints will be. Only the next homing shows it
+    for (bool fitted : {false, true}) {
+        Bench bench;
+        bench.real.sensor = fitted;
+        bench.make_ready();
+        CHECK(!bench.joint->set_watch(false));
+        bench.go(-1);
+        bench.real.wall_above = 0.2;
+        bench.joint->target(1, 0);
+        bench.run(3);
+        CHECK(bench.state() == State::READY && !bench.joint->lost_steps());
+        CHECK(std::fabs(bench.joint->position_rad() - bench.real.true_rad) > 0.7);  // wrong, and it doesn't know
+        bench.real.wall_above = 10;
+        CHECK(!bench.joint->home());
+        bench.run(40);
+        CHECK(std::fabs(bench.joint->position_rad() - bench.real.true_rad) < 0.0005);
+        CHECK(std::fabs(bench.joint->edge_shift_rad()) > 0.7);
+    }
+}
 
-    Bench restarted;
-    restarted.make_ready();
-    restarted.joint.target(1.5f, 0);
-    restarted.run(3);
-    restarted.driver.restart();
-    restarted.run(0.05);
-    CHECK(restarted.joint.state() == State::FAULT);
+static void a_silent_sensor_is_a_fault() {
+    Bench bench;
+    bench.make_ready();
+    bench.joint->target(-1, 0);
+    bench.run(0.5);
+    bench.real.sensor = false;
+    bench.run(0.05);
+    CHECK(bench.state() == State::READY);
+    bench.run(0.3);
+    CHECK(bench.state() == State::FAULT && bench.real.motor_on);
+    const long steps = bench.real.steps;
+    bench.run(1);
+    CHECK(bench.real.steps == steps);
+    CHECK(bench.real.fastest_change < LARGEST_CHANGE);
+}
+
+static void lost_power_releases_the_motor_for_good() {
+    Bench bench;
+    bench.make_ready();
+    bench.go(1);
+    bench.joint->target(-1, 0);
+    bench.run(0.3);
+    bench.real.supply_v = 0;
+    bench.real.fall_rad_s = -0.1;
+    bench.run(0.03);
+    CHECK(bench.state() == State::FAULT && !bench.real.motor_on && bench.real.shorted);
+    bench.run(2);
+    bench.real.supply_v = 24;  // the emergency stop is released
+    const long steps = bench.real.steps;
+    bench.run(1);
+    CHECK(!bench.real.motor_on && bench.real.steps == steps);
+    CHECK(bench.joint->switch_on() != nullptr);
+    CHECK(!bench.joint->clear_fault());
+    bench.real.fall_rad_s = 0;
+    bench.make_ready();
+    CHECK(std::fabs(bench.joint->position_rad() - bench.real.true_rad) < 0.0005);
+
+    Bench off;
+    off.real.supply_v = 0;
+    off.run(1);
+    CHECK(off.state() == State::OFF);  // no fault as long as the motor is off
+    CHECK(off.joint->switch_on() != nullptr);
+
+    Bench dip;
+    dip.make_ready();
+    dip.real.supply_v = 10;
+    dip.run(0.01);
+    dip.real.supply_v = 24;
+    dip.run(0.1);
+    CHECK(dip.state() == State::READY);
+}
+
+static void a_restarted_board_lets_the_joint_sink() {
+    Bench bench;
+    bench.make_ready();
+    bench.go(1);
+    bench.start(bench.saved);
+    CHECK(bench.state() == State::OFF && !bench.real.motor_on && bench.real.shorted);
+    bench.make_ready();
 }
 
 static void switching_off() {
     Bench bench;
     bench.make_ready();
-    bench.joint.target(1, 0);
+    bench.joint->target(1, 0);
     bench.run(0.3);
-    CHECK(!bench.joint.switch_off());
+    CHECK(!bench.joint->switch_off());
+    CHECK(bench.state() == State::OFF && !bench.real.motor_on && bench.real.shorted);
+    CHECK(!bench.real.enabled_while_shorted);
+    bench.stepped = false;
+    bench.run(1);
+    CHECK(!bench.stepped);
+    bench.joint->switch_on();
     bench.run(0.1);
-    CHECK(bench.joint.state() == State::OFF && !bench.driver.enabled);
-    const int moves = bench.driver.moves;
-    bench.driver.push = -0.05;
+    bench.joint->switch_off();  // while still switching on
     bench.run(1);
-    CHECK(bench.driver.moves == moves);
-    CHECK(bench.joint.driver_answers());  // readings go on
+    CHECK(bench.state() == State::OFF && !bench.real.motor_on && !bench.real.enabled_while_shorted);
     bench.make_ready();
-    bench.driver.connected = false;
-    bench.joint.switch_off();
-    bench.run(1);
-    CHECK(bench.joint.state() == State::FAULT && bench.heard("emergency stop"));
-}
-
-static void silence_test_reports_what_the_driver_did() {
-    Bench bench;
-    bench.make_ready();
-    bench.joint.target(-1, 0);
-    bench.run(4);
-    bench.joint.target(1, 0);
-    bench.run(0.6);
-    CHECK(!bench.joint.mute(500));
-    const int sent = bench.sent;
-    bench.run(0.45);
-    CHECK(bench.sent == sent);
-    bench.run(0.2);
-    CHECK(bench.heard("ended 0.0000 rad from the last target") || bench.heard("ended -0.0000 rad"));
-    CHECK(bench.joint.state() == State::READY);
-    const double there = bench.driver.true_rad;
-    bench.run(1);
-    CHECK(std::fabs(bench.driver.true_rad - there) < 0.002);
 }
 
 static void text_commands() {
     Bench bench;
-    bench.run(0.2);
-    for (const char* line : {"nonsense", "limits 1", "limits a b", "target", "target 1 2 3", "on 5", "raw", "raw F5 1",
-                             "raw 1 2 3 4 5 6 7 8", "raw zz", "current nan", "mute -5", "stream 500", "bus 9600"}) {
+    bench.run(0.1);
+    for (const char* line : {"nonsense", "limits 1", "limits a b", "target", "target 1 2 3", "on 5", "speed nan", "speed 9",
+                             "watch 2", "stream 500", "resume", "home"}) {
         bench.said.clear();
         bench.type(line);
         CHECK(bench.heard("error "));
@@ -418,20 +431,18 @@ static void text_commands() {
     CHECK(bench.heard("error target: not ready"));
     bench.type(std::string(500, 'x').c_str());
     CHECK(bench.heard("too long"));
-    bench.type("raw 31");
-    CHECK(bench.heard("raw 31 "));
     bench.said.clear();
-    for (const char* line : {"limits -1.9 1.9", "current 800", "ramp 200", "stream 50", "info", "state", "on"}) bench.type(line);
-    CHECK(!bench.heard("error ") && bench.heard("current_ma=800") && bench.heard("state=off"));
+    for (const char* line : {"limits -1.9 1.9", "speed 1", "watch 1", "stream 50", "info", "state", "on"}) bench.type(line);
+    CHECK(!bench.heard("error ") && bench.heard("speed_limit_rad_s=1.000") && bench.heard("state=off"));
+    CHECK(bench.heard("supply_v=24.00"));
     bench.run(0.3);
     bench.type("home");
     bench.run(30);
-    bench.said.clear();
     bench.type("target 0.25");
     bench.run(3);
+    bench.said.clear();
     bench.type("state");
-    CHECK(bench.heard("state=ready known=1 position_rad=0.250") || bench.heard("position_rad=0.249"));
-    CHECK(!bench.heard("error "));
+    CHECK(bench.heard("state=ready known=1 position_rad=0.250"));
     bench.type("target 0");
     bench.run(3);
     bench.said.clear();
@@ -443,14 +454,15 @@ static void text_commands() {
 int main() {
     const struct { const char* name; void (*run)(); } tests[] = {
 #define TEST(name) {#name, name}
-        TEST(messages_match_the_manual), TEST(switching_on_sets_up_the_driver), TEST(a_refused_setting_is_a_fault),
-        TEST(homing_finds_the_angle_from_anywhere), TEST(calibration_makes_homing_exact), TEST(homing_gives_up_safely),
-        TEST(moves_reach_the_target_and_stop), TEST(a_stream_of_targets_is_followed_closely),
-        TEST(bad_targets_are_refused_whole), TEST(silence_from_the_computer_ends_at_the_last_target),
-        TEST(a_silent_driver_is_a_fault), TEST(lost_and_damaged_messages), TEST(a_blocked_joint_holds_and_waits),
-        TEST(a_released_or_restarted_driver_is_a_fault), TEST(switching_off),
-        TEST(silence_test_reports_what_the_driver_did), TEST(text_commands),
+        TEST(pulses_add_up_and_are_even), TEST(switching_on_holds_still), TEST(homing_finds_the_angle_from_anywhere),
+        TEST(calibration_corrects_the_edge), TEST(homing_gives_up_safely), TEST(moves_reach_the_target_and_stop),
+        TEST(a_stream_of_targets_is_followed_closely), TEST(the_steps_never_jump), TEST(bad_targets_are_refused_whole),
+        TEST(silence_from_the_computer_ends_at_the_last_target), TEST(lost_steps_stop_the_joint),
+        TEST(without_the_sensor_lost_steps_go_unnoticed), TEST(a_silent_sensor_is_a_fault),
+        TEST(lost_power_releases_the_motor_for_good), TEST(a_restarted_board_lets_the_joint_sink), TEST(switching_off),
+        TEST(text_commands),
     };
+    const int count = int(sizeof tests / sizeof tests[0]);
     int passed = 0;
     for (const auto& test : tests) {
         current_test = test.name;
@@ -459,6 +471,6 @@ int main() {
         passed += failures == before;
         printf("%s %s\n", failures == before ? "passed" : "FAILED", test.name);
     }
-    printf("%d of %d tests passed\n", passed, int(sizeof tests / sizeof tests[0]));
+    printf("%d of %d tests passed\n", passed, count);
     return failures > 0;
 }
