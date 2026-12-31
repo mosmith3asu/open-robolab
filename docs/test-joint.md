@@ -60,7 +60,7 @@ The control board runs the [test joint firmware](test-joint-firmware.md).
 
 | File | Count | Material | Notes |
 |---|---|---|---|
-| `sun-1-shaft-6.35` or `sun-1-shaft-8` | 1 | PLA | Pick the one for your motor's shaft |
+| `sun-1-shaft-6.35` or `sun-1-shaft-8` | 1 | PLA | Print the 8 mm one, see [parts to order](#parts-to-order) |
 | `planet-1-x3`, `planet-2-x3` | 3 each | PLA | |
 | `ring`, `carrier-1`, `carrier-2-rear`, `carrier-2-front` | 1 each | PLA | `carrier-1` holds the second sun, which carries the most stress. Print it slowly |
 | `spacer`, and `washer-1-x3`, `washer-2-x3` | 1, and 3 each | PLA | |
@@ -71,6 +71,8 @@ The control board runs the [test joint firmware](test-joint-firmware.md).
 - **Keep the motor cool.** PLA softens near 60 °C, and the shoulder motor makes about 10 W of heat at its 2.4 A limit, by calculation. On the bench, before the motor goes into the stand, run it at the test current and measure its front face. Above 50 °C, lower the current while it stands still, add a heat sink or fan, or put a metal plate between motor and stand. Check it again during long holding tests.
 
 ## Parts to order
+
+**The motor is the 23HS22-2804D, with an 8 mm shaft** ([D-181](decisions.md)). So print `sun-1-shaft-8`, and order the [8 mm hub][hub8] instead of the 6.35 mm one. The page lists a pack of two for $15.49, 32 mm across, 13 mm tall, with holes 24 mm apart. The first gear needs M3 inserts 3 mm long.
 
 Prices marked *estimate* were not read from a shop page. Check that a hub's hole pattern matches before ordering.
 

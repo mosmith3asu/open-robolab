@@ -6,10 +6,13 @@ Candidate purchases, **provisional and not ordered**. Quantities follow the [mot
 |---|---|---|---|---|
 | [MKS SERVO42D][d42], **CAN version** | 5 | $11.79 | $58.95 | Driver for the NEMA-17 joints |
 | [MKS SERVO57D][d57], **CAN version** | 1 | $17.69 | $17.69 | Driver for the NEMA-23 shoulder |
-| [Mean Well LRS-350-24][psu] | 1 | $23.83 | $23.83 | 24 V supply. Includes the $4.06 charge for US stock |
-| [23HE22-2804S][n23], NEMA-23 | 1 | $10.72 | $10.72 | Shoulder motor (J2) |
+| [23HS22-2804D][n23], NEMA-23 with a rear shaft | 1 | $17.68 | $17.68 | Shoulder motor (J2) |
 | [17HS08-1004S][m08], pancake NEMA-17 | 2 | $7.99 | $15.98 | Wrist motors (J5 and J6) |
-| **Total** | | | **$127.17** | Before shipping, tax and duty, except the supply's US stock charge |
+| **Total** | | | **$110.30** | Before shipping, tax and duty |
+
+The 24 V supply is no longer on this list, because one is [on hand](parts-on-hand.md#power-supplies). The section below is for builders who need one.
+
+**Stock on December 30:** StepperOnline showed only two 23HS22-2804D, in China. [Another shop](https://www.oyostepper.com/goods-81-Dual-Shaft-Nema-23-Stepper-Motor-Bipolar-126Nm-1784ozin-28A-25V-57x57x56mm-4-Wires.html) lists the same model number for $19.87, without saying whether it is in stock.
 
 ## Check before ordering
 
@@ -19,10 +22,11 @@ Candidate purchases, **provisional and not ordered**. Quantities follow the [mot
 |---|---|
 | 17HS19-2004S1 | Yes, seen in a photo of one on hand |
 | 17HS4401 | Yes, seen in a photo of the one on hand. It sits slightly inside the cover, so check the magnet distance when fitting the driver |
-| 23HE22-2804S | Unknown. The shop page and [datasheet][n23d] don't say |
+| 23HS22-2804D | Yes, by its shop page: a rear shaft 8 mm across and 13.5 mm long. The driver then needs spacers, to be measured when both parts arrive |
+| 23HE22-2804S, the first choice | No, as confirmed by the owner. Not used |
 | 17HS08-1004S | Unknown. The shop page and [datasheet][m08d] don't say |
 
-Ask the seller about the last two. If the answer is no, choose a different motor or a driver with a separate encoder.
+Ask the seller about the 17HS08-1004S. If the answer is no, choose a different motor or a driver with a separate encoder.
 
 ## Drivers
 
@@ -60,8 +64,7 @@ A part on hand can replace one above if it passes every line.
 [psu]: https://www.omc-stepperonline.com/lrs-350-24-mean-well-350w-24vdc-14-6a-115-230vac-enclosed-switching-power-supply-lrs-350-24
 [psu200]: https://www.omc-stepperonline.com/lrs-200-24-mean-well-200w-24vdc-8-8a-115-230vac-enclosed-switching-power-supply-lrs-200-24
 [manual]: https://manualmachine.com/mks/servo57d/28599338-user-manual
-[n23]: https://www.omc-stepperonline.com/e-series-nema-23-stepper-motor-bipolar-1-8deg-1-26-nm-178-04oz-in-2-8a-57x57x56mm-4-wires-23he22-2804s
+[n23]: https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d
 [m08]: https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html
-[n23d]: https://files.omc-stepperonline.com/23HE22-2804S_Full_Datasheet.pdf
 [m08d]: https://files.omc-stepperonline.com/17HS08-1004S_Full_Datasheet.pdf
 [install]: https://github-wiki-see.page/m/makerbase-mks/MKS-SERVO42C/wiki/Install-the-motor

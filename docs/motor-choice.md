@@ -6,6 +6,8 @@ The choices are in [`drives.json`](../hardware/motor-choice/drives.json). Motor 
 
 ## Result
 
+> **Changed on 2026-12-30:** the shoulder motor is now the [23HS22-2804D](https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d) ([D-181](decisions.md)), because the 23HE22-2804S is closed at the back. The numbers below are still for the old motor. For the new one, the same calculation gives a margin of 1.6 (1.5 in the cross-check) with heavy masses, 29 to 37 N·m when blocked, and sinking at 4.3 to 6.0° per second without power. It borrows the old motor's torque graph, scaled by holding torque, and its rotor inertia.
+
 | Joint | Motor | Gearing | Ratio | Margin | Cross-check |
 |---|---|---|---|---|---|
 | J1 Base turn | [17HS19-2004S1][m19], NEMA-17 | Plain gear pair, 15 and 120 teeth | 8:1 | 1.8 | 1.4 |
@@ -19,7 +21,7 @@ The choices are in [`drives.json`](../hardware/motor-choice/drives.json). Motor 
 
 - **The arm works on 24 V with one NEMA-23.** The elbow is the weakest joint, and misses the target at full load and full speed. See [Elbow](#elbow).
 - **One gear design serves three joints.** J2, J3 and J5 use two 6:1 stages with the same tooth counts. The teeth and widths differ in size.
-- **Still to buy:** one 23HE22-2804S and two 17HS08-1004S. The [motors on hand](../hardware/parts-on-hand.md) cover J1, J3 and J4, with one 17HS19-2004S1 to spare.
+- **Still to buy:** one 23HS22-2804D and two 17HS08-1004S. The [motors on hand](../hardware/parts-on-hand.md) cover J1, J3 and J4, with one 17HS19-2004S1 to spare.
 
 ## How good the numbers are
 
