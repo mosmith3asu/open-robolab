@@ -35,7 +35,8 @@ AFTER_S = 0.5  # to go on once the task is done
 LIFTED_M = 0.010  # an object that rises this far while the fingers are closed was grasped
 MOVES_M_S = 0.005  # jitter only counts while the grasp point is faster than this
 SEED = 1
-MEASURE = 2  # raise this when `jitter` changes. Saved tests are then measured again, from the saved motions
+FALLEN_M = 0.05  # an object this far below its start has fallen off the desk, so the scene ends
+MEASURE = 3  # raise this when a measure changes. Saved tests are then measured again, from the saved motions
 
 
 @dataclass(frozen=True)
@@ -61,6 +62,10 @@ def count_grasps(opening_m, height_m) -> tuple[int, int]:
     stretches = [(start, end) for start, end in _closed_stretches(opening_m) if start > 0]
     lifted = [height_m[start:end + 1].max() > LIFTED_M for start, end in stretches]
     return len(stretches), lifted.count(False)
+
+
+def fell_off(name) -> str:
+    return f"the {name.replace('_', ' ')} fell off the desk"
 
 
 def at_even_times(values, update_rate_hz):
@@ -97,17 +102,28 @@ def jitter(place_m) -> float:
 
 
 def measure_again(folder, results, settings) -> dict:
-    """The saved results by scene, with the jitter as it is measured now."""
+    """The saved results by scene, as they are measured now."""
+    import mujoco
+
     from open_robolab.sim.scene import TASK_DESK, load_scene
 
-    model, _ = load_scene(desk=TASK_DESK)
+    model, data = load_scene(desk=TASK_DESK)
     columns = [model.joint(name).qposadr[0] for name in settings.arm_description().joint_names]
     kinematics, rate_hz = Kinematics(settings.arm, settings.position_limits_rad), settings.arm_description().update_rate_hz
     for number, one in results.items():
-        joints = np.load(Path(folder) / f"scene-{number}.npz")["moments"][:, columns].astype(float)
-        rows = round(one.seconds * ROWS_PER_S) + 1 if one.done else len(joints)
-        place = kinematics.points(joints[:rows])[0]["grasp"]
-        results[number] = replace(one, jitter_m_s3=jitter(at_even_times(place, rate_hz)))
+        moments = np.load(Path(folder) / f"scene-{number}.npz")["moments"].astype(float)
+        name, opening, height = task_scene(number).task.moves, [], []
+        for moment in moments[:round(one.seconds * ROWS_PER_S) + 1]:
+            data.qpos[:] = moment
+            mujoco.mj_forward(model, data)
+            opening.append(data.actuator("gripper").length[0])
+            height.append(data.body(name).xpos[2] - HEIGHTS_M[name] / 2)
+            if height[-1] < -FALLEN_M and not one.done:
+                one = replace(one, seconds=(len(height) - 1) / ROWS_PER_S, reason=fell_off(name))
+                break
+        grasps, misses = count_grasps(np.array(opening), np.array(height))
+        place = at_even_times(kinematics.points(moments[:len(height), columns])[0]["grasp"], rate_hz)
+        results[number] = replace(one, grasps=grasps, misses=misses, jitter_m_s3=jitter(place))
     return results
 
 
@@ -146,6 +162,9 @@ class SceneTest:
                 reason = scene.missing(poses, state.finger_opening_m)
                 if not reason and done_s is None:
                     done_s = now_s
+                if height[-1] < -FALLEN_M and done_s is None:
+                    reason = fell_off(name)
+                    break
             status = self._motion.update()
             if status.needs_resume:
                 reason = reason and status.reason
@@ -234,7 +253,7 @@ def test_model(model, folder, scenes, settings, join=True, thinking_s=THINKING_S
             asdict(results[key]) for key in sorted(results)]}, indent=1) + "\n", encoding="utf-8")
 
     if saved and saved.get("measure") != MEASURE:
-        tell(f"Measuring the jitter in {folder} again, from the saved motions")
+        tell(f"Measuring the results in {folder} again, from the saved motions")
         results = measure_again(folder, results, settings)
         save()
     todo = [number for number in scenes if number not in results]

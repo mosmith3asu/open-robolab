@@ -74,7 +74,7 @@ Both models do the same [numbered scenes](vla-tasks.md#scenes), from 1000 on, wh
 
 **Jitter values from before the correction on 2026-12-30 are wrong.** The position was noted up to 5 ms late, which alone gave a smooth demonstration 25 instead of 4 m/s³. Run the same command again: it corrects saved tests from their saved motions, without repeating them.
 
-**Look at the list of problem scenes too.** `results.md` names every scene with a missed grasp or a task that wasn't done. One scene in which the model misses again and again can add many missed grasps.
+**Look at the list of problem scenes too.** `results.md` names every scene with a missed grasp or a task that wasn't done. One scene in which the model misses again and again can add many missed grasps. If the object falls off the desk, the scene ends and counts as not done, because closing on nothing says little about the model's aim.
 
 **The success rate is an estimate.** With 40 scenes, 36 successes mean that the true rate is probably between 77% and 96%. The program prints this range. If the ranges of two models overlap a lot, test more scenes.
 
@@ -82,7 +82,7 @@ Both models do the same [numbered scenes](vla-tasks.md#scenes), from 1000 on, wh
 
 ### A scene that is left out
 
-The numbers and the GIFs leave out scene 1021, for every model alike. The first steady model misses the same grasp there 14 times, which hides how rarely it misses elsewhere.
+The numbers and the GIFs leave out scene 1021, for every model alike. The first steady model knocks the cylinder over there, and it rolls off the desk.
 
 **This favors the new model,** because the scene was chosen after seeing that it failed there. Nothing is unusual about the scene: training showed the object within 4 mm of the same place. So `results.md` also gives the numbers of all scenes, and the GIFs say which scene is missing. Say so too when you quote the numbers.
 
@@ -125,6 +125,10 @@ During training, the model is scored by how close it comes to the demonstration.
 - **The comparison can't tell which change helped how much,** except for the joined answers, which it also tests alone with the old model. The other three come with one new training.
 - **Everything is in simulation.** The automatic demonstrations need exact positions of the objects, which the real arm doesn't have. There, a person has to demonstrate.
 - **Smooth in simulation isn't proof for the real arm.** Real motors, gears and cameras add errors of their own.
+
+## What still goes wrong
+
+We looked at the two scenes that the first steady model didn't finish, 1012 and 1021. In both, the gripper moved toward the object, swung back toward the middle of the desk and came down 60 to 70 mm beside it. A finger then hit the object. In two scenes that went well, it came down within 5 mm. The [corrections](#3-corrections-near-the-grasp) begin at most 25 mm beside the object, so they never showed a way back from there.
 
 ## How it was checked
 

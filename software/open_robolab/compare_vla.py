@@ -30,7 +30,7 @@ from open_robolab.vla_runner import VlaError
 from open_robolab.vla_test import LONGEST_S, SCENES, THINKING_S, Result, Summary, count_grasps, summarize, test_model
 
 SHOWN_SCENES = 2
-SKIPPED = (1021,)  # The first steady model misses this grasp 14 times. That says how it gets stuck, not how often it misses
+SKIPPED = (1021,)  # The owner chose to leave it out. The first steady model knocks the cylinder off the desk there
 LONGEST_SHOWN_S = 14.0  # per scene
 HOLD_S = 1.0  # at the end of each scene
 WIDTH, HEIGHT, HEAD, PANEL = 720, 460, 48, 150  # in pixels: the picture, the line above it and the numbers below
