@@ -87,7 +87,7 @@ At 13 N·m, by the same rules:
 | **Split ring** | [Two][bezzini] [labs' versions][c3d] reached 0.2 to 0.5° of slack at 30:1. We found no test of how long one lasts |
 | **Planetary** | [57 hours][embir] in one stage without failing |
 | **Rope, synthetic** | [Up to 247,000 cycles][sandia], on polished aluminum drums |
-| **Rope, steel wire** | On [printed PETG drums][taiwan], one of three failed after 14,000 cycles and two passed 20,000. A small PLA drum broke during assembly, so print the sheave in PETG |
+| **Rope, steel wire** | On [printed PETG drums][taiwan], one of three failed after 14,000 cycles and two passed 20,000. A small PLA drum broke during assembly, so test a thick PLA sheave first ([D-180](decisions.md) rules out PETG) |
 
 - **The split ring presses least on its teeth,** because more teeth share the load and most of them run inside a ring. We expect it to wear slowly, but that is a guess until someone tests it.
 - **Small teeth are the risk with stepped planets.** They need 0.7 mm module teeth, which are hard to print well with a 0.4 mm nozzle.

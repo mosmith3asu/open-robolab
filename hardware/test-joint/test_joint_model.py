@@ -367,11 +367,11 @@ def printed():
 
 # How each part lies on the bed: turned about X so that this side is down, count, material.
 PRINT = {
-    "stand": (180, 1, "PETG"), "centering ring": (0, 1, "PETG"), "ring": (0, 1, "PLA"), "sun 1": (0, 1, "PLA"),
+    "stand": (180, 1, "PLA"), "centering ring": (0, 1, "PLA"), "ring": (0, 1, "PLA"), "sun 1": (0, 1, "PLA"),
     "planet 1-1": (0, 3, "PLA"), "planet 2-1": (0, 3, "PLA"), "carrier 1": (0, 1, "PLA"),
     "carrier 2 rear": (0, 1, "PLA"), "carrier 2 front": (0, 1, "PLA"), "spacer": (0, 1, "PLA"),
     "washer 1-1": (0, 3, "PLA"), "washer 2-1": (0, 3, "PLA"),
-    "front housing": (0, 1, "PETG"), "lever": (180, 1, "PETG"), "sensor bracket": (180, 1, "PETG"),
+    "front housing": (0, 1, "PLA"), "lever": (180, 1, "PLA"), "sensor bracket": (180, 1, "PLA"),
 }
 
 

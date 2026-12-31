@@ -87,7 +87,7 @@ The table multiplies motor torque by gear ratio. It ignores friction and the tor
 
 Most of these arms use a belt on at least one joint. [D-015](decisions.md) prefers gears, so a belt needs a stated reason.
 
-RR1's gear failures matter here, because our parts must print in PLA or PETG.
+RR1's gear failures matter here, because our parts must print in PLA.
 
 ## Connectors
 

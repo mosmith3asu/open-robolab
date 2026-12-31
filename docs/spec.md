@@ -59,7 +59,7 @@ The finished project supports five applications, each with its own demo of equal
 | Reach | About 500 mm. 400 mm is an acceptable fallback if 500 mm can't be met. |
 | Payload | About 0.75 kg |
 | Motors | NEMA-17 as the main motor. One NEMA-23 is allowed at the shoulder. Pancake or NEMA-14 steppers are allowed on smaller joints. Servo motors are allowed in the end effectors. |
-| Printing | Every printed part fits a 220 mm bed in PLA or PETG |
+| Printing | Every printed part fits a 220 mm bed and prints in PLA |
 | Footprint | Fits on a desk |
 
 ### Drivetrain

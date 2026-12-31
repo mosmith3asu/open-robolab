@@ -64,10 +64,11 @@ The control board runs the [test joint firmware](test-joint-firmware.md).
 | `planet-1-x3`, `planet-2-x3` | 3 each | PLA | |
 | `ring`, `carrier-1`, `carrier-2-rear`, `carrier-2-front` | 1 each | PLA | `carrier-1` holds the second sun, which carries the most stress. Print it slowly |
 | `spacer`, and `washer-1-x3`, `washer-2-x3` | 1, and 3 each | PLA | |
-| `stand`, `centering-ring`, `front-housing`, `lever`, `sensor-bracket` | 1 each | PETG | `front-housing` needs support under its inner edge |
+| `stand`, `centering-ring`, `front-housing`, `lever`, `sensor-bracket` | 1 each | PLA | `front-housing` needs support under its inner edge |
 
 - **Gears:** at least 4 walls and 60% infill, our suggestion. They are the parts under test, so write down the settings you use.
-- **Filament:** the parts are 0.6 kg of PLA and 1.1 kg of PETG if solid. With infill, expect about 1.1 kg in all, a guess.
+- **Filament:** the parts are about 1.7 kg of PLA if solid. With infill, expect about 1.1 kg, a guess.
+- **Keep the motor cool.** PLA softens near 60 °C, and the shoulder motor makes about 10 W of heat at its 2.4 A limit, by calculation. On the bench, before the motor goes into the stand, run it at the test current and measure its front face. Above 50 °C, lower the current while it stands still, add a heat sink or fan, or put a metal plate between motor and stand. Check it again during long holding tests.
 
 ## Parts to order
 
@@ -144,7 +145,7 @@ What is not settled:
 
 - **Slack** is estimated at 0.4° from a 0.15 mm gap at each pair of teeth. Real prints vary widely, and loose pins add to it.
 - **Fits** for bearings, pins and screws are first guesses. Printed holes usually come out small.
-- **Stress** uses a simple formula and leaves out heat, wear and slow sagging. The motor may get hot enough to soften PLA, so the stand is planned in PETG.
+- **Stress** uses a simple formula and leaves out heat, wear and slow sagging. The motor may get hot enough to soften the PLA stand, so measure it first, as described under [Print](#print).
 - **The hub, switch and sensor board** differ between sellers. Measure them before printing the parts that hold them.
 - **The driver's height** isn't given by its shop. The stand leaves 40 mm behind the longest rear shaft.
 

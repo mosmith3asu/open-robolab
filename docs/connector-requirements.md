@@ -51,7 +51,7 @@ The largest loads while moving with 0.75 kg, over all joint angles, with the hea
 7. **Tilt:** at the largest load without the factor, the two halves tilt by at most 0.1° (0.0017 rad). At the shoulder that moves the gripper about 0.9 mm. This is a working target.
 8. **Refitting:** removing and refitting a gripper moves the grasp point by at most 0.5 mm. This is a working target.
 9. **Mass:** a complete pair, with bolts and plug, weighs at most 0.12 kg, the heavy value in the joint loads.
-10. **Printing:** both halves print in PLA or PETG and need no machining.
+10. **Printing:** both halves print in PLA and need no machining.
 
 A smaller pattern would save space, but it loads the print more. This is the pull on one bolt at 40 N·m:
 

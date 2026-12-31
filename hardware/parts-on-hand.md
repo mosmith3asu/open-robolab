@@ -31,6 +31,7 @@ Parts already available for the build. The testbed budget still counts each one 
 | A4988-type plug-in driver, green, no model marking | 4 | Probably the same as above. Its parts and layout match, but the heat sink hides the chip | photo, unconfirmed |
 | CNC Shield V3.00 | 1 | Holds four plug-in drivers, 12 to 36 V | label |
 | Arduino Uno style board, under the shield | 1 | Model not visible | photo, unconfirmed |
+| ESP32-S3 board | 1 | Exact board not known yet. The [joint firmware](../docs/test-joint-firmware.md) is written for a XIAO ESP32-S3 | as reported by the owner |
 | ULN2003 board, marked 2PH64011A | 1 | 5 to 12 V, for small 5-wire steppers | label |
 
 - **None of these can replace the [planned drivers](../docs/driver-choice.md).** They have no CAN connection, can't read the motor's position, and need four motor wires each through the arm. The shoulder also needs 2.4 A, more than an A4988 can give.
@@ -114,6 +115,11 @@ The gripper design makes the final choice. The [servo in the budget](../docs/sup
 |---|---|---|---|
 | 608 bearings, with mounts | Plenty | 8 mm bore, 22 mm outside, 7 mm wide. The [test joint](../docs/test-joint.md#parts-to-order) needs 9 | as reported by the owner |
 | 8 mm linear rail | Not counted | Assumed to be round steel rod. Cut to length, it may replace the test joint's 8 mm pins: three of 20 mm and three of 40 mm | as reported by the owner, shape unconfirmed |
+| PLA filament | Enough for the test joint | All printed parts use PLA (D-180) | as reported by the owner |
+| Small lever switches | Not counted | One per joint, six in all. Measure them before printing the test joint's front housing, which holds one | as reported by the owner |
+| Power cord and inlet | 1 | Must have a ground wire. The [planned inlet](../docs/supporting-hardware.md#budget) is rated 15 A, with a switch and fuse | as reported by the owner, rating unconfirmed |
+| 18 AWG wire, twisted pair wire, XT30 plugs | Not counted | The planned plug is the [XT30(2+2)](../docs/connector-requirements.md#a-plug-that-would-fit), with two extra data pins. A plain XT30 carries only power | as reported by the owner, plug type unconfirmed |
+| C-clamps, lamps and camera stand | Not counted | The desk needs three 3-inch clamps. The stand must hold the camera about 750 mm above the desk | as reported by the owner, sizes unconfirmed |
 | M3, M4 and M6 bolts and nuts | Plenty | Lengths not known yet. The test joint also needs M2, M5 and M8 | as reported by the owner |
 
 - **Try the rod before cutting it:** it should slide into a 608 bearing by hand without play. Such rod is often hardened, so it needs a cutting disc instead of a hacksaw. Wear eye protection, and round the cut edges.

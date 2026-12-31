@@ -78,7 +78,7 @@ Positions use the arm's base frame, as in the [desk layout](desk-layout.md#posit
 
 Order of parts: wall, grounded cord, switched and fused inlet, 24 V supply, 10 A fuse, cutoff relay, arm.
 
-- **Power box:** the [supply][psu] is 215 × 115 × 30 mm. A printed PETG cover closes its terminal end, and holds the inlet, 10 A fuse, relay and start button. A wall inside separates the mains side from the 24 V side.
+- **Power box:** the [supply][psu] is 215 × 115 × 30 mm. A cover closes its terminal end, and holds the inlet, 10 A fuse, relay and start button. **Use a bought metal or flame-rated plastic box for the mains side,** not printed PLA, which softens near 60 °C and can burn. It isn't chosen or priced yet. A wall inside separates the mains side from the 24 V side.
 - **Leave the vents and fan open.** The supply cools itself with a fan.
 - **Mounting:** two printed brackets, screwed into the underside of the desk with screws shorter than the desktop is thick.
 - **A closed power brick would be safer to build,** with no mains wiring. A [220 W one][brick] costs $72.40 plus a cord, about $45 more than this supply with its inlet and cord.

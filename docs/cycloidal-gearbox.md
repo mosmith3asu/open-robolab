@@ -96,7 +96,7 @@ The builder who tested both called the cycloidal drive [the hardest to assemble]
 | [Berkeley, 15:1][berkeley] | PLA | About 2.5 N·m | 60 hours, slack grew slowly |
 | [Twente, 11:1][twente] | Carbon-filled nylon | Over 15 N·m | 10 hours, slack about doubled |
 
-**No test we found ran a PLA cycloidal drive for hours at our 13 N·m.** Nylon would help, but the [spec](spec.md) asks for PLA or PETG.
+**No test we found ran a PLA cycloidal drive for hours at our 13 N·m.** Nylon would help, but the [spec](spec.md) asks for PLA.
 
 ## If we build it
 

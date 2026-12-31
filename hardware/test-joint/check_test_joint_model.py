@@ -15,7 +15,7 @@ from check_test_joint import D, RANGE
 from test_joint_model import PRINT, bought, for_print, printed, sun_1, spins
 
 TOUCH_MM3 = 0.5           # less shared volume than this is a touching face or rounding
-DENSITY = {"PLA": 1.24e-3, "PETG": 1.27e-3}     # g per mm3, usual values
+DENSITY = {"PLA": 1.24e-3}     # g per mm3, usual value
 failures = []
 
 
@@ -44,7 +44,7 @@ def compare(first, second=None, title=""):
 if __name__ == "__main__":
     parts, extra = printed(), bought()
     print("1. Print files")
-    grams = {"PLA": 0.0, "PETG": 0.0}
+    grams = {"PLA": 0.0}
     for name, (_, count, material) in PRINT.items():
         shape = for_print(name, parts[name])
         size = shape.bounding_box().size
@@ -53,7 +53,7 @@ if __name__ == "__main__":
         print(f"   {'ok  ' if ok else 'FAIL'} {name}: {size.X:.0f} x {size.Y:.0f} x {size.Z:.0f} mm, {len(shape.solids())} solid")
         if not ok:
             failures.append(name)
-    print(f"        solid weight: PLA {grams['PLA']:.0f} g, PETG {grams['PETG']:.0f} g. Prints with infill use less")
+    print(f"        solid weight: PLA {grams['PLA']:.0f} g. Prints with infill use less")
 
     print("2. Overlaps")
     compare(parts, title="printed parts")
