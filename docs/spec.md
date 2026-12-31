@@ -1,6 +1,6 @@
 # Open RoboLab project spec
 
-Confirmed by the project owner on December 24, 2026.
+Confirmed by the project owner on December 24, 2026. The payload and the wrist motors were changed with their approval on December 30, 2026 ([D-190 and D-191](decisions.md)).
 
 This spec records what limits the project and what the finished result looks like. It contains no design.
 
@@ -57,8 +57,8 @@ The finished project supports five applications, each with its own demo of equal
 | Design | Original |
 | Joints | 6 plus gripper. The connector must later accept a 7th. |
 | Reach | About 500 mm. 400 mm is an acceptable fallback if 500 mm can't be met. |
-| Payload | About 0.75 kg |
-| Motors | NEMA-17 as the main motor. One NEMA-23 is allowed at the shoulder. Pancake or NEMA-14 steppers are allowed on smaller joints. Servo motors are allowed in the end effectors. |
+| Payload | About 0.5 kg |
+| Motors | NEMA-17 as the main motor. One NEMA-23 is allowed at the shoulder. Pancake or NEMA-14 steppers are allowed on smaller joints. Servo motors are allowed in the three wrist joints (J4 to J6) and in the end effectors. |
 | Printing | Every printed part fits a 220 mm bed and prints in PLA |
 | Footprint | Fits on a desk |
 

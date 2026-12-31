@@ -1,5 +1,7 @@
 # Connector requirements
 
+> **Partly out of date since December 30, 2026.** The arm now carries 0.5 kg, has servos in the wrist and simple step drivers in the base, see [D-190 to D-193](decisions.md) and the [$300 arm](low-cost-arm.md). The loads are now lower, and the elbow motor needs its own four wires, so the plug has to be decided again.
+
 What the common [connector](glossary.md) must carry, fit and pass through, so that links, grippers and added modules can share one design. It covers the [modularity](spec.md#modularity) and [wiring](spec.md#wiring) rules in the spec. The connector itself is designed later.
 
 Loads are calculated from estimated masses. Nothing has been built or measured. The inputs are in [`connector.json`](../hardware/connector/connector.json).

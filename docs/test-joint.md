@@ -1,5 +1,7 @@
 # Shoulder test joint
 
+> **Partly out of date since December 30, 2026.** The arm now carries 0.5 kg, has servos in the wrist and simple step drivers in the base, see [D-190 to D-193](decisions.md) and the [$300 arm](low-cost-arm.md). The joint itself stays. Its driver and the hub are being changed, so check the parts list before ordering.
+
 One full-size shoulder joint (J2) on a stand, to measure the printed gearbox before the arm is designed around it. **The owner approved the 2D design on 2026-12-25, and the 3D model and print files follow it.** Nothing has been printed, bought or measured yet.
 
 ![The test joint](images/test-joint-model.png)

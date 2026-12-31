@@ -1,5 +1,7 @@
 # Motors and gearing
 
+> **Partly out of date since December 30, 2026.** The arm now carries 0.5 kg, has servos in the wrist and simple step drivers in the base, see [D-190 to D-193](decisions.md) and the [$300 arm](low-cost-arm.md). The J4 to J6 motors and all margins below are from before that.
+
 The motor, gearbox and ratio for each joint, for the [500 mm arm](joint-layout.md) and its [joint loads](joint-loads.md). Everything here is calculated. Nothing has been built or measured.
 
 The choices are in [`drives.json`](../hardware/motor-choice/drives.json). Motor and shop pages were read on 2026-12-25.

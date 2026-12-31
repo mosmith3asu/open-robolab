@@ -4,7 +4,7 @@ What the whole arm costs, part by part, and how to bring it down. Prices were re
 
 The full list with shop links is in [`parts.csv`](../hardware/arm-parts/parts.csv).
 
-**A cheaper design is proposed in [A $300 arm](low-cost-arm.md).** Don't order anything until the choice between the two is made.
+**This page prices the design before December 30, 2026.** The [$300 arm](low-cost-arm.md) with printed gears has replaced it.
 
 ## Result
 
@@ -29,21 +29,18 @@ The full list with shop links is in [`parts.csv`](../hardware/arm-parts/parts.cs
 
 ## What to buy first
 
-Only the [shoulder test joint](test-joint.md) needs parts now, about $118. These are needed whichever savings below are chosen, **but the [$300 arm](low-cost-arm.md) changes them.** With gears, only the driver ($18) is dropped, and the steel hubs if printed ones pass a test. With belts, the motor, its driver, the two 6810 bearings and the hubs go, about $65.
+For the [shoulder test joint](test-joint.md), these are needed in the chosen design, about $75:
 
 | Part | Cost |
 |---|---|
 | Shoulder motor, 23HS22-2804D | $17.68 |
-| Shoulder driver, SERVO57D, CAN version | $17.69 |
-| Two CAN boards, one for the gripper | $9.38 |
 | Two 6810 bearings, with shipping | $14.58 |
-| Hubs for the 8 mm shaft, two in a pack | $15.49 |
 | Screws in M2, M5 and M8, metal inserts, and grease | $39.59, partly estimated |
 | Angle sensor for the test | $3.50 |
 
-- **Buy the shoulder motor only if the arm keeps its gears.** Two were in stock on December 30.
-- **It isn't urgent.** The longer [23HS30-2804D][n23l] has the same 8 mm shafts at both ends, for $24.31, with 87 in stock. It weighs 1.07 kg, is 20 mm longer, and would need its current limited further.
-- **Hold the rest until the choices below are made,** above all the five small drivers and the J6 motor.
+- **Don't order the SERVO57D ($17.69) or the CAN boards ($9.38).** The arm now uses simple step drivers.
+- **The 8 mm steel hub ($15.49) is a backup,** in case the printed one fails.
+- **The motor has a spare choice.** Two were in stock on December 30. The longer [23HS30-2804D][n23l] has the same 8 mm shafts, for $24.31, with 87 in stock.
 
 ## Ways to save
 

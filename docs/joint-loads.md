@@ -1,5 +1,7 @@
 # Joint loads
 
+> **Partly out of date since December 30, 2026.** The arm now carries 0.5 kg, has servos in the wrist and simple step drivers in the base, see [D-190 to D-193](decisions.md) and the [$300 arm](low-cost-arm.md). The loads below are for 0.75 kg and the heavier wrist.
+
 The torque and speed each joint needs, for the [joint layout](joint-layout.md) and the [0.75 kg payload in the spec](spec.md#arm). Everything here is calculated from estimated part masses. Nothing has been built or measured.
 
 The assumptions are in [`loads.json`](../hardware/joint-loads/loads.json). If you change them, run the script again and update the tables here.

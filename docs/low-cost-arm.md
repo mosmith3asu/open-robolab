@@ -1,6 +1,6 @@
 # A $300 arm
 
-A proposal, not a decision. It shows what would have to change for the arm to cost $300 with every part bought new. Prices are from December 2026 shop pages or saved copies, without tax, and without shipping except where a price includes it. **Nothing has been bought, built or measured.** The present design is priced in the [cost review](cost-review.md).
+**Decided on December 30, 2026: this arm with printed gears and a NEMA-23 shoulder** ([D-190 to D-193](decisions.md)). Belts were compared and not chosen. Prices are from December 2026 shop pages or saved copies, without tax, and without shipping except where a price includes it. **Nothing has been bought, built or measured.** "Present design" below means the one before this decision, priced in the [cost review](cost-review.md).
 
 ## Result
 
@@ -18,12 +18,12 @@ A proposal, not a decision. It shows what would have to change for the arm to co
 
 ## The same design with printed gears
 
-**Gears are slightly cheaper than belts, and we now suggest them.** All other changes below stay: servo wrist, simple drivers and 0.5 kg.
+**Gears are slightly cheaper than belts, and were chosen.** All other changes below stay: servo wrist, simple drivers and 0.5 kg.
 
 | Shoulder and elbow | Arm itself, all new | With power and safety | Left to buy | Shoulder margin, heavy masses, 0.5 kg |
 |---|---|---|---|---|
 | Gears, NEMA-17 shoulder at 45:1 | **$279** | $373 | $242 | 1.3 and 1.2 |
-| **Gears, NEMA-23 shoulder at 36:1, suggested** | **$287** | $381 | $260 | 1.4 and 2.0 |
+| **Gears, NEMA-23 shoulder at 36:1, chosen** | **$287** | $381 | $260 | 1.4 and 2.0 |
 | The same with a steel hub on the shoulder motor | $303 | $396 | $275 | 1.4 and 2.0 |
 | Belts, NEMA-17 shoulder at 45:1 | $289 | $383 | $252 | 1.6 and 1.5 |
 
