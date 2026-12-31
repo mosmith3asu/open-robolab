@@ -30,6 +30,7 @@
 - **It keeps the approved [shoulder test joint](test-joint.md),** its motor and its print files.
 - **The shoulder sinks when power is lost** instead of falling, at about 3° per second by calculation.
 - **The elbow margin is 1.6 and 1.4** with heavy masses, against 1.8 and 1.6 with belts, because gears waste more power.
+- **Correction on December 31, 2026: the shoulder margins above are too high for an A4988 set to 1.5 A.** That limit is the peak of a sine, which gives about 70% of the torque assumed here. With heavy masses, the shoulder's margin becomes 1.0 and 1.4, or 1.3 and 1.9 at the driver's 2.0 A maximum. J1 stays above 1.9, and J3 is 1.5 and 1.4. The [test joint](test-joint.md#driver-cooling-and-relay) shows which driver the shoulder needs ([D-203](decisions.md)).
 - **An A4988 at 1.5 A runs the NEMA-23 below its 2.8 A rating.** At 1.0 A the margin falls to about 1.0, so cooling is a must. A larger driver at 2.0 A costs about $12 more and gives 1.9 and 2.5.
 - **The $287 needs a printed hub on the shoulder motor.** [D-101](decisions.md) chose a steel one, so test a printed hub first. $279 also needs a new 45:1 gearbox.
 - **It assumes the [recommended savings](cost-review.md#recommended):** gear pins cut from an 8 mm rod, and one thin bearing at each joint with a small bearing opposite. The small J3 planets keep their bearings.
