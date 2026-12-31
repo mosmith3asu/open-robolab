@@ -16,14 +16,37 @@ A proposal, not a decision. It shows what would have to change for the arm to co
 - **There is only $11 to spare.** About $71 of the $289 is our estimate, and shipping comes on top.
 - **Don't save on the power and safety parts.** They are the emergency stop, its relay, the fuses, the mains box, the supply and the clamps.
 
+## The same design with printed gears
+
+**Gears are slightly cheaper than belts, and we now suggest them.** All other changes below stay: servo wrist, simple drivers and 0.5 kg.
+
+| Shoulder and elbow | Arm itself, all new | With power and safety | Left to buy | Shoulder margin, heavy masses, 0.5 kg |
+|---|---|---|---|---|
+| Gears, NEMA-17 shoulder at 45:1 | **$279** | $373 | $242 | 1.3 and 1.2 |
+| **Gears, NEMA-23 shoulder at 36:1, suggested** | **$287** | $381 | $260 | 1.4 and 2.0 |
+| The same with a steel hub on the shoulder motor | $303 | $396 | $275 | 1.4 and 2.0 |
+| Belts, NEMA-17 shoulder at 45:1 | $289 | $383 | $252 | 1.6 and 1.5 |
+
+- **It keeps the approved [shoulder test joint](test-joint.md),** its motor and its print files.
+- **The shoulder sinks when power is lost** instead of falling, at about 3° per second by calculation.
+- **The elbow margin is 1.6 and 1.4** with heavy masses, against 1.8 and 1.6 with belts, because gears waste more power.
+- **An A4988 at 1.5 A runs the NEMA-23 below its 2.8 A rating.** At 1.0 A the margin falls to about 1.0, so cooling is a must. A larger driver at 2.0 A costs about $12 more and gives 1.9 and 2.5.
+- **The $287 needs a printed hub on the shoulder motor.** [D-101](decisions.md) chose a steel one, so test a printed hub first. $279 also needs a new 45:1 gearbox.
+- **It assumes the [recommended savings](cost-review.md#recommended):** gear pins cut from an 8 mm rod, and one thin bearing at each joint with a small bearing opposite. The small J3 planets keep their bearings.
+- **Motor sensors added later cost about $46,** with the larger driver for the NEMA-23.
+- **Leaving out J4 would save about $25 more,** but the gripper could no longer point in every direction.
+
+The rest of this page describes the belt version.
+
 ## Do belts help?
 
-**Yes, but mostly by making the arm lighter. They save little by themselves.**
+**Yes, but mostly by making the arm lighter. They don't save money.**
 
 | At the shoulder and elbow | Bought parts |
 |---|---|
 | Printed gears, as planned | About $79 |
-| Printed gears, with the [recommended savings](cost-review.md#recommended) | About $65 |
+| Printed gears, with the [recommended savings](cost-review.md#recommended) and steel motor hubs | About $65 |
+| The same with printed motor hubs | About $51 |
 | Belts with printed pulleys | About $60 |
 
 - **The elbow motor can sit next to the shoulder.** The arm no longer lifts it. Together with a light servo wrist, this cuts the shoulder's load from about 14 to 10 N·m with heavy masses.
@@ -104,6 +127,7 @@ What is uncertain:
 - **The first shoulder belt is close to its limit.** It pulls with about 42 N. One [data sheet][gt2] gives 27 N for a 6 mm belt, so about 46 N for the 10 mm belt used here. A wider belt or a larger motor pulley fixes this.
 - **The last belt pulls with about 120 N.** We found no rating for the exact 5M belt priced here.
 - **Printed motor pulleys are untested.** They press on the motor shaft's small flat, so test one under load first. A tooth can also jump if the belt is loose.
+- **A small fan for the drivers is not in any of these prices.**
 - **The belt lengths are not chosen,** and the price for each length was not checked.
 
 [drives]: https://howtomechatronics.com/how-it-works/what-is-the-best-3d-printed-drive-for-your-next-robotic-project/

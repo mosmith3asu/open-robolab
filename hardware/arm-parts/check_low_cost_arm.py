@@ -14,24 +14,34 @@ from pathlib import Path
 import check_savings as cs
 
 jl, mc = cs.jl, cs.mc
-# Part masses in kg (light, middle, heavy), our estimates. The elbow motor sits at
-# the shoulder, and one 0.07 kg servo each drives J4, J5, J6 and the gripper.
+# Part masses in kg (light, middle, heavy), our estimates. With belts, the elbow
+# motor sits at the shoulder, and one 0.07 kg servo each drives J4, J5, J6 and the gripper.
 MASSES = {"J3 drive": [0.15, 0.20, 0.28], "J4 drive": [0.10, 0.13, 0.17],
           "J5 drive": [0.12, 0.15, 0.19], "J6 drive": [0.08, 0.11, 0.15]}
 BELT, GEAR = 0.95, 0.80  # efficiency of one tight belt stage, and of a plain gear pair
-CASES = [(payload, fallback) for payload in (0.75, 0.5, 0.25) for fallback in (False, True)]
+DESIGNS = {  # name: tags of the rows in the parts list that it uses besides "both"
+    "Belts, NEMA-17 shoulder": {"simple", "nema17", "belts"},
+    "Belts, NEMA-17 shoulder, motor sensors": {"sensors", "nema17", "belts"},
+    "Gears, NEMA-17 shoulder": {"simple", "nema17", "gears"},
+    "Gears, NEMA-23 shoulder": {"simple", "nema23", "gears"},
+    "Gears, NEMA-23 shoulder, steel motor hub": {"simple", "nema23", "gears", "steelhub"},
+}
+CASES = [(payload, fallback, gears) for gears in (False, True) for payload in (0.75, 0.5) for fallback in (False, True)]
 # joint, motor, ratio, efficiency
-DRIVES = [("J1", "17HS19-2004S1", 8, GEAR), ("J2", "17HS19-2004S1", 36, BELT**2), ("J2", "17HS19-2004S1", 45, BELT**2),
+BELT_DRIVES = [("J1", "17HS19-2004S1", 8, GEAR), ("J2", "17HS19-2004S1", 36, BELT**2), ("J2", "17HS19-2004S1", 45, BELT**2),
           ("J2", "23HS22-2804D", 36, BELT**2), ("J3", "17HS19-2004S1", 25, BELT**2), ("J3", "17HS19-2004S1", 36, BELT**2)]
+# With gears, the elbow motor stays at the elbow, with the mass in loads.json.
+GEAR_DRIVES = [("J1", "17HS19-2004S1", 8, GEAR), ("J2", "17HS19-2004S1", 45, GEAR), ("J2", "23HS22-2804D", 36, GEAR),
+               ("J3", "17HS19-2004S1", 36, GEAR)]
 
 
 def prices():
     rows = list(csv.DictReader((Path(__file__).parent / "low_cost_arm.csv").open(encoding="utf-8")))
-    for design in ("A4988", "encoders"):
+    for design, tags in DESIGNS.items():
         groups = OrderedDict()
         estimated = 0.0
         for r in rows:
-            if r["design"] not in ("both", design):
+            if r["design"] != "both" and r["design"] not in tags:
                 continue
             if r["basis"] == "priced" and not r["source"]:
                 raise SystemExit(f"FAIL  {r['part']}: a price needs a source")
@@ -40,7 +50,7 @@ def prices():
             total[0] += cost
             total[1] += 0.0 if r["on_hand"] == "yes" else cost
             estimated += cost if r["basis"] == "estimate" else 0.0
-        print(f"With {design}: all new, left to buy")
+        print(f"{design}: all new, left to buy")
         for name, (new, buy) in groups.items():
             print(f"  {name:<24}{new:8.2f}{buy:8.2f}")
         for name, keep in (("Arm itself", lambda k: k != "Power and safety"), ("With power and safety", lambda k: True)):
@@ -49,16 +59,17 @@ def prices():
 
 
 def evaluate(case):
-    payload, fallback = case
+    payload, fallback, gears = case
     layout, loads = cs.LAYOUT, copy.deepcopy(cs.LOADS)
     loads["payload"]["mass_kg"] = payload
     for part in loads["parts"]:
-        part["mass_kg"] = MASSES.get(part["name"], part["mass_kg"])
+        if not (gears and part["name"] == "J3 drive"):
+            part["mass_kg"] = MASSES.get(part["name"], part["mass_kg"])
     if fallback:
         layout, loads = jl.with_fallback_reach(layout, loads)
     motion, gravity = loads["motion"], loads["gravity_m_s2"]
     speed = jl.joint_speeds(layout, motion)
-    text = f"\n{payload} kg at {400 if fallback else 500} mm"
+    text = f"\n{'Gears' if gears else 'Belts'}, {payload} kg at {400 if fallback else 500} mm"
     for name in ("middle", "heavy"):
         parts = jl.build_parts(layout, loads, name)
         moving, pose = jl.worst(layout, lambda q: jl.moving_torque(layout, parts, q, speed, motion, gravity))
@@ -66,10 +77,10 @@ def evaluate(case):
         slow = [jl.capped(layout, pose[i], speed, motion)[0][i] for i in range(6)]
         text += f"\n  {name}: worst torque " + " ".join(f"{t:.1f}" for t in moving) + " N·m, gripper down " \
                 + " ".join(f"{t:.1f}" for t in working)
-        for joint, motor, ratio, efficiency in DRIVES:
+        for joint, motor, ratio, efficiency in GEAR_DRIVES if gears else BELT_DRIVES:
             i = jl.JOINTS.index(joint)
             both = [(moving[i], slow[i]), (working[i], speed[i])]
-            limits = (0.7, 0.85) if motor.startswith("23") else (0.5, 0.75, 0.85)
+            limits = (0.54, 0.7, 0.85) if motor.startswith("23") else (0.5, 0.75, 0.85)
             text += f"\n    {joint} {motor} {ratio}:1  " + "  ".join(
                 f"{limit * cs.MOTORS[motor]['current_a']:.1f} A " + "/".join(
                     f"{mc.margin(cs.MOTORS[motor], ratio, both, efficiency, g, limit=limit):.2f}" for g in ("maker", "cross"))
