@@ -10,7 +10,7 @@ from test_recorder import drawing_works
 from test_vla_demo import KNOWING_MODEL
 
 from open_robolab import compare_vla, vla_test
-from open_robolab.compare_vla import find_model, scenes_to_show, used_methods
+from open_robolab.compare_vla import Side, find_model, results_text, scenes_to_show, used_methods
 from open_robolab.settings import load_settings
 from open_robolab.train_vla import RECORD
 from open_robolab.vla_runner import VlaError, VlaRunner
@@ -84,6 +84,17 @@ def test_the_gifs_show_a_fixed_scene_and_a_typical_one():
     assert all("middle" in why for _, why in scenes_to_show(after, after))
 
 
+def test_a_skipped_scene_is_left_out_openly():
+    sides = [Side("before", "Before", "old", False, ()), Side("after", "After", "new", True, ())]
+    before = [result(1000), result(1001, misses=1)]
+    after = [result(1000), result(1001, done=False, misses=14)]
+    text = results_text(sides, [before, after], range(1000, 1002), [], skipped=[1001])
+    assert "| Scenes done | 1 of 1 (100%) | 1 of 1 (100%) |" in text  # for both models
+    assert "scene 1001" in text and "| Scenes done | 2 of 2 | 1 of 2 |" in text
+    assert "Scene 1001: 14 of 15 grasps missed" in text
+    assert "Left out" not in results_text(sides, [before, after], range(1000, 1002), [])
+
+
 def make_run(path, record):
     model = path / "checkpoints/000040/pretrained_model"
     model.mkdir(parents=True)
@@ -146,4 +157,5 @@ def test_the_comparison_makes_everything(tmp_path, knowing):
             assert gif.n_frames > 30 and 60 <= gif.info["duration"] <= 70
     assert "| Scenes done without a missed grasp |" in (folder / "results.md").read_text(encoding="utf-8")
     assert "among the tested ones" in compare_vla.main([*arguments, "--gif-scenes", "3"])
+    assert "no scene" in compare_vla.main([*arguments, "--skip", "1000"])
     assert "no tuned model" in compare_vla.main(["--before", str(tmp_path / "none")])
