@@ -2,11 +2,11 @@
 
 An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-joint arm with interchangeable modules, a matching simulation, and demos that run with or without the hardware. Its main uses are teleoperation, vision-language-action (VLA) models and digital twins.
 
-![The fine-tuned VLA model does two tasks in the simulation, with and without joined answers](docs/images/vla-side-by-side.gif)
+![The VLA model before and after the work on its jitter, side by side in the same two simulated scenes](docs/images/vla-side-by-side.gif)
 
-*A VLA model that I fine-tuned on my own demonstrations moves the simulated arm in two scenes it never saw in training. This is the first model, on the right with joined answers.*
+*Left: a VLA model that I fine-tuned on my own demonstrations. Right: the model after my work on its jitter. The numbers come from 40 scenes that neither model saw in training. Of the two shown, scene 1007 was picked because the first model missed a grasp in it.*
 
-**Status:** the arm works in simulation and does its first tasks with the fine-tuned VLA. I am now working on its jitter. The physical arm is being designed and isn't built yet.
+**Status:** the arm works in simulation and does its first tasks with a fine-tuned VLA. Its jitter is down by about a fifth, and I am still working on it. The physical arm is being designed and isn't built yet.
 
 ## Fine-tuning a VLA on demonstrations
 

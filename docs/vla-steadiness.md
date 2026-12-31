@@ -19,9 +19,9 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 - **Missed grasps** fell from 5 to 2, both in scene 1012. These are too few to be sure.
 - **Two scenes still fail,** 1012 and 1021. [What still goes wrong](#what-still-goes-wrong) shows why.
 
-![The first tuned model in two scenes, without joined answers on the left and with them on the right](images/vla-side-by-side.gif)
+![The first tuned model on the left and the new one on the right, in the same two scenes](images/vla-side-by-side.gif)
 
-*The first tuned model, without joined answers on the left and with them on the right.*
+*The first tuned model on the left, the new one on the right. Scene 1007 was picked because the first model missed a grasp in it, scene 1028 because its jitter is typical.*
 
 This is the model we use for now. A third training with more corrections [didn't improve it](#what-still-goes-wrong).
 
