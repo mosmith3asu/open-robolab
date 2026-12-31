@@ -78,7 +78,7 @@ def space():
     at_least("sun 1 wall around an 8 mm shaft (8.4 hole)", SUN_ROOT - 4.2, 2)
     at_least("planet wall around its bearing", PLANET_ROOT - b["planet"]["outside"] / 2, 3)
     at_least("ring wall", R["ring_outside"] - RING_ROOT, 5)
-    at_least("sun and hub pass through the motor hole", M["pilot_diameter_mm"] / 2 - R["sun_1_flange"], 1)
+    at_least("sun and hub pass through the motor hole", M["pilot_diameter_mm"] / 2 - max(R["sun_1_flange"], D["hub"]["radius_mm"]), 1)
     at_least("sun 1 flange to planets 1, along the axis", S["planets 1"][0] - S["sun 1 flange"][1], 1)
     pillar_to_planet = math.sqrt(ORBIT ** 2 + R["pillar_center"] ** 2 - ORBIT * R["pillar_center"])
     at_least("carrier pillar to planet", pillar_to_planet - PLANET_TIP - R["pillar"], 1)
@@ -115,7 +115,7 @@ def space():
              180 - RANGE["lug_half_deg"] - RANGE["stop_deg"] - 15, 5, "degrees")
     at_least("gearbox above the desk", STAND["axis_height_mm"] - R["ring_outside"], 5)
     at_least("motor to stand ribs", STAND["rib_x_mm"][0] - M["size_mm"] / 2, 15)
-    at_least("room behind the motor for its rear shaft and driver",
+    at_least("room behind the motor for its rear shaft and wires",
              STAND["base_depth_mm"] - S["stand upright"][1] - M["body_length_mm"] - M["rear_shaft_length_mm"], 20)
 
 
@@ -162,17 +162,57 @@ def strength():
     push = LOADS["blocked"] * 2000 / (R["lever_hub"] + R["lever_track_inner"])
     print(f"        hard stop, if driven into it at full motor torque: {push:.0f} N, {push / face:.0f} MPa on its face")
     print("        weight to hang (kg), by torque and hole. The lever's own weight is taken off")
-    for name in ("hold_middle", "hold_heavy", "working"):
+    for name in ("working_middle", "working_heavy", "hold_middle", "hold_heavy", "working"):
         own = LEVER["mass_kg_estimate"] * 9.81 * 0.07
-        print(f"          {name:<12} {LOADS[name]:>5} N*m: " + ", ".join(
+        print(f"          {name:<14} {LOADS[name]:>5} N*m: " + ", ".join(
             f"{(LOADS[name] - own) / 9.81 / (r / 1000):.1f} at {r} mm" for r in LEVER["hole_radii_mm"]))
     print(f"        a luggage scale at {LEVER['length_mm']} mm reads {LOADS['blocked'] / 9.81 / LEVER['length_mm'] * 1000:.0f} kg when blocked")
+
+
+# --- Motor on an A4988 ---------------------------------------------------------------
+
+def motor_torque(limit_a):
+    """Largest torque in 1/16 steps. The limit is the peak of a sine, while the motor's rating is for both windings at once."""
+    return M["holding_nm"] * limit_a / (math.sqrt(2) * M["rated_current_a"])
+
+
+def motor_and_hub():
+    print("5. Motor on an A4988, estimated")
+    ratio = STAGE ** 2
+    for limit in D["driver"]["current_limits_a"]:
+        torque = motor_torque(limit)
+        own = LEVER["mass_kg_estimate"] * 9.81 * 0.07
+        kg = (torque * ratio * EFFICIENCY - own) / 9.81 / (LEVER["length_mm"] / 1000)
+        scale = torque * ratio / 9.81 / (LEVER["length_mm"] / 1000)
+        print(f"        limit {limit} A: motor {torque:.2f} N*m, joint lifts {torque * ratio * EFFICIENCY:.1f} N*m or {kg:.1f} kg at 200 mm,"
+              f" pushes at most {torque * ratio:.0f} N*m or {scale:.0f} kg when blocked, windings {limit ** 2 * M['resistance_ohm']:.1f} W,"
+              f" reference {8 * limit * D['driver']['sense_ohm']:.2f} V with {D['driver']['sense_ohm']} ohm resistors")
+    print("6. Printed hub, estimated")
+    H, r = D["hub"], M["shaft_diameter_mm"] / 2
+    worst = motor_torque(max(D["driver"]["current_limits_a"]))
+    s0, s1 = S["hub"]
+    wall_mid = (H["radius_mm"] + r) / 2                       # hinge opposite the slit
+    screws = 2 * H["screw_pull_n"]
+    press = screws * (H["clamp_screw_x_mm"] + wall_mid) / wall_mid
+    grip = 2 * H["friction"] * press * r / 1000
+    check("grip on the shaft, screws tight", grip >= 2 * worst, f"{grip:.1f} N*m, motor gives up to {worst:.2f}")
+    check("grip with a quarter of the tension left", grip * H["pull_left"] >= worst, f"{grip * H['pull_left']:.2f} N*m")
+    check("pressure on the shaft bore", press / (2 * r * (s1 - s0)) <= 25, f"{press / (2 * r * (s1 - s0)):.0f} MPa, limit 25")
+    head = H["screw_pull_n"] / (math.pi / 4 * (5.5 ** 2 - 3.4 ** 2))
+    check("pressure under the clamp screw heads", head <= 40, f"{head:.0f} MPa, limit 40, about two thirds of PLA's strength")
+    # Tension and bending in the hinge, without the material the screw hole at 180 degrees takes away.
+    hinge = (H["radius_mm"] - r) * (s1 - s0) - 4 * 6.2 - (s1 - s0 - 4) * 3.4
+    print(f"        hinge pulled with {(press - screws) / hinge:.0f} MPa")
+    half = math.sqrt(r ** 2 - (M["shaft_across_flat_mm"] - r) ** 2)
+    on_flat = s1 - (M["shaft_length_mm"] - M["shaft_flat_length_mm"])
+    push = worst * 1000 / (2 / 3 * half) * 2 / (half * on_flat)
+    print(f"        without any grip, the flat alone would press with {push:.0f} MPa, so the clamp has to hold")
 
 
 # --- Drawings ------------------------------------------------------------------------
 
 C = {"stand": "#9fb4c7", "ring": "#c9d6a3", "housing": "#8fb996", "gear1": "#f2c078", "gear2": "#e58f65",
-     "carrier": "#b8a1d9", "lever": "#7fb7d6", "steel": "#8a8a8a", "motor": "#d9d9d9", "sensor": "#f4a6b7"}
+     "carrier": "#b8a1d9", "lever": "#7fb7d6", "steel": "#8a8a8a", "motor": "#d9d9d9", "hub": "#7cc4b8", "sensor": "#f4a6b7"}
 
 
 def tooth_outline(teeth, shift, internal=False, thin=0.0):
@@ -211,7 +251,6 @@ def draw_section(ax):
     b, pin = D["bearings"], D["pins_mm"]["diameter"] / 2
     half = M["size_mm"] / 2
     ax.add_patch(Rectangle((-M["body_length_mm"], -half), M["body_length_mm"], 2 * half, fc=C["motor"], ec="#222", lw=0.8))
-    ax.add_patch(Rectangle((-82, -26), 8, 52, fc="none", ec="#666", ls="--", lw=1))
     # Stand: upright and base, side seen through the axis
     top, low = STAND["upright_height_mm"] - STAND["axis_height_mm"], -STAND["axis_height_mm"]
     s0, s1 = S["stand upright"]
@@ -260,17 +299,16 @@ def draw_section(ax):
     ax.add_patch(Rectangle((S["sensor bracket"][0], -12), 6, 24, fc=C["sensor"], ec="#222", lw=0.8))
     ax.add_patch(Rectangle((87, R["lever_track_inner"] + 0.5), 13, 6.4, fc="#f7e27c", ec="#222", lw=0.8))
     # Steel: shaft, hub, pins, bolts
-    ax.add_patch(Rectangle((0, -3.175), M["shaft_length_mm"], 6.35, fc=C["steel"], ec="#222", lw=0.8))
-    for r0, r1, span in ((3.175, 5, (2, 12)), (3.175, 11, (12, 14))):
-        box(span, r0, r1, "#bdbdbd")
+    ax.add_patch(Rectangle((0, -M["shaft_diameter_mm"] / 2), M["shaft_length_mm"], M["shaft_diameter_mm"], fc=C["steel"], ec="#222", lw=0.8))
+    box("hub", M["shaft_diameter_mm"] / 2, D["hub"]["radius_mm"], C["hub"])
     ax.add_patch(Rectangle((20, ORBIT - pin), 20, 2 * pin, fc=C["steel"], ec="#222", lw=0.8))
     ax.add_patch(Rectangle((43, ORBIT - pin), 40, 2 * pin, fc=C["steel"], ec="#222", lw=0.8))
     ax.add_patch(Rectangle((38, -2.5), 40, 5, fc=C["steel"], ec="#222", lw=0.8))
     ax.add_patch(Rectangle((80, -R["output_bolts"] - 2.5), 40, 5, fc=C["steel"], ec="#222", lw=0.8))
     ax.plot([-90, 140], [0, 0], color="#c00", lw=0.7, ls="-.")
 
-    notes = [("NEMA-23 motor", (-28, 12), (-28, 20)), ("Driver", (-78, 26), (-78, 38)),
-             ("Stand, printed", (4, 55), (-32, 66)), ("Steel hub, 6.35 or 8 mm bore", (8, -4), (-30, -44)),
+    notes = [("NEMA-23 motor", (-28, 12), (-28, 20)),
+             ("Stand, printed", (4, 55), (-32, 66)), ("Hub for the 8 mm shaft, printed", (8, -4), (-30, -44)),
              ("Stage 1, 6:1", (26, 42), (16, 92)), ("Shared 75-tooth ring", (44, 51), (40, 81)),
              ("Stage 2, 6:1, teeth 30 mm wide", (63, 40), (66, 92)), ("Home switch", (93, 47), (98, 81)),
              ("Lever", (116, 40), (125, 70)), ("Magnet and output\nangle sensor", (131, 8), (150, 32)),
@@ -439,6 +477,7 @@ if __name__ == "__main__":
     space()
     printing()
     strength()
+    motor_and_hub()
     figure, axes = plt.subplots(1, 2, figsize=(17, 7.6), width_ratios=[1.75, 1])
     draw_section(axes[0])
     draw_gears(axes[1])

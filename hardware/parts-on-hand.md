@@ -36,7 +36,7 @@ Parts already available for the build. The testbed budget still counts each one 
 
 - **None of these can replace the [planned drivers](../docs/driver-choice.md).** They have no CAN connection, can't read the motor's position, and need four motor wires each through the arm. The shoulder also needs 2.4 A, more than an A4988 can give.
 - **The shield and A4988 drivers can turn a NEMA-17 on the bench,** for example to check that the motors on hand work or to run a printed gearbox lightly. At about 1 A, a 17HS19-2004S1 gives roughly half its torque.
-- **They can't run the shoulder test joint** at its planned current.
+- **One runs the [shoulder test joint](../docs/test-joint.md#driver-cooling-and-relay)** since D-192, with a heat sink and fan, at a lower current than first planned.
 - **Using them only at the NEMA-17 joints isn't recommended either.** Calculated margins at 0.25 m/s with the heavy masses, where below 1 the motor stalls and we aim for 1.5:
 
   | Joint | A4988 at 1.0 A, no fan | A4988 at 1.5 A, with cooling | Planned driver |

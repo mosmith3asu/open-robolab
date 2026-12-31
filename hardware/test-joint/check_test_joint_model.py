@@ -9,10 +9,10 @@ that fits the bed. Takes about a minute.
 
 import itertools
 
-from build123d import Rot
+from build123d import Pos, Rot
 
 from check_test_joint import D, RANGE
-from test_joint_model import PRINT, bought, for_print, printed, sun_1, spins
+from test_joint_model import PRINT, bought, for_print, printed, steel_hub
 
 TOUCH_MM3 = 0.5           # less shared volume than this is a touching face or rounding
 DENSITY = {"PLA": 1.24e-3}     # g per mm3, usual value
@@ -60,13 +60,15 @@ if __name__ == "__main__":
     compare(extra, title="bought parts")
     compare(parts, extra, title="printed against bought")
 
-    print("3. With the 8 mm motor shaft and hub")
-    big = {k: v for k, v in bought(8.0).items() if k in ("motor", "hub")}
-    near = {k: v for k, v in parts.items() if k in ("stand", "centering ring", "carrier 1") or k.startswith("planet 1")}
-    sun = {"sun 1, 8 mm": Rot(0, 0, spins()[1]) * sun_1(8.0)}
-    compare(sun, near, "first gear")
-    compare(sun, big, "first gear on its hub")
-    compare(big, near, "motor and hub")
+    print("3. First gear and hub")
+    near = {k: v for k, v in parts.items() if k in ("stand", "centering ring", "carrier 1", "sun 1") or k.startswith("planet 1")}
+    compare({"steel hub": steel_hub()}, {**near, "motor": extra["motor"]}, "steel hub instead of the printed one")
+    turning = {k: v for k, v in {**parts, **extra}.items() if k in ("motor hub", "sun 1") or k.startswith("M3x")}
+    for angle in (30, 60):
+        compare({k: Rot(0, 0, angle) * v for k, v in turning.items()}, {"stand": parts["stand"], "centering ring": parts["centering ring"]},
+                f"hub turned {angle} degrees")
+    for s in (5, 10, 25):
+        compare({k: Pos(0, 0, -s) * v for k, v in turning.items()}, {"stand": parts["stand"]}, f"hub passing through the stand, {s} mm back")
 
     print("4. Lever turned")
     moving = {k: v for k, v in parts.items() if k in ("lever", "carrier 2 front")}

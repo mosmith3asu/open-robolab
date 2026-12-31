@@ -28,13 +28,15 @@ SLIDE_FIT = 0.40          # parts that center each other
 HOLE = {3: 3.4, 4: 4.5, 5: 5.4, 8: 8.5}      # screw clearance holes
 HEAD = {3: (6.2, 3.4), 4: (8.0, 4.6), 5: (9.4, 5.6)}     # socket heads: diameter, depth
 NUT = {5: (8.2, 4.5)}     # across flats, depth
+NUT_M3 = 5.7              # slot for M3 nuts, 5.5 mm across flats
 INSERT_M3 = 4.0           # hole for a heat-set insert
 TIP_RELIEF = 0.6          # chamfer on gear edges that lie on the bed
 
-HUBS = {  # flange across, barrel across, length, flange thickness, hole circle, first gear's flange radius
-    6.35: (22, 10, 12, 2, 16, 13),
-    8.0: (32, 16, 13, 3, 24, 16),
-}
+SHAFT = 8.0               # 23HS22-2804D, D-181
+STEEL_HUB = {"flange": 32, "barrel": 16, "length": 13, "flange_thickness": 3, "hole_circle": 24}
+FIRST_GEAR_FLANGE = 16    # radius
+CLAMP_FIT = 0.15          # printed hub on the motor shaft, before the clamp screws close it
+H = D["hub"]              # printed hub
 SWITCH = {"length": 20, "height": 10, "thickness": 6.4, "holes": 9.5}
 BOARD = 23.0
 
@@ -153,15 +155,39 @@ def ring():
     return part
 
 
-def sun_1(shaft=6.35):
-    flange, _, length, _, circle, radius = HUBS[shaft]
-    s0, s1 = S["hub"][0] + length, S["sun 1 teeth"][1]
+def sun_1():
+    """First gear. It takes the printed hub or the steel one, which have the same length and holes."""
+    s0, s1 = S["hub"][1], S["sun 1 teeth"][1]
     top = S["sun 1 flange"][1]
-    part = cyl(radius, s0, top) + gear(zs, xs, top, s1)
-    part -= cyl((shaft + SLIDE_FIT) / 2, s0 - 1, 23)
+    part = cyl(FIRST_GEAR_FLANGE, s0, top) + gear(zs, xs, top, s1)
+    part -= cyl((SHAFT + SLIDE_FIT) / 2, s0 - 1, 23)
     for a in CORNERS:
-        part -= cyl(INSERT_M3 / 2, s0 - 1, top - 0.5, polar(circle / 2, a))
+        part -= cyl(INSERT_M3 / 2, s0 - 1, top - 0.5, polar(H["bolt_circle_mm"] / 2, a))
     return part
+
+
+def motor_hub():
+    """Split clamp for the motor shaft. Two M3 screws close it, and it presses on the shaft's flat.
+
+    Drawn with the slit toward +X and the flat toward +Y, then turned to the holes of the first gear.
+    """
+    s0, s1 = S["hub"]
+    r = (SHAFT + CLAMP_FIT) / 2
+    flat = D["motor"]["shaft_across_flat_mm"] - SHAFT / 2 + CLAMP_FIT / 2          # from the axis
+    flat_from = D["motor"]["shaft_length_mm"] - D["motor"]["shaft_flat_length_mm"]
+    part = cyl(H["radius_mm"], s0, s1) - cyl(r, s0 - 1, s1 + 1)
+    part += cyl(r + 0.5, flat_from + 0.3, s1) & block(-r, r, flat, r + 0.5, flat_from + 0.3, s1)
+    part -= block(0, H["radius_mm"] + 1, -H["slit_mm"] / 2, H["slit_mm"] / 2, s0 - 1, s1 + 1)
+    x, head, nut = H["clamp_screw_x_mm"], H["clamp_head_y_mm"], H["clamp_nut_y_mm"]
+    for s in H["clamp_screw_s_mm"]:
+        part -= Pos(x, -30, s) * Rot(-90, 0, 0) * Cylinder(HOLE[3] / 2, 60, align=UP)
+    part -= block(x - 3.3, 30, -30, -head, s0 - 1, s1 + 1)                          # seat for the heads
+    part -= block(x - NUT_M3 / 2, x + NUT_M3 / 2, nut, 30, s0 - 1, s1 + 1)          # slot that holds the nuts
+    for a in (90, 180, 270):                                                        # the fourth hole falls in the slit
+        at = polar(H["bolt_circle_mm"] / 2, a)
+        loose = HOLE[3] if a == 180 else HOLE[3] + 0.4                              # lets the two halves close
+        part -= cyl(loose / 2, s0 - 1, s1 + 1, at) + cyl(HEAD[3][0] / 2, s0 - 1, s0 + 4, at)
+    return Rot(0, 0, 45) * part
 
 
 def planet(stage):
@@ -296,14 +322,38 @@ def lever():
 
 # --- Bought parts, simplified ----------------------------------------------------------------
 
-def bought(shaft=6.35):
+def hub_turn():
+    return 45 + spins()[1]
+
+
+def motor_shaft():
+    M = D["motor"]
+    shaft = cyl(SHAFT / 2, 0, M["shaft_length_mm"])
+    shaft -= block(-5, 5, M["shaft_across_flat_mm"] - SHAFT / 2, 5, M["shaft_length_mm"] - M["shaft_flat_length_mm"], 30)
+    return Rot(0, 0, hub_turn()) * shaft
+
+
+def steel_hub():
+    """The fallback for the printed hub."""
+    s0, s1 = S["hub"][0], S["hub"][0] + STEEL_HUB["length"]
+    return (tube(STEEL_HUB["barrel"] / 2, SHAFT / 2, s0, s1)
+            + tube(STEEL_HUB["flange"] / 2, SHAFT / 2, s1 - STEEL_HUB["flange_thickness"], s1))
+
+
+def bought():
     M, B, p = D["motor"], D["bearings"], D["pins_mm"]
-    flange, barrel, length, thick, _, _ = HUBS[shaft]
-    h0 = S["hub"][0]
     half = M["size_mm"] / 2
     items = {"motor": block(-half, half, -half, half, -M["body_length_mm"], 0) + cyl(M["pilot_diameter_mm"] / 2, 0, M["pilot_height_mm"])
-             + cyl(shaft / 2, 0, M["shaft_length_mm"]),
-             "hub": tube(barrel / 2, shaft / 2, h0, h0 + length) + tube(flange / 2, shaft / 2, h0 + length - thick, h0 + length)}
+             + motor_shaft()}
+    for k, s in enumerate(H["clamp_screw_s_mm"]):
+        x, y = H["clamp_screw_x_mm"], H["clamp_head_y_mm"]
+        screw = Cylinder(1.5, H["clamp_screw_length_mm"], align=UP) + Pos(0, 0, -3) * Cylinder(2.75, 3, align=UP)
+        nut = Pos(0, 0, y + H["clamp_nut_y_mm"]) * extrude(RegularPolygon(2.75, 6, major_radius=False, rotation=30), 2.4)
+        items[f"M3x16 clamp {k + 1}"] = Rot(0, 0, hub_turn()) * Pos(x, -y, s) * Rot(-90, 0, 0) * (screw + nut)
+    for k, a in enumerate((90, 180, 270)):
+        s = S["hub"][0] + 4
+        at = polar(H["bolt_circle_mm"] / 2, a + hub_turn())
+        items[f"M3x12 hub {k + 1}"] = cyl(1.5, s, s + 12, at) + cyl(2.75, s - 3, s, at)
     b = B["planet"]
     for k, a in enumerate(PLANET_ANGLES):
         at = polar(ORBIT, a)
@@ -348,6 +398,7 @@ def printed():
     """Every printed part in its place, with the joint axis along Z. The lever is level, pointing right."""
     turns, sun_turn = spins()
     parts = {"stand": stand(), "centering ring": centering_ring(), "ring": ring(),
+             "motor hub": Rot(0, 0, sun_turn) * motor_hub(),
              "sun 1": Rot(0, 0, sun_turn) * sun_1(),
              "carrier 2 rear": carrier_2_rear(), "carrier 2 front": carrier_2_front(), "spacer": spacer(),
              "front housing": front_housing(), "lever": lever(), "sensor bracket": sensor_bracket()}
@@ -367,7 +418,7 @@ def printed():
 
 # How each part lies on the bed: turned about X so that this side is down, count, material.
 PRINT = {
-    "stand": (180, 1, "PLA"), "centering ring": (0, 1, "PLA"), "ring": (0, 1, "PLA"), "sun 1": (0, 1, "PLA"),
+    "stand": (180, 1, "PLA"), "centering ring": (0, 1, "PLA"), "ring": (0, 1, "PLA"), "motor hub": (180, 1, "PLA"), "sun 1": (0, 1, "PLA"),
     "planet 1-1": (0, 3, "PLA"), "planet 2-1": (0, 3, "PLA"), "carrier 1": (0, 1, "PLA"),
     "carrier 2 rear": (0, 1, "PLA"), "carrier 2 front": (0, 1, "PLA"), "spacer": (0, 1, "PLA"),
     "washer 1-1": (0, 3, "PLA"), "washer 2-1": (0, 3, "PLA"),
@@ -384,7 +435,7 @@ def for_print(name, part):
 
 
 def file_name(name):
-    return name.replace("planet 1-1", "planet-1-x3").replace("planet 2-1", "planet-2-x3").replace("washer 1-1", "washer-1-x3").replace("washer 2-1", "washer-2-x3").replace("sun 1", "sun-1-shaft-6.35").replace(" ", "-")
+    return name.replace("planet 1-1", "planet-1-x3").replace("planet 2-1", "planet-2-x3").replace("washer 1-1", "washer-1-x3").replace("washer 2-1", "washer-2-x3").replace("sun 1", "sun-1-shaft-8").replace(" ", "-")
 
 
 def placed(parts):
@@ -403,7 +454,5 @@ if __name__ == "__main__":
     out.mkdir(exist_ok=True)
     for name in PRINT:
         export_stl(for_print(name, parts[name]), str(out / f"{file_name(name)}.stl"), tolerance=0.02, angular_tolerance=0.2)
-    other = sun_1(8.0)
-    export_stl(Pos(0, 0, -other.bounding_box().min.Z) * other, str(out / "sun-1-shaft-8.stl"), tolerance=0.02, angular_tolerance=0.2)
     export_step(placed(parts), str(HERE / "test_joint.step"))
-    print(f"Wrote {len(PRINT) + 1} print files and test_joint.step")
+    print(f"Wrote {len(PRINT)} print files and test_joint.step")
