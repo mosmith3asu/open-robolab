@@ -322,3 +322,6 @@ def test_the_command(monkeypatch, tmp_path, capsys):
     assert vla_demo.main([RED.command, "--no-browser", "--seconds", "3"]) == 0
     printed = capsys.readouterr().out
     assert "020000" in printed and f'Scene 1000: "{RED.command}"' in printed
+    (tmp_path / "outputs/vla-steady/checkpoints/010000/pretrained_model").mkdir(parents=True)
+    assert vla_demo.main([RED.command, "--no-browser", "--seconds", "1"]) == 0
+    assert "vla-steady" in capsys.readouterr().out  # the steadier model goes first

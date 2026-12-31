@@ -4,7 +4,20 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 
 ## Result
 
-**Not measured yet on a fully trained model.** The programs work, but the comparison needs a new training on a graphics card. [How it was checked](#how-it-was-checked) lists what was tried.
+**The new training made the arm steadier, but hardly more successful.** Measured on 2026-12-30 in simulation, in all 40 unseen scenes, 1000 to 1039:
+
+| Measure | First tuned model | With joined answers | New training, with all four changes |
+|---|---|---|---|
+| Tasks finished | 37 of 40 | 37 of 40 | 38 of 40 |
+| Jitter | 35.7 m/s³ | 35.6 m/s³ | 28.2 m/s³ |
+| Time per finished task | 9.9 s | 9.6 s | 5.7 s |
+
+- **Jitter** fell by about a fifth. It is still far from the 3.8 m/s³ of a smooth automatic demonstration.
+- **Joined answers alone** changed almost nothing.
+- **The tasks finished** differ by one, which is within chance.
+- **Two scenes still fail,** 1012 and 1021. [What still goes wrong](#what-still-goes-wrong) shows why.
+
+This is the model we use for now. A third training with more corrections [didn't improve it](#what-still-goes-wrong).
 
 ## Do it yourself
 
@@ -150,4 +163,6 @@ On 2026-12-30 on Linux, on a cloud computer with 4 processor cores and no graphi
 - **The jitter** of 40 smooth automatic demonstrations was 3.8 m/s³ in the middle, both measured at exact times and with the correction, and 24.7 without it.
 - **The measures** were checked with motions whose result is known, and with a stand-in program that knows where the objects are. The same test gives the same result twice.
 
-Not tested: a full training on these demonstrations, whether the changes improve success or jitter of a trained model, a graphics card, Windows, and a real arm.
+The full training and the comparisons under [Result](#result) ran on a Linux laptop with an RTX 3080 laptop card.
+
+Not tested: each of the last three changes alone, a second training with another random start, other graphics cards, Windows, and a real arm.
