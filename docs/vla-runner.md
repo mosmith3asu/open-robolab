@@ -50,7 +50,7 @@ The model leaves at least one processor core free. Otherwise, a browser that dra
 
 Measured once each on 2027-01-01, loading included, with the browser drawing without any graphics hardware. Most computers have at least a small graphics unit that does this, which we haven't measured.
 
-**It can still be slow.** On GitHub's virtual machines, an answer took 2.4 s without a browser, 11 to 12 s with it, and 34 s on Windows with it minimized. On one of them, which has an older processor, no answer came within 110 s with the 3D view open, whatever the number of threads. Minimize the browser if that happens.
+**It can still be slow.** On GitHub's virtual machines, an answer took 2.4 s without a browser, 11 to 12 s with it, and 34 s on Windows with it minimized. That Windows run used one thread, and the same kind of machine now gets two. On one of them, which has an older processor, no answer came within 110 s with the 3D view open, whatever the number of threads. Minimize the browser if that happens.
 
 ## How it works
 
