@@ -98,4 +98,5 @@ try: p.wait(60 if h else 1)
 except subprocess.TimeoutExpired: p.kill(); print("KILLED"); ok = False
 reader.join(10)
 print("exit", p.returncode, "operator ok:", bool(ok and h))
-sys.exit(0 if ok and h and p.returncode == 0 else 1)
+sys.stdout.flush(); import os
+os._exit(0 if ok and h and p.returncode == 0 else 1)  # the browser may still hold the output open

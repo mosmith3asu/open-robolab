@@ -6,8 +6,11 @@ permissions:
   contents: read
 jobs:
   ubuntu:
+    strategy:
+      fail-fast: false
+      matrix: { what: [linux.sh, bench.sh browser, bench.sh alone] }
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - name: An empty Ubuntu with only what a desktop has (window, browser, graphics library, python3)
@@ -25,4 +28,4 @@ jobs:
       - name: The guide
         run: |
           mkdir -m 777 shots
-          docker run --rm --shm-size 1g -v $PWD/.github/guide-test:/guide-test:ro -v $PWD/shots:/shots desktop bash /guide-test/bench.sh
+          docker run --rm --shm-size 1g -v $PWD/.github/guide-test:/guide-test:ro -v $PWD/shots:/shots desktop bash /guide-test/${{ matrix.what }}
