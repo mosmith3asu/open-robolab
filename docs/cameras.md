@@ -1,14 +1,14 @@
 # Cameras
 
-Which cameras the [testbed](glossary.md) uses, where they go, and what they see, for the [desk layout](desk-layout.md) on a 1200 × 600 mm desk. All results are calculated for an ideal lens. Nothing has been built, filmed or measured.
+Which cameras the [testbed](glossary.md) uses, where they go, and what they see, for the [desk layout](desk-layout.md) on its pegboard with three walls. All results are calculated for an ideal lens. Nothing has been built, filmed or measured.
 
 The numbers for code are in [`cameras.json`](../hardware/cameras/cameras.json), in meters and radians. If you change them, update the tables here too.
 
 ## Result
 
-- **Two 1080p USB cameras:** a scene camera on a post in the rear left corner, and a wrist camera beside the gripper.
+- **Two 1080p USB cameras:** a scene camera on the rear wall, to the left, and a wrist camera beside the gripper.
 - **The scene camera sees all the demos need.** The whole task area, the gripper and four reference tags are in view, and a 40 mm tag is large enough to read anywhere in the task area.
-- **The arm sometimes blocks the view.** A waiting object is visible in 88% of working poses on average, and in 67% at the worst place. With the arm parked, everything is visible.
+- **The arm sometimes blocks the view.** A waiting object is visible in 88% of working poses on average, and in 65% at the worst place. With the arm parked, everything is visible.
 - **The two cost about $97 at full price,** before shipping and tax. If that is too much, drop the wrist camera first. The scene camera alone is about $59.
 
 ![The scene camera's position and coverage, and both simulated views](images/cameras.png)
@@ -28,27 +28,28 @@ Why a wrist camera for the VLA:
 
 ## Positions
 
-Positions are in the arm's base frame, as in the desk layout: x forward, y left, z up, from the desk under the J1 axis.
+Positions are in the arm's base frame, as in the desk layout: x forward, y left, z up, from the top of the pegboard under the J1 axis.
 
 ### Scene camera
 
 | Item | Value |
 |---|---|
-| Lens | x 440, y 390, z 750 mm |
-| Aims at | x 260, y 0 mm, on the desk |
-| Angle | 60° below level |
-| Post | x 470, y 420 mm, clamped to the desk's rear left corner |
-| Mount | Ball head on a clamp stand. A webcam without a tripod thread also needs a small printed cradle |
-| Arm to post, arm to camera | 77 mm, 233 mm |
+| Lens | x 440, y 390, z 560 mm |
+| Aims at | x 220, y 0, z 30 mm |
+| Angle | 50° below level |
+| Mount on the wall | x 499.6, y 390, z 560 mm |
+| Mount | Printed bracket on the rear wall, 60 mm long, not designed yet. It has to turn and tilt, and fit any webcam |
+| Arm to mount, arm to camera | 153 mm, 113 mm |
 
-**Why that corner:** the arm can't reach it, so a plain straight post is enough. Other places compare like this:
+**Why there:** the arm can't reach it, and it sees about as much as the post at 750 mm that was planned before the walls. Other places compare like this:
 
 | Scene camera at | Waiting object visible: average, worst place | Drawback |
 |---|---|---|
-| **Rear left corner, 750 mm** | 88%, 67% | |
+| **Rear left corner, 560 mm, on the wall** | 88%, 65% | |
+| Rear left corner, 750 mm | 88%, 67% | Needs a post above the wall |
 | Rear left corner, 450 mm | 88%, 64% | Closer to the arm |
-| Rear right corner, 750 mm | 88%, 66% | Next to the screen |
-| Middle of the rear edge, 780 mm | 92%, 79% | A straight post there would be hit by the arm, so it needs a side arm |
+| Rear right corner, 750 mm | 88%, 66% | Next to the lamp |
+| Middle of the rear edge, 780 mm | 92%, 79% | Needs a post above the wall |
 | Straight above, 800 mm | 89%, 72% | Needs a long side arm, which shakes more |
 
 ### Wrist camera
@@ -91,7 +92,7 @@ The models on hand aren't known yet. The calculation uses the published values o
 | Mount | Look for a 1/4 inch tripod thread | Helps, otherwise print a cradle | Not needed |
 
 - **A wider scene camera** still works with bigger object tags: 43 mm at 90° diagonal, 61 mm at 110°.
-- **A narrower one,** under 67° diagonal, cuts off part of the scene. The post would have to be higher.
+- **A narrower one,** under 67° diagonal, cuts off part of the scene. The camera would have to sit higher, on a post above the wall.
 - **Most webcams won't suit the wrist.** They are often too big, or blurry at 110 mm. The C920e, for example, weighs 162 g.
 
 ## Cost
@@ -101,7 +102,7 @@ Prices were read from shop pages in December 2026, or from saved copies up to tw
 | Part | Count | Price | Notes |
 |---|---|---|---|
 | Scene webcam, such as the [EMEET C950][c950] | 1 | $23.99 | 70° diagonal, [sharpest at 80 to 100 cm][c950s], no tripod thread |
-| [Clamp stand][stand], 274 to 787 mm | 1 | $23.99 | Ball head, 1/4 inch screw, desks up to 50 mm thick |
+| [Clamp stand][stand], 274 to 787 mm | 1 | $23.99 | Ball head, 1/4 inch screw. From before the walls. A printed bracket on the pegboard should replace it, but isn't designed yet |
 | [USB extension, 10 ft][usb] | 1 | $10.99 | Not needed if the camera's cable reaches the computer |
 | **Scene camera** | | **$58.97** | |
 | [32 × 32 mm camera board][board] | 1 | $26.22 | 130° view. The [SO-101 wrist mount][so101] uses this type and says its focus is set by turning the lens |
@@ -112,7 +113,7 @@ Prices were read from shop pages in December 2026, or from saved copies up to tw
 
 To spend less:
 
-- **Use a homemade post:** a wooden or metal tube with a printed clamp, about $6 instead of $24 (estimate). Check that it doesn't shake.
+- **Use a printed bracket on the rear wall** instead of the clamp stand, about $1 instead of $24 (estimate). Check that the wall doesn't shake.
 - **Put the computer close enough** to do without the extensions, which saves up to $22.
 - **Leave out the wrist camera,** which saves about $38. The digital twin loses nothing. The VLA then relies on one view, which the arm blocks at times.
 
@@ -139,7 +140,7 @@ pip install numpy matplotlib
 python hardware/cameras/check_cameras.py
 ```
 
-All checks passed on 2026-12-25 on Linux. They cover what is in frame, tag size, what the arm hides over the task area, and the clearances of the post and both cameras.
+All checks passed on 2027-01-01 on Linux. They cover what is in frame, tag size, what the arm hides over the task area, and the clearances of the mount and both cameras.
 
 What the check leaves out:
 

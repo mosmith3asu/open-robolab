@@ -1,14 +1,27 @@
 {
-  "about": "Desk layout. SI units and radians. The frame is the arm's base frame: origin on the desk under the J1 axis, x forward and away from the operator, y left, z up. Explained in docs/desk-layout.md. Zone sizes other than the desk and task area are estimates. A zone below 0 hangs under a 40 mm desktop.",
-  "desk": {"min_m": [-0.100, -0.750], "max_m": [0.500, 0.450]},
+  "about": "Desk layout. SI units and radians. The frame is the arm's base frame: origin on the pegboard table top under the J1 axis, x forward and away from the operator, y left, z up. Explained in docs/desk-layout.md. 'desk' is the pegboard, which lies on strips on a table, 24 mm above it. Zones in 'beside_the_board' stand on the table or hang outside the right wall. Zone sizes other than the desk and task area are estimates. A zone below -0.064 hangs under the 40 mm table top.",
+  "desk": {"min_m": [-0.1100, -0.6096], "max_m": [0.4996, 0.6096]},
+  "enclosure": {
+    "about": "Three walls of pegboard, 48 x 24 and twice 24 x 24 inches, and a wooden brace that joins the tops of the side walls over the open front. The same hardboard as the table top, painted matte gray. Nothing has been built.",
+    "board_thickness_m": 0.005, "strip_height_m": 0.019, "strip_width_m": 0.038,
+    "hole_spacing_m": 0.0254, "hole_diameter_m": 0.00635,
+    "table": {"min_m": [-0.110, -0.600, -0.064], "max_m": [0.490, 0.600, -0.024]},
+    "walls": {
+      "rear_wall":  {"min_m": [0.4996, -0.6096, 0.0],  "max_m": [0.5046, 0.6096, 0.6096]},
+      "left_wall":  {"min_m": [-0.1100, 0.6096, 0.0],  "max_m": [0.4996, 0.6146, 0.6096]},
+      "right_wall": {"min_m": [-0.1100, -0.6146, 0.0], "max_m": [0.4996, -0.6096, 0.6096]}
+    },
+    "brace": {"min_m": [-0.129, -0.6336, 0.5716], "max_m": [-0.110, 0.6336, 0.6096]}
+  },
   "zones": {
     "arm base":    {"min_m": [-0.100, -0.100, 0.0], "max_m": [0.100, 0.100, 0.170]},
     "task area":   {"min_m": [0.150, -0.150, 0.0],  "max_m": [0.290, 0.150, 0.100]},
-    "leader base": {"min_m": [-0.060, -0.670, 0.0], "max_m": [0.060, -0.550, 0.085]},
-    "emergency stop": {"min_m": [-0.100, -0.420, 0.0], "max_m": [-0.020, -0.340, 0.100]},
-    "electronics": {"min_m": [-0.020, 0.125, -0.110], "max_m": [0.110, 0.445, -0.040]},
-    "screen":      {"min_m": [0.410, -0.750, 0.0],  "max_m": [0.500, -0.400, 0.450]}
+    "leader base": {"min_m": [-0.060, -1.060, -0.024], "max_m": [0.060, -0.940, 0.061]},
+    "emergency stop": {"min_m": [-0.060, -0.7146, 0.060], "max_m": [0.020, -0.6146, 0.140]},
+    "electronics": {"min_m": [-0.020, 0.125, -0.134], "max_m": [0.110, 0.445, -0.064]},
+    "screen":      {"min_m": [0.410, -1.270, -0.024], "max_m": [0.500, -0.730, 0.426]}
   },
+  "beside_the_board": ["leader base", "emergency stop", "screen"],
   "lowest_grasp_m": 0.010,
   "zone_clearance_m": 0.030,
   "working_limits_rad": {
@@ -19,7 +32,7 @@
     "J5": [0.0, 1.745],
     "J6": [-2.094, 2.094]
   },
-  "leader": {"base_axis_m": [0.0, -0.610], "scale": 0.5, "hand_radius_m": 0.050, "stop_lag_rad": 0.349},
+  "leader": {"base_axis_m": [0.0, -1.000], "scale": 0.5, "hand_radius_m": 0.050, "stop_lag_rad": 0.349},
   "mock_sensor_length_m": 0.030,
   "clamp": {"lever_m": 0.180, "connector_moment_nm": 40.0, "worst_moment_nm": 13.0}
 }

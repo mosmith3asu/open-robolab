@@ -189,7 +189,7 @@ def test_what_counts_as_done():
 def test_the_square_views_are_cut_from_the_whole_views():
     """Finds every corner of the objects in both, by calculation."""
     model, data = load_scene(desk=TASK_DESK)
-    cuts = {"scene": (688, 70, 720), "wrist": (420, 0, 1080)}  # in hardware/cameras/cameras.json
+    cuts = {"scene": (575, 52, 840), "wrist": (420, 0, 1080)}  # in hardware/cameras/cameras.json
     points = np.random.default_rng(1).uniform((0.15, -0.15, 0), (0.29, 0.15, 0.1), (50, 3))
     for name, (left, top, side) in cuts.items():
         whole, square = model.camera(name), model.camera(f"{name}_square")

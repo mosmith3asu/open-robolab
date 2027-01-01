@@ -1,6 +1,6 @@
 # Testbed settings
 
-One description of the testbed that every program reads at its start: the arm's sizes, its limits, the gripper, the desk and the arm's clamps. It is module S1 of the [modules](modules.md).
+One description of the testbed that every program reads at its start: the arm's sizes, its limits, the gripper, the pegboard, its walls and the arm's clamps. It is module S1 of the [modules](modules.md).
 
 ## Result
 
@@ -50,7 +50,7 @@ python -m open_robolab.settings my_testbed.json
 | `limits.tool_speed_m_s` | Top speed of the tool, in m/s, and of every joint on the way to it. Lower it for [heavy loads](motion-control.md#heavy-loads) | Above 0, up to 0.25 |
 | `gripper.max_opening_m` | Widest gap between the fingertips, in m. 0 if no gripper is fitted | 0 to 0.5 |
 | `desk.min_m`, `desk.max_m` | Two opposite corners of the desk, x and y in m, seen from the arm's base | The base lies between them |
-| `obstacles.base_plate`, `.left_clamp`, `.right_clamp` | Boxes that the arm must not touch: lowest and highest x, y and z in m, from the arm's base | `min_m` below `max_m` |
+| `obstacles.base_plate`, `.left_clamp`, `.right_clamp`, `.table`, `.rear_wall`, `.left_wall`, `.right_wall`, `.brace` | Boxes that the arm must not touch: lowest and highest x, y and z in m, from the arm's base | `min_m` below `max_m` |
 | `about` | A note to yourself | Any |
 
 - **The default limits are the working limits of the [desk layout](desk-layout.md),** not the arm's full range. They were checked for that desk only. Changing `desk` doesn't change the limits, and the settings don't check that the arm stays clear of the desk. [Motion control](motion-control.md) does, while the arm moves.

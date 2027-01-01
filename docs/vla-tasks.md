@@ -54,7 +54,7 @@ python -m open_robolab.teleoperation --vla-tasks --record
 - **Scenes from 1000 on are for testing.** The demo refuses to record them. They have the same kinds of places, but not the same ones.
 - **The square is something you have at home,** so the same scene can be set up for the real arm.
 - **Not in these scenes:** the 0.75 kg weight and the green task area of the [usual scene](simulated-scene.md#desk-and-objects). The weight would be in the way, and a real desk has no green area.
-- **The lighting, desk and square never change.** A model trained only on these scenes will probably need new recordings for another desk or the real arm.
+- **The lighting, pegboard, walls and square never change.** A model trained only on these scenes will probably need new recordings for another desk or the real arm.
 
 ## When a task is done
 
@@ -71,10 +71,10 @@ Both pictures are 512 × 512, cut as squares from the 1080p pictures of the [two
 
 | Picture | Square cut from the 1920 × 1080 picture | Why |
 |---|---|---|
-| `scene` | 720 px, from x 688, y 70 | Holds the task area up to 100 mm high and the gripper in every working pose, with 28 px to spare |
+| `scene` | 840 px, from x 575, y 52 | Holds the task area up to 100 mm high and the gripper in every working pose, with 28 px to spare |
 | `wrist` | 1080 px, from x 420, y 0 | The full height, around the grasp point |
 
-- **Why squares:** cutting away the empty desk makes the objects larger. A 40 mm object is at least 32 px across, or 14 px if a model shrinks the picture to 224 × 224.
+- **Why squares:** cutting away the rest makes the objects larger. A 40 mm object is at least 27 px across, or 12 px if a model shrinks the picture to 224 × 224.
 - **At the start,** both objects and the square are visible in the scene picture. While the arm works, it hides some of them [at times](cameras.md#result).
 - **The numbers for code** are under `model_pictures` in [`cameras.json`](../hardware/cameras/cameras.json). With real cameras, set the square again after mounting them, because a small turn of the camera shifts the picture.
 

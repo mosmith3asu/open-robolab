@@ -25,7 +25,7 @@ Every hardware and software [module](glossary.md) of the full testbed: its one j
 | H9 | Power supply | Turns mains power into fused 24 V | 24 V supply, mains inlet, fuses, cover | Switching the arm off in an emergency (H10). Other voltages, made where they are used | Arm |
 | H10 | Emergency stop | Cuts the arm's 24 V, and restores it only when someone presses start | Button, cutoff relay, start button | Slowing the arm's fall (H1, H2). Software limits (S6, F1) | Arm |
 | H11 | Leader arm | Senses the operator's hand movement | Small arm with a sensor on each joint and the grip, its board, its clamp | Motors and force feedback. Moving the main arm (S8, S6) | Arm |
-| H12 | Scene camera | Films the whole task area | Webcam, post, cable | The view beside the gripper (H13). Finding objects (S10) | Arm |
+| H12 | Scene camera | Films the whole task area | Webcam, wall bracket, cable | The view beside the gripper (H13). Finding objects (S10) | Arm |
 | H13 | Wrist camera | Films what the gripper is about to hold | Small camera, bracket on the gripper's mounting face, its own cable | The whole scene (H12) | Arm |
 | H14 | Task set | Gives the arm something to handle, at known places | Objects, tags on the objects, four reference tags on the desk, a printed sheet for the lens correction | Reading the tags (S10) | Arm |
 | H15 | Lamp | Lights the task area evenly | Lamp, bulb and its own clamp | Camera exposure (S9) | Arm |

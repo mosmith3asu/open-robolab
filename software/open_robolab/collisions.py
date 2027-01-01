@@ -1,4 +1,4 @@
-"""Check whether the arm would touch the desk, its clamps or itself (used by motion control, S6).
+"""Check whether the arm would touch the desk, its walls, its clamps or itself (used by motion control, S6).
 
     check = CollisionCheck(load_settings())
     check.pose(q, opening_m)               # None if clear, else the closest pair of parts
@@ -20,7 +20,7 @@ from open_robolab.sim.scene import GRIPPER, build_spec, without_name_warnings
 
 SKIN_M = 0.005
 FINGER_SKIN_M = 0.001  # less, because the fingers have to pick things up from the desk
-DESK_THICKNESS_M = 0.040  # as in the simulated scene. The top is at z = 0
+DESK_THICKNESS_M = 0.024  # as in the simulated scene. The top is at z = 0
 _SHAPES = {  # how many of a shape's sizes grow with the skin
     mujoco.mjtGeom.mjGEOM_SPHERE: 1,
     mujoco.mjtGeom.mjGEOM_CAPSULE: 1,

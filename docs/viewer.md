@@ -22,7 +22,7 @@ Your browser opens and shows a simulated arm that moves all its joints. Drag to 
 - **The arm where it says it is,** from the same [robot interface](robot-interface.md) for every arm, simulated or real. Pictures are sent 60 times a second, numbers 10 times.
 - **A pale arm and no numbers** when the joint positions aren't known, such as before homing or after a fault. The reason is above the table.
 - **"Stopped"** when the connection to the arm has ended. If the whole program ends, the panel turns gray, with red dots at the top.
-- **The desk** in the size from the [testbed settings](settings.md). The base plate, task area and gripper come from the [simulated scene](simulated-scene.md), so the gripper's shape is provisional.
+- **The pegboard** in the size from the [testbed settings](settings.md), drawn without its holes. The walls, brace, lamp, base plate, task area and gripper come from the [simulated scene](simulated-scene.md), so the gripper's shape is provisional.
 
 It calculates no physics. The arm in the example passes through objects, and nothing falls.
 
@@ -55,7 +55,7 @@ Viewer(arm, settings, get_objects=get_objects)
 
 Objects that the function leaves out aren't shown. Without the function there are none, because the viewer can't know where they are.
 
-**For steering,** pass `for_steering=True`. The picture is then taken from the operator's side instead of from the front, so nothing is mirrored. An orange line from the grasp point down to the desk shows what the gripper is above, which is hard to judge in a flat picture.
+**For steering,** pass `for_steering=True`. The picture is then taken from closer above the arm's base instead of from outside the open front, so nothing is mirrored. An orange line from the grasp point down to the desk shows what the gripper is above, which is hard to judge in a flat picture.
 
 ## Good to know
 

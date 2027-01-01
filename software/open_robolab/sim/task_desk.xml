@@ -1,15 +1,29 @@
 <!-- Made by software/scripts/build_scene.py. Don't edit by hand. Explained in docs/simulated-scene.md.
-     SI units, in the arm's base frame: x forward, y left, desktop at z = 0. Object masses are estimates. -->
+     SI units, in the arm's base frame: x forward, y left, top of the pegboard at z = 0. Object masses are estimates. -->
 <mujoco model="desk">
   <compiler angle="radian" autolimits="true"/>
-  <asset><texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.70 0.76 0.82" width="256" height="256"/></asset>
+  <asset>
+    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.70 0.76 0.82" width="256" height="256"/>
+    <!-- The holes are only a picture: nothing falls into them. -->
+    <texture name="pegboard" type="2d" file="textures/pegboard.png"/>
+    <material name="pegboard" texture="pegboard" texuniform="true" texrepeat="39.3701 39.3701" specular="0"/>
+  </asset>
 
   <worldbody>
-    <light name="lamp" pos="0.3 -0.3 1.2" dir="-0.1 0.25 -1" diffuse="0.7 0.7 0.7"/>
-    <camera name="scene" pos="0.44 0.39 0.75" xyaxes="-0.907959 0.419058 0 -0.363643 -0.787893 0.496979" fovy="43.3156"/>
-    <camera name="scene_square" pos="0.44 0.39 0.75" xyaxes="-0.907959 0.419058 0 -0.363643 -0.787893 0.496979" resolution="720 720" sensorsize="0.001 0.001" focalpixel="1359.87 1359.87" principalpixel="88 -110"/>
+    <light name="lamp" pos="0.4 -0.37 0.72" dir="-0.18 0.37 -0.72" diffuse="0.7 0.7 0.7" cutoff="80" exponent="1"/>
+    <camera name="scene" pos="0.44 0.39 0.56" xyaxes="-0.870978 0.491321 0 -0.375308 -0.665319 0.645363" fovy="43.3156"/>
+    <camera name="scene_square" pos="0.44 0.39 0.56" xyaxes="-0.870978 0.491321 0 -0.375308 -0.665319 0.645363" resolution="840 840" sensorsize="0.001 0.001" focalpixel="1359.87 1359.87" principalpixel="35 -68"/>
     <geom name="floor" type="plane" pos="0 0 -0.75" size="2 2 0.1" rgba="0.55 0.57 0.60 1"/>
-    <geom name="desk" type="box" pos="0.2 -0.15 -0.02" size="0.3 0.6 0.02" rgba="0.80 0.72 0.60 1"/>
+    <geom name="desk" type="box" pos="0.1948 0 -0.012" xyaxes="1 0 0 0 1 0" size="0.3048 0.6096 0.012" material="pegboard" rgba="0.50 0.36 0.24 1"/>
+    <geom name="table" type="box" pos="0.19 0 -0.044" size="0.3 0.6 0.02" rgba="0.86 0.86 0.84 1"/>
+    <geom name="rear_wall" type="box" pos="0.5021 0 0.3048" xyaxes="0 1 0 0 0 1" size="0.6096 0.3048 0.0025" material="pegboard" rgba="0.56 0.58 0.60 1"/>
+    <geom name="left_wall" type="box" pos="0.1948 0.6121 0.3048" xyaxes="1 0 0 0 0 1" size="0.3048 0.3048 0.0025" material="pegboard" rgba="0.56 0.58 0.60 1"/>
+    <geom name="right_wall" type="box" pos="0.1948 -0.6121 0.3048" xyaxes="1 0 0 0 0 1" size="0.3048 0.3048 0.0025" material="pegboard" rgba="0.56 0.58 0.60 1"/>
+    <geom name="brace" type="box" pos="-0.1195 0 0.5906" size="0.0095 0.6336 0.019" rgba="0.80 0.66 0.47 1"/>
+    <!-- The lamp and the scene camera's mount are only drawn. The arm can't reach them. -->
+    <geom name="camera_mount" type="box" pos="0.4898 0.39 0.56" size="0.0098 0.015 0.015" contype="0" conaffinity="0" rgba="0.16 0.17 0.18 1"/>
+    <geom name="lamp_arm" type="cylinder" fromto="0.4873 -0.37 0.56 0.4 -0.37 0.72" size="0.0125" contype="0" conaffinity="0" rgba="0.16 0.17 0.18 1"/>
+    <geom name="lamp_head" type="cylinder" pos="0.410853 -0.392309 0.763411" zaxis="0.217057 -0.446172 0.868226" size="0.09 0.045" contype="0" conaffinity="0" rgba="0.93 0.93 0.90 1"/>
     <geom name="base_plate" type="box" pos="0 0 0.005" size="0.1 0.1 0.005" rgba="0.85 0.87 0.90 1"/>
     <!-- Only a mark: nothing touches it. -->
     <geom name="yellow_square" type="box" pos="0.22 0 0.00025" size="0.038 0.038 0.00025" contype="0" conaffinity="0" rgba="0.98 0.85 0.10 1"/>

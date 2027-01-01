@@ -132,19 +132,23 @@ def draw(desk, centers, covered, path):
     plt.rcParams.update({"font.family": "DejaVu Sans", "font.size": 9, "text.color": ink,
                          "axes.edgecolor": "#cccccc", "axes.labelcolor": muted,
                          "xtick.color": muted, "ytick.color": muted})
-    fig, ax = plt.subplots(figsize=(10.5, 6.6), layout="constrained")
+    fig, ax = plt.subplots(figsize=(12.5, 6.0), layout="constrained")
 
     # The plot's horizontal axis is -y, so the operator's right is on the right.
     def box(lo, hi, **style):
         ax.add_patch(Rectangle((-hi[1] * 1000, lo[0] * 1000), (hi[1] - lo[1]) * 1000, (hi[0] - lo[0]) * 1000, **style))
 
     lo, hi = desk["desk"]["min_m"], desk["desk"]["max_m"]
-    box(lo, hi, fc="#f7f7f5", ec=ink, lw=1.5)
+    box(lo, hi, fc="#e3d3c1", ec=ink, lw=1.5)
+    for wall in desk["enclosure"]["walls"].values():
+        box(wall["min_m"], wall["max_m"], fc="#8f9499", ec=ink, lw=0.8)
+    brace = desk["enclosure"]["brace"]
+    box(brace["min_m"], brace["max_m"], fc="#cba877", ec=ink, lw=0.8)
     shown = np.where(covered[:, ::-1], 1.0, np.nan)
     ax.pcolormesh(-centers[::-1] * 1000, centers * 1000, shown, cmap=matplotlib.colors.ListedColormap(["#dcebfb"]),
                   rasterized=True)
     labels = {"arm base": "arm\nbase", "task area": "task area\n300 × 140", "leader base": "leader\nbase",
-              "emergency stop": "stop", "electronics": "electronics\n(under the desk)", "screen": "screen"}
+              "emergency stop": "stop", "electronics": "electronics\n(under the table)", "screen": "screen"}
     for name, zone in desk["zones"].items():
         task = name == "task area"
         under = zone["max_m"][2] <= 0
@@ -156,11 +160,12 @@ def draw(desk, centers, covered, path):
     ax.add_patch(Circle((-leader["base_axis_m"][1] * 1000, 0), leader["scale"] * 500, fill=False, ec=muted, lw=1,
                         ls=(0, (4, 3))))
     ax.text(-leader["base_axis_m"][1] * 1000, 262, "leader arm's reach", ha="center", color=muted)
-    ax.text(0, 420, "area the arm can sweep", ha="center", color="#1b5fae")
+    ax.text(0, 345, "area the arm can sweep", ha="center", color="#1b5fae")
+    ax.text(0, -165, "brace, above the open front", ha="center", va="center", color=muted)
     ax.text(-leader["base_axis_m"][1] * 1000, -160, "operator sits here", ha="center", va="center", color=muted)
-    ax.set(xlim=(-530, 890), ylim=(-280, 580), aspect="equal", xlabel="Right of the arm's base axis (mm)  =  −y",
+    ax.set(xlim=(-680, 1310), ylim=(-280, 580), aspect="equal", xlabel="Right of the arm's base axis (mm)  =  −y",
            ylabel="Forward of the arm's base axis (mm)  =  x")
-    ax.set_title("Desk layout from above, 1200 × 600 mm desk", loc="left", fontsize=11)
+    ax.set_title("Desk layout from above: pegboard of 1219 × 610 mm with walls on three sides", loc="left", fontsize=11)
     ax.spines[["top", "right"]].set_visible(False)
     ax.set_axisbelow(True)
     path.parent.mkdir(parents=True, exist_ok=True)
@@ -179,9 +184,13 @@ def main():
             failures.append(name)
 
     lo, hi = np.array(desk["desk"]["min_m"]), np.array(desk["desk"]["max_m"])
-    report("every zone is within the desk's edges",
+    beside = desk["beside_the_board"]
+    report("every other zone is on the pegboard",
            all((np.array(z["min_m"][:2]) >= lo - 1e-9).all() and (np.array(z["max_m"][:2]) <= hi + 1e-9).all()
-               for z in zones.values()), f"{(hi - lo)[1] * 1000:.0f} x {(hi - lo)[0] * 1000:.0f} mm")
+               for name, z in zones.items() if name not in beside), f"{(hi - lo)[1] * 1000:.0f} x {(hi - lo)[0] * 1000:.0f} mm")
+    barriers = {**desk["enclosure"]["walls"], "brace": desk["enclosure"]["brace"]}
+    clashes = [f"{a} and {b}" for a in barriers for b in zones if overlap(barriers[a], zones[b])]
+    report("no zone overlaps a wall or the brace", not clashes, ", ".join(clashes) or f"{len(barriers)} checked")
     clashes = [f"{a} and {b}" for a, b in itertools.combinations(zones, 2) if overlap(zones[a], zones[b])]
     report("no two zones overlap", not clashes, ", ".join(clashes) or f"{len(zones)} zones")
     joint_lo, joint_hi = limits(layout)
@@ -221,12 +230,19 @@ def main():
         gaps = [box_gap(layout, p, zones[name]) for p in (points, other)]
         report(f"arm stays clear of the {name}", min(gaps) >= desk["zone_clearance_m"],
                f"{min(gaps) * 1000:.0f} mm (two samples differ by {abs(gaps[0] - gaps[1]) * 1000:.0f} mm)")
+    working = forward(layout, task_poses(layout, desk, top)[0])[0]
+    for name, box in barriers.items():
+        gap = box_gap(layout, working, box)
+        report(f"working arm stays clear of the {name.replace('_', ' ')}", gap >= desk["zone_clearance_m"],
+               f"{gap * 1000:.0f} mm; {box_gap(layout, points, box) * 1000:.0f} mm over the whole sweep, "
+               "where the collision check has to refuse what touches")
     scale = desk["leader"]["scale"]
     small = {"clearance_estimates_m": {k: v * scale for k, v in layout["clearance_estimates_m"].items()}}
     small["clearance_estimates_m"]["hand_radius"] = desk["leader"]["hand_radius_m"]
-    leader_points = {k: v * scale + np.array([*desk["leader"]["base_axis_m"], 0]) for k, v in points.items()}
-    for name in ("emergency stop", "screen"):
-        gap = box_gap(small, leader_points, zones[name])
+    leader_points = {k: v * scale + np.array([*desk["leader"]["base_axis_m"], zones["leader base"]["min_m"][2]]) for k, v in points.items()}
+    for name, box in {"emergency stop": zones["emergency stop"], "screen": zones["screen"],
+                      "right wall": barriers["right_wall"]}.items():
+        gap = box_gap(small, leader_points, box)
         report(f"leader arm and hand stay clear of the {name}", gap >= 0, f"{gap * 1000:.0f} mm")
     everywhere = [(p.min(0) - radius, p.max(0) + radius) for p, radius in along_links(layout, points)]
     low, high = np.min([a for a, _ in everywhere], 0), np.max([b for _, b in everywhere], 0)

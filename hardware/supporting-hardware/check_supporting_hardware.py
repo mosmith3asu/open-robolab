@@ -58,9 +58,9 @@ def main():
             failures.append(name)
 
     lo, hi = np.array(desk["desk"]["min_m"]), np.array(desk["desk"]["max_m"])
-    outside = [n for n, z in zones.items() if n not in here["may_overhang"]
+    outside = [n for n, z in zones.items() if n not in here["may_overhang"] + here["beside_the_board"]
                and ((np.array(z["min_m"][:2]) < lo - 1e-9).any() or (np.array(z["max_m"][:2]) > hi + 1e-9).any())]
-    report("items stay within the desk's edges", not outside, ", ".join(outside) or "all but the ones meant to overhang")
+    report("items stay on the pegboard", not outside, ", ".join(outside) or "all but the ones meant to overhang or stand beside it")
 
     others = {n: z for n, z in desk["zones"].items() if n not in here["replaces"]}
     clashes = [f"{a} and {b}" for a, b in itertools.combinations({**zones, **others}, 2)
@@ -68,11 +68,15 @@ def main():
                and not (a.startswith("arm clamp") and b == "arm base") and {a, b} != {"monitor", "monitor stand"}]
     report("no two items overlap", not clashes, ", ".join(clashes) or "the arm clamps grip the base plate")
 
+    barriers = {**desk["enclosure"]["walls"], "brace": desk["enclosure"]["brace"]}
+    clashes = [f"{a} and {b}" for a in barriers for b in zones if overlap(barriers[a], zones[b])]
+    report("no item overlaps a wall or the brace", not clashes, ", ".join(clashes) or "the lamp and stop touch their walls")
+
     q, points = sample_poses(layout, desk)
     scale = desk["leader"]["scale"]
     small = {"clearance_estimates_m": {k: v * scale for k, v in layout["clearance_estimates_m"].items()}}
     small["clearance_estimates_m"]["hand_radius"] = desk["leader"]["hand_radius_m"]
-    leader_points = {k: v * scale + np.array([*desk["leader"]["base_axis_m"], 0]) for k, v in points.items()}
+    leader_points = {k: v * scale + np.array([*desk["leader"]["base_axis_m"], desk["zones"]["leader base"]["min_m"][2]]) for k, v in points.items()}
     for name, zone in zones.items():
         if zone["max_m"][2] <= 0:
             continue

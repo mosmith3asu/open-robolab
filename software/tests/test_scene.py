@@ -36,6 +36,10 @@ def test_files_match_the_hardware_data(path):
     assert path.read_text(encoding="utf-8") == build_scene.FILES[path](), "run software/scripts/build_scene.py"
 
 
+def test_the_hole_picture_matches_the_hardware_data():
+    assert build_scene.PICTURE.read_bytes() == build_scene.hole_picture(), "run software/scripts/build_scene.py"
+
+
 @pytest.mark.parametrize("parts", [{}, {"desk": None}, {"gripper": None}, {"gripper": None, "desk": None}])
 def test_the_arm_comes_first_and_is_unchanged(parts):
     arm = mujoco.MjModel.from_xml_path(str(ARM))

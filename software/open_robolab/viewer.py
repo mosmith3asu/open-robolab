@@ -31,9 +31,10 @@ AIM_COLOR = (255, 120, 0)
 AIM_RADIUS_M = 0.008
 GUESSED_OPACITY = 0.3  # for an arm whose joint angles aren't known
 DESK_THICKNESS_M = 0.02  # only for looks
-DESK_COLOR = (196, 178, 154)
+DESK_COLOR = (128, 92, 61)
 # Where the picture is taken from and what it looks at, in the arm's base frame
-FRONT_VIEW = (0.8, -0.65, 0.5), (0.15, -0.05, 0.17)
+# Through the open front of the enclosure, under the brace
+FRONT_VIEW = (-0.85, -0.55, 0.62), (0.15, -0.02, 0.20)
 OPERATOR_VIEW = (-0.16, -0.40, 0.48), (0.24, 0.0, 0.05)
 # The example's sweep. Each joint has its own pace, so that they can be told apart
 EXAMPLE_MIDDLE_RAD = np.array([0.0, 0.1, 1.4, 0.0, 1.0, 0.0])

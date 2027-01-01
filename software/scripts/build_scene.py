@@ -2,7 +2,8 @@
 
 Reads the gripper (gripper/gripper.json), its mass and center
 (joint-loads/loads.json), its place on the arm (joint-layout/layout.json),
-the desk (desk-layout/desk_layout.json) and both cameras (cameras/cameras.json).
+the desk with its walls (desk-layout/desk_layout.json), the lamp
+(supporting-hardware/supporting_hardware.json) and both cameras (cameras/cameras.json).
 Writes gripper.xml, desk.xml and task_desk.xml in software/open_robolab/sim,
 which scene.py there joins to the arm. task_desk.xml is the desk for the VLA's
 tasks, from software/open_robolab/tasks.py. Explained in docs/simulated-scene.md.
@@ -14,7 +15,9 @@ changes. Users of the simulation don't need it. Needs only Python.
 import json
 import math
 import shutil
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parents[2]
@@ -38,9 +41,15 @@ MESHES = ("gripper-body", "tool-connector-module-side")
 WHITE, BLACK = "0.95 0.95 0.96 1", "0.11 0.12 0.13 1"  # as the arm's parts
 
 # --- Desk. Meters. ---
-DESK_THICKNESS_M = 0.040   # as desk_layout.json assumes for what hangs under it
+DESK_THICKNESS_M = 0.024   # the pegboard and the strips under it, drawn as one slab
 DESK_HEIGHT_M = 0.750      # estimate, only sets where the floor is
 BASE_PLATE_THICKNESS_M = 0.010  # estimate
+
+# --- Enclosure. Colors: untreated hardboard, and the same painted matte gray. ---
+BOARD_COLOR, WALL_COLOR, WOOD_COLOR = "0.50 0.36 0.24 1", "0.56 0.58 0.60 1", "0.80 0.66 0.47 1"
+HOLE_SHADE = 0.25          # how dark a hole looks, as a share of the board's color
+TILE_PX = 64               # picture of one hole and the board around it, repeated over each panel
+LAMP_COLOR, MOUNT_COLOR = "0.93 0.93 0.90 1", "0.16 0.17 0.18 1"
 
 # Objects: name, shape, size (x, y, z, or diameter and height), mass, position on
 # the desk, color. Masses of the two light ones are estimates for printed parts.
@@ -191,6 +200,63 @@ def build_gripper_xml():
     return "\n".join(out)
 
 
+def hole_picture():
+    """One hole in its square of board, as a gray PNG. The panels' colors tint it."""
+    enclosure = read("desk-layout/desk_layout.json")["enclosure"]
+    radius_px = enclosure["hole_diameter_m"] / enclosure["hole_spacing_m"] / 2 * TILE_PX
+    rows = b""
+    for y in range(TILE_PX):
+        rows += b"\0"  # this row isn't filtered
+        for x in range(TILE_PX):
+            inside = radius_px + 0.5 - math.hypot(x + 0.5 - TILE_PX / 2, y + 0.5 - TILE_PX / 2)
+            rows += bytes([round(255 * (1 - (1 - HOLE_SHADE) * min(max(inside, 0), 1)))]) * 3
+
+    def part(kind, content):
+        return struct.pack(">I", len(content)) + kind + content + struct.pack(">I", zlib.crc32(kind + content))
+
+    return (b"\x89PNG\r\n\x1a\n" + part(b"IHDR", struct.pack(">IIBBBBB", TILE_PX, TILE_PX, 8, 2, 0, 0, 0))
+            + part(b"IDAT", zlib.compress(rows, 9)) + part(b"IEND", b""))
+
+
+def panel(name, box, color):
+    """A pegboard. MuJoCo draws the holes on the two faces across its own z axis, so that is the thin one."""
+    middle = [(a + b) / 2 for a, b in zip(box["min_m"], box["max_m"])]
+    half = [(b - a) / 2 for a, b in zip(box["min_m"], box["max_m"])]
+    thin = half.index(min(half))
+    axes, size = {0: ("0 1 0 0 0 1", (half[1], half[2], half[0])), 1: ("1 0 0 0 0 1", (half[0], half[2], half[1])),
+                  2: ("1 0 0 0 1 0", half)}[thin]
+    return (f'    <geom name="{name}" type="box" pos="{nums(*middle)}" xyaxes="{axes}" size="{nums(*size)}" '
+            f'material="pegboard" rgba="{color}"/>')
+
+
+def enclosure_lines(layout, flat_box):
+    """The table under the board, the three walls and the brace, and what hangs on the rear wall."""
+    enclosure, scene = layout["enclosure"], read("cameras/cameras.json")["scene"]
+    supporting = read("supporting-hardware/supporting_hardware.json")
+
+    def box(name, place, rest):
+        return flat_box(name, place["min_m"][:2], place["max_m"][:2], place["min_m"][2], place["max_m"][2], rest)
+
+    only_drawn = 'contype="0" conaffinity="0"'
+    lens, mount = scene["lens_m"], scene["mount_m"]
+    lamp, arm = (supporting["zones"][name] for name in ("lamp head", "lamp arm"))
+    head, aim = supporting["lamp"]["head_m"], supporting["lamp"]["aim_m"]
+    foot = [(a + b) / 2 for a, b in zip(arm["min_m"][:2], arm["max_m"][:2])] + [arm["min_m"][2]]
+    radius = (lamp["max_m"][1] - lamp["min_m"][1]) / 2
+    back = [(h - a) / math.dist(head, aim) for h, a in zip(head, aim)]
+    return [
+        box("table", enclosure["table"], 'rgba="0.86 0.86 0.84 1"'),
+        *(panel(name, wall, WALL_COLOR) for name, wall in enclosure["walls"].items()),
+        box("brace", enclosure["brace"], f'rgba="{WOOD_COLOR}"'),
+        "    <!-- The lamp and the scene camera's mount are only drawn. The arm can't reach them. -->",
+        f'    <geom name="camera_mount" type="box" pos="{nums((lens[0] + mount[0]) / 2 + 0.02, *lens[1:])}" '
+        f'size="{nums((mount[0] - lens[0]) / 2 - 0.02, 0.015, 0.015)}" {only_drawn} rgba="{MOUNT_COLOR}"/>',
+        f'    <geom name="lamp_arm" type="cylinder" fromto="{nums(*foot, *head)}" size="0.0125" {only_drawn} rgba="{MOUNT_COLOR}"/>',
+        f'    <geom name="lamp_head" type="cylinder" pos="{nums(*(h + 0.05 * b for h, b in zip(head, back)))}" '
+        f'zaxis="{nums(*back)}" size="{nums(radius, 0.045)}" {only_drawn} rgba="{LAMP_COLOR}"/>',
+    ]
+
+
 def build_desk_xml(for_tasks=False):
     """for_tasks: with the yellow square of the VLA's tasks, and without the weight and the green area."""
     layout, payload = read("desk-layout/desk_layout.json"), read("joint-loads/loads.json")["payload"]
@@ -204,14 +270,24 @@ def build_desk_xml(for_tasks=False):
     desk, zones = layout["desk"], layout["zones"]
     base, task = zones["arm base"], zones["task area"]
     scene = read("cameras/cameras.json")["scene"]
-    out = header("desk", "SI units, in the arm's base frame: x forward, y left, desktop at z = 0. Object masses are estimates.") + [
-        '  <asset><texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.70 0.76 0.82" width="256" height="256"/></asset>',
+    lamp = read("supporting-hardware/supporting_hardware.json")["lamp"]
+    spacing = layout["enclosure"]["hole_spacing_m"]
+    out = header("desk", "SI units, in the arm's base frame: x forward, y left, top of the pegboard at z = 0. "
+                         "Object masses are estimates.") + [
+        '  <asset>',
+        '    <texture name="sky" type="skybox" builtin="gradient" rgb1="0.93 0.95 0.97" rgb2="0.70 0.76 0.82" width="256" height="256"/>',
+        "    <!-- The holes are only a picture: nothing falls into them. -->",
+        f'    <texture name="pegboard" type="2d" file="{PICTURE.relative_to(SIM).as_posix()}"/>',
+        f'    <material name="pegboard" texture="pegboard" texuniform="true" texrepeat="{nums(1 / spacing, 1 / spacing)}" specular="0"/>',
+        '  </asset>',
         "",
         "  <worldbody>",
-        '    <light name="lamp" pos="0.3 -0.3 1.2" dir="-0.1 0.25 -1" diffuse="0.7 0.7 0.7"/>',
+        f'    <light name="lamp" pos="{nums(*lamp["head_m"])}" dir="{nums(*(a - h for a, h in zip(lamp["aim_m"], lamp["head_m"])))}" '
+        'diffuse="0.7 0.7 0.7" cutoff="80" exponent="1"/>',
         *camera_lines("scene", scene["lens_m"], scene["aim_m"], (0, 0, 1), "    "),
         f'    <geom name="floor" type="plane" pos="0 0 {num(-DESK_HEIGHT_M)}" size="2 2 0.1" rgba="0.55 0.57 0.60 1"/>',
-        flat_box("desk", desk["min_m"], desk["max_m"], -DESK_THICKNESS_M, 0, 'rgba="0.80 0.72 0.60 1"'),
+        panel("desk", {"min_m": [*desk["min_m"], -DESK_THICKNESS_M], "max_m": [*desk["max_m"], 0]}, BOARD_COLOR),
+        *enclosure_lines(layout, flat_box),
         flat_box("base_plate", base["min_m"][:2], base["max_m"][:2], 0, BASE_PLATE_THICKNESS_M, 'rgba="0.85 0.87 0.90 1"'),
         "    <!-- Only a mark: nothing touches it. -->",
     ]
@@ -235,12 +311,15 @@ def build_desk_xml(for_tasks=False):
     return "\n".join(out + ["  </worldbody>", "</mujoco>", ""])
 
 
+PICTURE = SIM / "textures/pegboard.png"
 FILES = {SIM / "gripper.xml": build_gripper_xml, SIM / "desk.xml": build_desk_xml,
          SIM / "task_desk.xml": lambda: build_desk_xml(for_tasks=True)}
 
 if __name__ == "__main__":
     for name in MESHES:
         shutil.copyfile(HARDWARE / f"gripper/meshes/{name}.stl", SIM / f"meshes/{name}.stl")
+    PICTURE.parent.mkdir(exist_ok=True)
+    PICTURE.write_bytes(hole_picture())
     for path, build in FILES.items():
         path.write_text(build(), encoding="utf-8", newline="\n")
         print(f"Wrote {path.relative_to(REPO)}")

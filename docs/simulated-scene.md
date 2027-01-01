@@ -59,7 +59,11 @@ Two fingers that move together, driven by one servo. It isn't designed yet, so t
 
 ## Desk and objects
 
-The desk, base plate and task area come from the [desk layout](desk-layout.md). The leader arm, screen, emergency stop and camera post aren't in the scene.
+The pegboard, its [three walls and brace](desk-layout.md#enclosure), the base plate and the task area come from the [desk layout](desk-layout.md). The leader arm, screen and emergency stop aren't in the scene.
+
+- **The holes are only a picture.** Nothing falls into them or catches on them ([D-264](decisions.md)).
+- **The walls and brace are solid,** so the arm and objects can hit them.
+- **The lamp and the scene camera's mount are only drawn.** The arm can't reach them.
 
 | Object | Size (mm) | Mass (kg) | Start x, y (mm) |
 |---|---|---|---|

@@ -33,7 +33,7 @@ Each part gets a skin all around it. Two parts are too close when their skins to
 
 | Part | Skin | Why |
 |---|---|---|
-| Arm, gripper body, base plate, clamps | 5 mm | Our choice. Two links of the arm stay 10 mm apart, and the arm stays 5 mm off the desk |
+| Arm, gripper body, base plate, clamps, table, walls, brace | 5 mm | Our choice. Two links of the arm stay 10 mm apart, and the arm stays 5 mm off the desk |
 | Fingers | 1 mm | They end 2 mm above the desk at the [lowest grasp](desk-layout.md) |
 | Desk | 0 mm | The other part's skin is enough |
 
@@ -42,7 +42,7 @@ The skins must also cover how far the real arm is from where it should be. That 
 ## What it knows
 
 - **Arm and gripper:** the same [simple shapes](physics-model.md) as in the simulation, read from the same files. Another gripper file is used with `CollisionCheck(settings, gripper=path)`.
-- **Desk, base plate and the arm's two clamps:** from the [testbed settings](settings.md). Change them there if yours are elsewhere.
+- **Pegboard, table, walls, brace, base plate and the arm's two clamps:** from the [testbed settings](settings.md). Change them there if yours are elsewhere.
 
 What it leaves out:
 

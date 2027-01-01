@@ -216,6 +216,31 @@ def test_the_task_area_is_clear(check):
     assert check.pose(PARK_POSE_RAD) is None
 
 
+def test_the_walls_and_the_brace_stop_the_arm(check):
+    """Stretched forward it would hit the rear wall, and leaning back the brace. Both are refused."""
+    for end, obstacle in (([0, 75, 20, 0, 0, 0], "rear_wall"), ([0, -20, 20, 0, 0, 90], "brace")):
+        end = np.radians(end)
+        assert obstacle in check.pose(end, 0.0)
+        assert obstacle in check.motion(PARK_POSE_RAD, end, 0.0)
+
+
+def test_the_task_area_is_far_from_the_walls():
+    """Gripper straight down and turned any way: nothing of the arm gets within 70 mm of a wall or the brace."""
+    walls = {"rear_wall", "left_wall", "right_wall", "brace"}
+    wider = {name: (np.array(low) - 0.07, np.array(high) + 0.07)
+             for name, (low, high) in SETTINGS.obstacles_m.items() if name in walls}
+    assert set(wider) == walls
+    check = CollisionCheck(replace(SETTINGS, obstacles_m={**SETTINGS.obstacles_m, **wider}), skin_m=0, finger_skin_m=0)
+    kinematics = Kinematics(SETTINGS.arm, SETTINGS.position_limits_rad)
+    for x in (0.15, 0.22, 0.29):
+        for y in np.linspace(-0.15, 0.15, 7):
+            for height in (0.010, 0.100):
+                for turn in np.radians(range(-90, 90, 30)):
+                    down = (0, np.cos(turn / 2), np.sin(turn / 2), 0), (0, -np.sin(turn / 2), np.cos(turn / 2), 0)
+                    q = next(q for q in (kinematics.inverse((x, y, height), d) for d in down) if q is not None)
+                    assert not walls & set(check.pose(q, WIDEST) or ()), (x, y, height, np.degrees(turn))
+
+
 def test_the_gripper_keeps_its_distance_from_everything_else():
     """The layout checks assumed a hand of 40 mm radius. The open fingers reach 50 mm.
 
@@ -257,9 +282,12 @@ def test_fits_in_one_update(check):
 
 def test_the_model_files_and_settings_describe_the_same_desk(bare):
     model, _ = load_scene()
-    for name in ("desk", "base_plate"):
-        np.testing.assert_allclose(model.geom(name).size, bare._model.geom(name).size, atol=1e-9)
-        np.testing.assert_allclose(model.geom(name).pos, bare._model.geom(name).pos, atol=1e-9)
+    data = mujoco.MjData(model)
+    mujoco.mj_kinematics(model, data)
+    for name in ("desk", "base_plate", "table", "rear_wall", "left_wall", "right_wall", "brace"):
+        half = np.abs(data.geom(name).xmat.reshape(3, 3)) @ model.geom(name).size  # the walls are turned boxes
+        np.testing.assert_allclose(half, bare._model.geom(name).size, atol=1e-9)
+        np.testing.assert_allclose(data.geom(name).xpos, bare._model.geom(name).pos, atol=1e-9)
 
 
 def test_without_a_gripper(tmp_path):

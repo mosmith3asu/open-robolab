@@ -53,6 +53,9 @@ def build_settings():
             "base_plate": {"min_m": base["min_m"], "max_m": [*base["max_m"][:2], BASE_PLATE_THICKNESS_M]},
             "left_clamp": supporting["zones"]["arm clamp, left"],
             "right_clamp": supporting["zones"]["arm clamp, right"],
+            "table": desk["enclosure"]["table"],
+            **desk["enclosure"]["walls"],
+            "brace": desk["enclosure"]["brace"],
         },
         "provisional": PROVISIONAL,
     }

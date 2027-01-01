@@ -27,13 +27,13 @@ from check_desk_layout import CELL_M, along_links, footprint, sample_poses, task
 from check_layout import forward  # noqa: E402
 
 PLOTS = ROOT / "docs/images"
-DESKTOP_M = 0.040        # assumed thickness, as in the JSON files
 PLATE_M = 0.015          # drawn thickness of the base plate, for looks only
 NECK_M = 0.050           # drawn width of the monitor's neck, for looks only
 SHOWN_GRASP_M = (0.22, -0.10, 0.03)  # where the arm is drawn reaching to
 
 INK, MUTED, FAINT, BLUE, ORANGE, RED = "#191919", "#666666", "#a5a5a0", "#257de0", "#f47230", "#cf3b34"
-PART, ARM, LEADER, DESK, SWEEP, TASK = "#e2e2de", "#8a8a86", "#b9b9b4", "#f7f7f5", "#dcebfb", "#8fbff2"
+WALL, WOOD = "#b9bdc1", "#cba877"
+PART, ARM, LEADER, DESK, TABLE, SWEEP, TASK = "#e2e2de", "#8a8a86", "#b9b9b4", "#e3d3c1", "#f7f7f5", "#dcebfb", "#8fbff2"
 
 
 def load():
@@ -51,7 +51,11 @@ def load():
     points, turn = forward(layout, q[pick])
     bed["arm"] = links(layout, points, 1.0, (0, 0, 0))
     leader = desk["leader"]
-    bed["leader"] = links(layout, points, leader["scale"], (*leader["base_axis_m"], 0))
+    bed["leader"] = links(layout, points, leader["scale"], (*leader["base_axis_m"], desk["zones"]["leader base"]["min_m"][2]))
+    enclosure = desk["enclosure"]
+    corners = lambda z: (np.array(z["min_m"]), np.array(z["max_m"]))  # noqa: E731
+    bed["walls"] = {n: corners(z) for n, z in enclosure["walls"].items()}
+    bed["brace"], bed["table"] = corners(enclosure["brace"]), corners(enclosure["table"])
     bed["wrist_m"] = wrist_lens(cameras["wrist"], points, turn)
     bed["swept"] = sample_poses(layout, desk)[1]
     ends = [(p.min(0) - r, p.max(0) + r) for p, r in along_links(layout, bed["swept"])]
@@ -149,7 +153,7 @@ def draw_dimensions(bed, path):
     page_lo = min(left - 150, *(a for a, _ in across.values()))
     page_hi = max(right + 100, *(b + 45 for _, b in across.values()), leader + 270)
 
-    fig, (top, face) = plt.subplots(2, 1, figsize=(12.5, 17.8), layout="constrained",
+    fig, (top, face) = plt.subplots(2, 1, figsize=(13.5, 14.6), layout="constrained",
                                     gridspec_kw={"height_ratios": [1010, 1190]}, sharex=True)
 
     def box(ax, name, axis, **style):
@@ -171,13 +175,16 @@ def draw_dimensions(bed, path):
         ax.contourf(-u, v, soft, levels=[0.5, 1.5], colors=[SWEEP], zorder=1)
 
     # From above
-    top.add_patch(Rectangle((left, front), right - left, rear - front, fc=DESK, ec=INK, lw=1.6, zorder=0))
+    top.add_patch(Rectangle((left, front), right - left, rear - front, fc=DESK, ec=INK, lw=1.2, zorder=0))
+    barriers = [(a * 1000, b * 1000, WALL) for a, b in bed["walls"].values()] + [(*(1000 * v for v in bed["brace"]), WOOD)]
+    for a, b, color in barriers:
+        top.add_patch(Rectangle((-b[1], a[0]), b[1] - a[1], b[0] - a[0], fc=color, ec=INK, lw=0.8, zorder=3))
     sweep(top, [0, 1, 2], np.zeros(3))
     dashed = {"fc": "none", "ls": (0, (4, 3))}
     for name in ("power box", "USB-to-CAN adapter"):
         box(top, name, 0, **dashed)
     for name in ("arm base", "leader base", "arm clamp, left", "arm clamp, right", "leader clamp", "monitor stand",
-                 "monitor", "lamp foot"):
+                 "monitor", "lamp arm"):
         box(top, name, 0)
     box(top, "task area", 0, fc=TASK, ec=BLUE)
     box(top, "emergency stop", 0, fc=RED, ec=RED)
@@ -189,12 +196,12 @@ def draw_dimensions(bed, path):
     top.plot(0, 0, "+", color=INK, ms=12, mew=1.5, zorder=9)
 
     task = zones["task area"]
-    dim(top, left, right, rear + 135, text="desk {}", start=rear)
+    dim(top, left, right, rear + 135, text="pegboard {}", start=rear)
     dim(top, left, 0, rear + 80, start=(rear, rear + 60))
     dim(top, 0, right, rear + 80, start=(rear + 60, rear))
     if across["monitor"][1] > right:
         dim(top, right, across["monitor"][1], rear + 80, start=(rear, zones["monitor"][1][0]))
-    dim(top, front, rear, left - 95, vertical=True, text="desk {}", start=left)
+    dim(top, front, rear, left - 95, vertical=True, text="pegboard {}", start=left)
     steps = [front, 0, task[0][0], task[1][0], rear]
     for a, b in zip(steps, steps[1:]):
         dim(top, a, b, left - 40, vertical=True, start=left)
@@ -217,17 +224,18 @@ def draw_dimensions(bed, path):
     top.text(leader + 18, front - 52, "operator sits here", va="center", color=MUTED, zorder=7)
     dim(top, *across["arm base"], base[0][0] - 25, start=base[0][0])
     top.text(-93, base[1][0] - 22, "arm base", zorder=7, fontsize=9.5)
-    note(top, "two C-clamps", (-205, front - 60), (across["arm clamp, left"][0], -120), ha="right")
+    note(top, "two C-clamps", (-290, front - 60), (across["arm clamp, left"][0], -120), ha="right")
     top.text(*(np.array(middle("task area", 0)) + [-75, 0]), "task area", ha="center", va="center", zorder=7)
     low, high = (v * 1000 for v in bed["sweep_box"])
     dim(top, rear, high[0], 40, vertical=True, side="right", start=0,
-        text="{} past the desk" if high[0] > rear else "{} to the desk's edge")
+        text="{} past the board, refused there" if high[0] > rear else "{} to the rear wall")
+    top.text(0, front - 70, "brace, above the open front", ha="center", va="center", zorder=7)
     top.text(-20, min(rear, high[0]) - 48, "area the arm can sweep", ha="center", color="#1b5fae", zorder=7)
     u, v = across["power box"], (zones["power box"][0][0], zones["power box"][1][0])
-    top.text(u[0] + 38, v[1] - 38, f"power box, under\nthe desk, {u[1] - u[0]:.0f} × {v[1] - v[0]:.0f}", va="center", zorder=7)
+    top.text(u[0] + 38, v[1] - 38, f"power box, under\nthe table, {u[1] - u[0]:.0f} × {v[1] - v[0]:.0f}", va="center", zorder=7)
     note(top, "USB-to-CAN\nadapter, under", (-275, 215), middle("USB-to-CAN adapter", 0))
     stop = zones["emergency stop"]
-    top.text(across["emergency stop"][0] - 10, front + 42, f"emergency stop,\n{stop[1][1] - stop[0][1]:.0f} × "
+    top.text(across["emergency stop"][0] - 25, front + 70, f"emergency stop,\n{stop[1][1] - stop[0][1]:.0f} × "
              f"{stop[1][0] - stop[0][0]:.0f}", ha="right", va="center", zorder=7)
     a, b = zones["monitor"], zones["monitor stand"]
     top.text(np.mean(across["monitor"]) + 55, middle("monitor", 0)[1], f"24-inch monitor, {a[1][1] - a[0][1]:.0f} wide",
@@ -237,20 +245,20 @@ def draw_dimensions(bed, path):
     u, v = middle("lamp head", 0)
     wide = np.diff(across["lamp head"])[0]
     top.add_patch(Circle((u, v), wide / 2, fill=False, ec=INK, lw=1, ls=(0, (4, 3)), zorder=5))
-    note(top, f"lamp head, {wide:.0f} across,\noverhead", (u + 8, v - 168), (u, v - wide / 2))
-    lens, post = (np.array(bed["scene"][k]) * 1000 for k in ("lens_m", "post_m"))
-    top.add_patch(Circle((-post[1], post[0]), bed["scene"]["post_radius_m"] * 1000, fc=PART, ec=MUTED, zorder=3))
+    note(top, f"lamp head, {wide:.0f} across,\noverhead", (u + 130, v - 190), (u, v - wide / 2))
+    lens, mount = (np.array(bed["scene"][k]) * 1000 for k in ("lens_m", "mount_m"))
+    top.plot([-lens[1], -mount[1]], [lens[0], mount[0]], color=MUTED, lw=4, zorder=5)
     aim = np.array(bed["scene"]["aim_m"]) * 1000
     top.annotate("", (-aim[1], aim[0]), (-lens[1], lens[0]), zorder=5,
                  arrowprops={"arrowstyle": "-|>", "color": ORANGE, "lw": 1.3, "ls": (0, (5, 3)), "shrinkB": 0})
     top.plot(-lens[1], lens[0], "o", color=ORANGE, ms=11, mec="white", mew=1.2, zorder=6)
     dim(top, -lens[1], 0, lens[0] - 25, start=(lens[0], lens[0] - 15), text="lens {}")
     dim(top, 0, lens[0], -lens[1] - 32, vertical=True, start=(0, -lens[1]), text="lens {}")
-    top.text(left + 6, rear + 16, f"scene camera, post {-post[1] - left:.0f} from the\nleft edge, {rear - post[0]:.0f} from the rear", zorder=7, va="bottom",
+    top.text(left + 6, rear + 16, "scene camera,\non the rear wall", zorder=7, va="bottom",
              bbox={"fc": "white", "ec": "none", "pad": 1})
     spot = page(bed["wrist_m"])
     top.plot(*spot, "o", color=ORANGE, ms=9, mec="white", mew=1.2, zorder=6)
-    note(top, "wrist camera", (328, 287), spot)
+    note(top, "wrist camera", (345, 262), spot)
     top.set(xlim=(page_lo, page_hi), ylim=(front - 200, rear + 165))
     style_axes(top, "From above", "", "Forward of the arm's base axis (mm)  =  x")
     top.tick_params(labelbottom=True)
@@ -258,17 +266,25 @@ def draw_dimensions(bed, path):
     # From the front, where the operator sits
     sweep(face, [2, 1, 0], np.array([0.35, 0, 0]))
     under = min(z[0][2] for z in zones.values())
-    for name in ("lamp foot", "lamp pole", "lamp head", "monitor stand", "monitor"):
+    a, b = bed["walls"]["rear_wall"]
+    face.add_patch(Rectangle((left, a[2] * 1000), right - left, (b - a)[2] * 1000, fc=WALL, ec="none", alpha=0.35, zorder=0))
+    for a, b, color in barriers[1:]:
+        face.add_patch(Rectangle((-b[1], a[2]), b[1] - a[1], b[2] - a[2], fc=color, ec=INK, lw=0.8, alpha=0.85, zorder=3))
+    for name in ("lamp arm", "lamp head", "monitor stand", "monitor"):
         box(face, name, 2)
-    r = bed["scene"]["post_radius_m"] * 1000
-    face.add_patch(Rectangle((-post[1] - r, 0), 2 * r, lens[2] - 15, fc=PART, ec=MUTED, zorder=2))
-    face.plot([-post[1], -lens[1]], [lens[2] - 15, lens[2]], color=MUTED, lw=2, zorder=2)
     face.annotate("", (-aim[1], aim[2]), (-lens[1], lens[2]), zorder=3,
                   arrowprops={"arrowstyle": "-|>", "color": ORANGE, "lw": 1.3, "ls": (0, (5, 3)), "shrinkB": 0})
     face.plot(-lens[1], lens[2], "o", color=ORANGE, ms=11, mec="white", mew=1.2, zorder=6)
     dim(face, 0, lens[2], left - 40, vertical=True, start=(left, -lens[1]), text="lens {}")
-    face.text(-lens[1] + 22, lens[2] + 22, "scene camera", zorder=7)
-    face.add_patch(Rectangle((left, -DESKTOP_M * 1000), right - left, DESKTOP_M * 1000, fc=DESK, ec=INK, lw=1.6, zorder=3))
+    face.text(-lens[1] + 24, lens[2] - 30, "scene camera", zorder=7)
+    table = [v * 1000 for v in bed["table"]]
+    more = max(b for _, b in across.values()) + 20
+    face.add_patch(Rectangle((-table[1][1], table[0][2]), (table[1] - table[0])[1], (table[1] - table[0])[2], fc=TABLE, ec=INK, lw=1.2, zorder=3))
+    face.add_patch(Rectangle((-table[0][1], table[0][2]), more + table[0][1], (table[1] - table[0])[2], fc=TABLE, ec=MUTED, lw=1, ls=(0, (4, 3)), zorder=2))
+    face.text(more - 10, table[0][2] - 22, "more table, or a second one", ha="right", va="center", color=MUTED, zorder=7)
+    face.add_patch(Rectangle((left, table[1][2]), right - left, -table[1][2], fc=DESK, ec=INK, lw=1.2, zorder=3))
+    dim(face, 0, barriers[0][1][2], left - 95, vertical=True, start=left, text="walls {}")
+    note(face, "brace", (60, barriers[-1][1][2] + 60), (20, barriers[-1][1][2] - 15))
     box(face, "power box", 2)
     box(face, "USB-to-CAN adapter", 2)
     neck = np.mean(across["monitor stand"])
@@ -288,14 +304,14 @@ def draw_dimensions(bed, path):
 
     shoulder = bed["layout"]["lengths_m"]["desk_to_shoulder"] * 1000
     dim(face, 0, high[2], -230, vertical=True, start=-60, text="arm's highest point {}")
-    face.text(120, high[2] - 110, "area the arm\ncan sweep", color="#1b5fae", ha="center", zorder=7)
+    face.text(130, high[2] - 220, "area the arm\ncan sweep", color="#1b5fae", ha="center", zorder=7)
     face.plot(0, shoulder, "+", color=INK, ms=12, mew=1.5, zorder=9)
     dim(face, 0, shoulder, -165, vertical=True, start=(-165, 0), text="shoulder {}")
-    dim(face, 0, stop[1][2], across["emergency stop"][0] - 30, vertical=True, start=across["emergency stop"][0], text="{}")
-    face.text(across["emergency stop"][0] - 50, 50, "emergency\nstop", ha="right", va="center", zorder=7)
-    dim(face, 0, zones["leader base"][1][2], across["leader base"][1] + 32, vertical=True,
+    dim(face, 0, stop[1][2], across["emergency stop"][1] + 25, vertical=True, start=across["emergency stop"][1], text="{}")
+    face.text(across["emergency stop"][0] - 30, 100, "emergency\nstop", ha="right", va="center", zorder=7)
+    dim(face, table[1][2], zones["leader base"][1][2], across["leader base"][1] + 32, vertical=True,
         start=across["leader base"][1])
-    face.text(across["leader base"][1] + 50, 40, "leader arm base", va="center", zorder=7)
+    face.text(across["leader base"][0] - 12, 20, "leader arm\nbase", ha="right", va="center", zorder=7)
     note(face, "C-clamp", (leader + 90, -110), (leader, -110))
     a, b = zones["monitor"]
     at = across["monitor"][1] + 25
@@ -308,19 +324,19 @@ def draw_dimensions(bed, path):
     dim(face, 0, a[2], at, vertical=True, start=across["lamp head"][1])
     face.text(*middle("lamp head", 2), "lamp\nhead", ha="center", va="center", zorder=7)
     box_lo, box_hi = zones["power box"]
-    dim(face, 0, -DESKTOP_M * 1000, left - 40, vertical=True, side="left", text="desktop\nabout {}", start=left)
+    dim(face, 0, table[0][2], left - 40, vertical=True, side="left", text="board, strips\nand table {}", start=left)
     dim(face, box_lo[2], box_hi[2], across["power box"][0] - 45, vertical=True, side="left",
         start=across["power box"][0])
     face.text(*middle("power box", 2), "power box", ha="center", va="center", zorder=7)
     dim(face, *across["power box"], box_lo[2] - 35, start=box_lo[2])
     note(face, "two C-clamps", (110, under + 20), (across["arm clamp, right"][1], under + 40), ha="left")
-    dim(face, -DESKTOP_M * 1000, under, 330, vertical=True, start=(330, 55), text="{}")
+    dim(face, table[0][2], under, 330, vertical=True, start=(330, 55), text="{}")
     face.text(right, under - 32, "computer: on the floor to the right, no set position", ha="right", va="center",
               color=MUTED, zorder=7)
     tallest = max(high[2], *(z[1][2] for z in zones.values()), lens[2])
     face.set(xlim=(page_lo, page_hi), ylim=(under - 60, tallest + 70))
-    style_axes(face, "From the front, as the operator sees it", "Right of the arm's base axis (mm)  =  −y", "Height above the desk (mm)  =  z")
-    fig.suptitle(f"Open RoboLab testbed on a {right - left:.0f} × {rear - front:.0f} mm desk. All dimensions in mm, "
+    style_axes(face, "From the front, as the operator sees it", "Right of the arm's base axis (mm)  =  −y", "Height above the pegboard (mm)  =  z")
+    fig.suptitle(f"Open RoboLab testbed on a pegboard of {right - left:.0f} × {rear - front:.0f} mm, with walls on three sides. All dimensions in mm, "
                  "planned and not yet built.", x=0.01, ha="left", fontsize=11, color=MUTED)
     fig.savefig(path, dpi=160)
     plt.close(fig)
@@ -398,10 +414,14 @@ def draw_overview(bed, path):
         return np.array([[lo[0], lo[1]], [hi[0], lo[1]], [hi[0], hi[1]], [lo[0], hi[1]]])
 
     lo, hi = (np.array(bed["desk"]["desk"][k]) for k in ("min_m", "max_m"))
-    under = [n for n, z in zones.items() if z[1][2] <= 0]
+    under = [n for n, z in zones.items() if z[1][2] <= bed["table"][0][2] + 1e-9]
     for name in ("arm clamp, left", "arm clamp, right", "leader clamp"):
         solid(*zones[name], PART)[2]()
-    solid(np.append(lo, -DESKTOP_M), np.append(hi, 0.0), DESK, INK)[2]()
+    table, more = bed["table"], min(z[0][1] for z in zones.values()) - 0.02
+    solid(np.array([table[0][0], more, table[0][2]]), table[1], TABLE, INK)[2]()
+    solid(np.append(lo, table[1][2]), np.append(hi, 0.0), DESK, INK)[2]()
+    for name in ("rear_wall", "left_wall"):
+        solid(*bed["walls"][name], WALL, INK)[2]()
     centers, covered = footprint(bed["layout"], bed["swept"])
     grid = view(np.stack([*np.meshgrid(centers, centers, indexing="ij"), np.zeros((len(centers),) * 2)], -1))
     on_desk = [np.where((centers >= lo[i]) & (centers <= hi[i]))[0] for i in (0, 1)]
@@ -421,7 +441,7 @@ def draw_overview(bed, path):
     for name, (a, b) in zones.items():
         if name in skip:
             continue
-        a = np.maximum(a, [*lo - 1, 0]) if "clamp" in name else a
+        a = np.maximum(a, [*lo - 2, 0 if "arm" in name else table[1][2]]) if "clamp" in name else a
         solids.append(solid(a, b, {"emergency stop": RED, "monitor": "#c9c9c4"}.get(name, PART)))
     a, b = zones["lamp head"]
     solids.append(drum(*((a + b) / 2)[:2], (b - a)[0] / 2, a[2], b[2], PART))
@@ -432,12 +452,16 @@ def draw_overview(bed, path):
     solids.append(solid(base[0], np.array([*base[1][:2], PLATE_M]), PART))
     solids += [bar(*p, ARM) for p in bed["arm"]] + [bar(*p, LEADER) for p in bed["leader"]]
     s = bed["scene"]
-    lens, post = np.array(s["lens_m"]), np.array(s["post_m"])
-    solids.append(drum(*post, s["post_radius_m"], 0, lens[2] - 0.02, PART))
+    lens, mount = np.array(s["lens_m"]), np.array(s["mount_m"])
+    solids.append(solid(lens + [0.02, -0.01, -0.01], mount + [0, 0.01, 0.01], PART))
     solids.append(solid(lens - [0.02, 0.04, 0.02], lens + [0.02, 0.04, 0.02], ORANGE, "white"))
     solids.append(solid(bed["wrist_m"] - 0.016, bed["wrist_m"] + 0.016, ORANGE, "white"))
     for _, _, paint in view.back_to_front(solids):
         paint()
+    # The right wall is only outlined, so that it doesn't hide the arm
+    for face, _ in view.faces(*bed["walls"]["right_wall"]):
+        ax.add_patch(Polygon(face, fc="none", ec=INK, lw=0.9, ls=(0, (4, 3))))
+    solid(*bed["brace"], WOOD)[2]()
     for corner in ground(*zones["task area"]):
         ax.plot(*np.array([view(lens), view([*corner, 0])]).T, color=ORANGE, lw=0.9, ls=(0, (5, 4)), alpha=0.8)
 
@@ -454,14 +478,14 @@ def draw_overview(bed, path):
     label("4 reference tags", [*bed["cameras"]["tags"]["reference_centers_m"][3], 0], 110, 65)
     label(f"task area,\n{task[1]:.0f} × {task[0]:.0f} mm", [zones["task area"][1][0] - 0.05, zones["task area"][0][1] + 0.01, 0], 175, -45)
     label("emergency stop", mid("emergency stop"), -130, -190)
-    label("power box and USB-to-CAN\nadapter, under the desk", zones["power box"][0] + [0, 0.2, 0], -60, -170)
+    label("power box and USB-to-CAN\nadapter, under the table", zones["power box"][0] + [0, 0.2, 0], -60, -170)
     label("two C-clamps", zones["arm clamp, right"][0] + [0.03, 0, 0.05], 30, -140)
     label("leader arm, moved by\nthe operator's hand", (zones["leader base"][0] + [0.06, 0, 0.04]), 300, -150)
     label("scene camera", lens, -30, 90)
     label("lamp", [*mid("lamp head")[:2], zones["lamp head"][1][2]], 60, 100)
     ax.text(*view(mid("monitor") + [-0.03, -0.08, 0.04]), "monitor", ha="center", va="center", fontsize=11)
     ax.text(*(view([lo[0], bed["desk"]["leader"]["base_axis_m"][1], 0]) + [70, -190]), "operator sits here", fontsize=11, color=MUTED)
-    ax.text(*(view([lo[0], hi[1], 0]) + [-5, 125]), f"{size[1]:.0f} × {size[0]:.0f} mm desk", ha="center", fontsize=11, color=MUTED)
+    ax.text(*(view([lo[0], hi[1], 0]) + [30, -150]), f"{size[1]:.0f} × {size[0]:.0f} mm pegboard", ha="center", fontsize=11, color=MUTED)
     ax.set_title("Open RoboLab testbed: planned layout, arm shapes estimated", loc="left", fontsize=13, fontweight="bold")
     ax.set_aspect("equal")
     ax.autoscale_view()
@@ -506,15 +530,14 @@ def check_tables(bed):
         same(f"{name}, size", numbers(cells[2])[:sizes], (b - a)[:sizes])
 
     own = bed["desk"]["zones"]
-    zone("Desk", desk["Desk"], bed["desk"]["desk"], sizes=2)
+    zone("Pegboard", desk["Pegboard"], bed["desk"]["desk"], sizes=2)
     zone("Arm base plate", desk["Arm base plate"], own["arm base"])
     for row, name in (("Task area", "task area"), ("Leader arm base", "leader base"), ("Emergency stop", "emergency stop"),
-                      ("Screen, the part over the desk", "screen"), ("Electronics", "electronics")):
+                      ("Screen", "screen"), ("Electronics", "electronics")):
         zone(f"desk layout, {row}", desk[row], own[name])
-    for row, name, sizes in (("Emergency stop", "emergency stop", 3), ("Power box, under the desktop", "power box", 3),
-                             ("USB-to-CAN adapter, under the desktop", "USB-to-CAN adapter", 3),
-                             ("Leader arm clamp", "leader clamp", 2), ("Lamp foot", "lamp foot", 3),
-                             ("Lamp pole", "lamp pole", 2), ("Monitor stand", "monitor stand", 2),
+    for row, name, sizes in (("Emergency stop", "emergency stop", 3), ("Power box, under the table", "power box", 3),
+                             ("USB-to-CAN adapter, under the table", "USB-to-CAN adapter", 3),
+                             ("Leader arm clamp", "leader clamp", 2), ("Lamp arm", "lamp arm", 2), ("Monitor stand", "monitor stand", 2),
                              ("Monitor, 24-inch", "monitor", 2)):
         zone(row, support[row], zones[name], sizes=sizes)
     for pair, name in enumerate(("arm clamp, left", "arm clamp, right")):
@@ -523,13 +546,16 @@ def check_tables(bed):
     mm = lambda name, end: zones[name][end][2] * 1000  # noqa: E731
     same("Lamp head, heights", numbers(support["Lamp head"][2])[1:], [mm("lamp head", 0), mm("lamp head", 1)])
     same("Monitor, heights", numbers(support["Monitor, 24-inch"][2])[2:], [mm("monitor", 0), mm("monitor", 1)])
-    same("Lamp pole, top", numbers(support["Lamp pole"][2])[2:], mm("lamp pole", 1))
+    same("Lamp arm, heights", numbers(support["Lamp arm"][2])[2:], [mm("lamp arm", 0), mm("lamp arm", 1)])
     same("Arm clamps, top", numbers(support["Arm clamps, two"][2])[2:], mm("arm clamp, left", 1))
     same("Leader clamp, top", numbers(support["Leader arm clamp"][2])[2:], mm("leader clamp", 1))
     scene = bed["scene"]
     same("Scene camera lens", numbers(cameras["Lens"][0]), np.array(scene["lens_m"]) * 1000)
-    same("Scene camera aim", numbers(cameras["Aims at"][0]), np.array(scene["aim_m"])[:2] * 1000)
-    same("Scene camera post", numbers(cameras["Post"][0]), np.array(scene["post_m"]) * 1000)
+    same("Scene camera aim", numbers(cameras["Aims at"][0]), np.array(scene["aim_m"]) * 1000)
+    same("Scene camera mount", numbers(cameras["Mount on the wall"][0]), np.array(scene["mount_m"]) * 1000)
+    for name, (a, b) in {**bed["walls"], "brace": bed["brace"]}.items():
+        row = name.replace("_", " ").capitalize()
+        zone(row, desk[row], (a, b))
     low, high = (v * 1000 for v in bed["sweep_box"])
     same("Sweep, x", numbers(desk["Area the moving arm can sweep, x"][0]), [low[0], high[0]])
     same("Sweep, y", numbers(desk["Area the moving arm can sweep, y"][0]), [low[1], high[1]])

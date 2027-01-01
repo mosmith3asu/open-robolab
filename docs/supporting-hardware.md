@@ -6,7 +6,7 @@ Nothing here has been bought, built or measured. Prices were read from shop page
 
 ## Result
 
-- **Everything fits** on the 1200 × 600 mm desk of the [desk layout](desk-layout.md).
+- **The arm's own items fit** on and under the pegboard of the [desk layout](desk-layout.md). The leader arm and monitor stand beside it.
 - **The testbed costs about $670** before shipping and tax, at the prices we found. The first budget of $400 [was raised](decisions.md) to match. There is no reserve for price changes.
 - **About $388 of the $670 is in rows that are at least partly estimates,** and the gearing is the largest at $110. The total can move by tens of dollars.
 
@@ -44,7 +44,8 @@ Every part counts at full price, including parts already on hand. The computer, 
 | **Total** | **$666.57** | **$535.01** | |
 
 - **The arm with its power, safety parts and two clamps** is about $481 of the total.
-- **Not counted:** shipping, tax, a control board for the arm if one turns out to be needed (about $11), and spare parts. The relay alone adds $3.50 in shipping.
+- **Not counted yet: the [pegboard table top, walls and brace](desk-layout.md#enclosure).** Three sheets at [$13.29][pegboard] are $39.87. Paint and wood strips come on top and aren't priced. With them the total passes $670, until the prices of the [cheaper arm](decisions.md) are in this table.
+- **Also not counted:** shipping, tax, a control board for the arm if one turns out to be needed (about $11), and spare parts. The relay alone adds $3.50 in shipping.
 - **A leader arm built from bus servos doesn't fit.** The [SO-101][so101] uses six at $13.89 each, $83 before a seventh for the gripper.
 
 ## Positions and sizes
@@ -53,24 +54,23 @@ Positions use the arm's base frame, as in the [desk layout](desk-layout.md#posit
 
 | Item | x (mm) | y (mm) | Size, x × y × height (mm) | Gap to the moving arm (mm) |
 |---|---|---|---|---|
-| Emergency stop | −100 to −20 | −420 to −340 | 80 × 80 × 100 | 44 |
-| Power box, **under** the desktop | −20 to 110 | 125 to 445 | 130 × 320 × 70 | Under the desk |
-| USB-to-CAN adapter, **under** the desktop | 120 to 200 | 125 to 165 | 80 × 40 × 30, estimate | Under the desk |
-| Arm clamps, two | −130 to −60 | 30 to 55 and −55 to −30 | 70 × 25, 35 above the desk | **1** |
-| Leader arm clamp | −145 to −75 | −622 to −598 | 70 × 25, 30 above the desk | 260 |
-| Lamp foot | 450 to 500 | −450 to −400 | 50 × 50 × 100 | 73 |
-| Lamp pole | 475 to 500 | −435 to −410 | 25 × 25, up to 750 above the desk | 95 |
-| Lamp head | 310 to 490 | −490 to −310 | 180 across, 750 to 900 above the desk | 194 |
-| Monitor stand | 300 to 500 | −790 to −550 | 200 × 240 | 125 |
-| Monitor, 24-inch | 410 to 470 | −940 to −400 | 60 × 540, 100 to 450 above the desk | 40 |
+| Emergency stop | −60 to 20 | −714.6 to −614.6 | 80 × 100 × 80, outside the right wall | 216 |
+| Power box, **under** the table | −20 to 110 | 125 to 445 | 130 × 320 × 70 | Under the table |
+| USB-to-CAN adapter, **under** the table | 120 to 200 | 125 to 165 | 80 × 40 × 30, estimate | Under the table |
+| Arm clamps, two | −130 to −60 | 30 to 55 and −55 to −30 | 70 × 25, 35 above the pegboard | **1** |
+| Leader arm clamp | −145 to −75 | −1012.5 to −987.5 | 70 × 25, 6 above the pegboard | 602 |
+| Lamp arm | 475 to 499.6 | −382.5 to −357.5 | 25 × 25, from 560 to 660 above the pegboard | 178 |
+| Lamp head | 310 to 490 | −460 to −280 | 180 across, 660 to 810 above the pegboard | 111 |
+| Monitor stand | 300 to 500 | −1120 to −880 | 200 × 240, on the table | Outside the walls |
+| Monitor, 24-inch | 410 to 470 | −1270 to −730 | 60 × 540, 76 to 426 above the pegboard | 314 |
 
-- **Sizes:** the stop, supply and lamp shade come from their pages. The power box, clamps' outer shape, lamp foot and pole, adapter and monitor are estimates.
-- **The monitor sticks out 190 mm past the right edge,** and its stand 40 mm. A smaller monitor or stand avoids this. The lamp stands behind it.
+- **Sizes:** the stop, supply and lamp shade come from their pages. The power box, clamps' outer shape, lamp arm, adapter and monitor are estimates.
+- **The leader arm and monitor stand on the table,** whose top is 24 mm below the pegboard's. They need about 660 mm of table to the right of the board.
 
 ## Computer
 
 - **Not part of the budget, and neither is the monitor.** The layout only reserves space for one. The VLA needs an [8 GB NVIDIA card](spec.md#software). A desktop PC goes on the floor to the right.
-- **A laptop fits only with its front edge at x = 300 mm or farther back,** or the operator's hand on the leader arm hits it. A 240 mm deep one then sticks out 40 mm behind the desk.
+- **A laptop fits only with its front edge at x = 300 mm or farther back,** or the operator's hand on the leader arm hits it. A 240 mm deep one then sticks out 40 mm behind the table.
 - **Two USB connections:** the USB-to-CAN adapter for the arm and the leader arm's own board, plus one for each camera.
 - The adapter is the non-isolated version, so the computer and the arm share a ground.
 
@@ -80,7 +80,7 @@ Order of parts: wall, grounded cord, switched and fused inlet, 24 V supply, 10 A
 
 - **Power box:** the [supply][psu] is 215 × 115 × 30 mm. A printed PETG cover closes its terminal end, and holds the inlet, 10 A fuse, relay and start button. A wall inside separates the mains side from the 24 V side.
 - **Leave the vents and fan open.** The supply cools itself with a fan.
-- **Mounting:** two printed brackets, screwed into the underside of the desk with screws shorter than the desktop is thick.
+- **Mounting:** two printed brackets, screwed into the underside of the table with screws shorter than its top is thick.
 - **A closed power brick would be safer to build,** with no mains wiring. A [220 W one][brick] costs $72.40 plus a cord, about $45 more than this supply with its inlet and cord.
 
 **Warning: mains voltage can kill.** Unplug the cord before opening the cover, connect the ground wire to the supply's case, and set the supply's input switch to your local voltage before the first use.
@@ -92,7 +92,7 @@ The stop button has to cut 24 V to the [whole arm](connector-requirements.md#ele
 - **Pressing the button** opens its normally closed contact. The relay drops out and the arm loses power. A broken wire to the button does the same.
 - **Releasing the button does not restart the arm.** Someone has to press the start button on the power box, which keeps the relay on through its own contact.
 - **The arm sinks slowly when stopped.** It doesn't freeze. See [when power is lost](motor-choice.md#when-power-is-lost).
-- **Screw or clamp the button's box to the desk,** so it can't slide when hit. It sits by the operator's left hand.
+- **Bolt the button's box to the outer side of the right wall,** so it can't slide when hit. It sits by the operator's left hand, and nobody has to reach past the arm. Check that the wall doesn't give way when the button is hit.
 - The leader arm runs on USB power and doesn't move by itself, so the stop doesn't cut it.
 - Diodes protect the button from the relay coil and keep the start button from feeding the arm. The circuit is designed with the arm's wiring, and has not been tested.
 
@@ -105,15 +105,15 @@ The stop button has to cut 24 V to the [whole arm](connector-requirements.md#ele
 
 - **One clamp can carry most of the load.** When the arm turns sideways, the far clamp does most of the work. The [desk layout](desk-layout.md#clamping-the-base) gives 72 and 222 N for both clamps together, with the arm pointing straight ahead.
 - **A [3-inch C-clamp][clamp] is listed at 740 lb,** about 3,290 N, so the printed base plate gives way first. Put a metal washer or plate under the clamp.
-- **The desk needs** a top up to about 65 mm thick and 40 mm of free underside along the front edge.
+- **The table needs** a top up to about 40 mm thick and 40 mm of free underside along the front edge. The clamps also grip the base plate, pegboard and strips.
 - **Keep the clamps close to the middle.** The gripper can fold back to within about 1 mm of them at the far ends of its [working limits](desk-layout.md#working-limits). The software treats them as [obstacles](collision-check.md) and stays 5 mm away.
 - **The leader arm needs one clamp,** and a 40 mm lip from its base to the front edge.
 
 ## Light
 
-One lamp with a 7-inch shade and an 800 lumen, 5000 K bulb, clamped to the rear edge on the right, behind the monitor, and pointed at the task area. We estimate 160 to 270 lux from the lamp alone, added to normal room light. The camera's exposure decides whether that is enough. The rear left corner is kept for the [scene camera](cameras.md). Seen from there, the lamp's reflection on a flat desk falls behind the task area. A 1600 lumen bulb doubles it, for about $5 more.
+One lamp with a 7-inch shade and an 800 lumen, 5000 K bulb, fixed to the top of the rear wall on the right, and pointed at the task area. We estimate 180 to 330 lux from the lamp alone, added to normal room light. The camera's exposure decides whether that is enough. The left side is kept for the [scene camera](cameras.md). Whether the lamp's reflection on the board disturbs it hasn't been checked for the new places. A 1600 lumen bulb doubles it, for about $5 more.
 
-The [lamp's page][lamp] doesn't give its arm length. Check that its head reaches 800 mm above the desk.
+The [lamp's page][lamp] doesn't give its arm length. Check that its head reaches 720 mm above the pegboard, and that its clamp holds on a 5 mm board with a strip behind it.
 
 ## How it was checked
 
@@ -123,7 +123,7 @@ Run the check from the repository root. It needs numpy and takes a few seconds.
 python hardware/supporting-hardware/check_supporting_hardware.py
 ```
 
-It passed on 2026-12-25 on Linux. It tests that items don't overlap, stay clear of about 130,000 sampled arm poses, and that the clamps hold. It also adds up the budget.
+It passed on 2027-01-01 on Linux. It tests that items don't overlap, stay clear of about 130,000 sampled arm poses, and that the clamps hold. It also adds up the budget.
 
 What it leaves out:
 
@@ -131,6 +131,7 @@ What it leaves out:
 - **Clamp forces assume a stiff base plate** and ignore the arm's weight, which helps.
 - **Light is a simple calculation** that treats the lamp as a flat disc and assumes the shade passes 80% of the bulb's light.
 
+[pegboard]: https://www.doitbest.com/product/196567/alexandria-moulding-2-ft-x-4-ft-x-3-16-in-brown-mdf-pegboard-196567/
 [w18]: https://www.studica.com/18-awg-redblack-flexible-silicone-bonded-wire-8m
 [w22]: https://www.studica.com/22-awg-twisted-greenyellow-can-flexible-silicone-wire-8m
 [xt30]: https://www.ebay.com/itm/276536849230

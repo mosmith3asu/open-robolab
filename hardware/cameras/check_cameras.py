@@ -389,9 +389,9 @@ def main():
           f"{np.percentile(errors, 95) * 1000:.1f} mm in the worst 5%")
 
     swept_q, swept = sample_poses(layout, desk)
-    post = np.array([[*scene["post_m"], 0.0], [*scene["post_m"], scene["lens_m"][2]]])
-    gap = min(point_gap(p, post[0], post[1]).min() - r for p, r in along_links(layout, swept)) - scene["post_radius_m"]
-    report("arm stays clear of the camera post", gap >= desk["zone_clearance_m"], f"{gap * 1000:.0f} mm")
+    mount = np.array([scene["mount_m"], scene["lens_m"]])
+    gap = min(point_gap(p, mount[0], mount[1]).min() - r for p, r in along_links(layout, swept)) - scene["mount_radius_m"]
+    report("arm stays clear of the camera mount", gap >= desk["zone_clearance_m"], f"{gap * 1000:.0f} mm")
     gap = min(np.linalg.norm(p - lens, axis=-1).min() - r for p, r in along_links(layout, swept)) - scene["camera_radius_m"]
     report("arm stays clear of the scene camera", gap >= desk["zone_clearance_m"], f"{gap * 1000:.0f} mm")
 
@@ -426,8 +426,8 @@ def main():
         lo, hi = np.array(desk["zones"][name]["min_m"]), np.array(desk["zones"][name]["max_m"])
         gap = np.linalg.norm(np.maximum(np.maximum(lo - eyes, eyes - hi), 0), axis=-1).min() - wrist["camera_radius_m"]
         report(f"wrist camera stays clear of the {name}", gap >= desk["zone_clearance_m"], f"{gap * 1000:.0f} mm")
-    gap = point_gap(eyes, post[0], post[1]).min() - wrist["camera_radius_m"] - scene["post_radius_m"]
-    report("wrist camera stays clear of the camera post", gap >= desk["zone_clearance_m"], f"{gap * 1000:.0f} mm")
+    gap = point_gap(eyes, mount[0], mount[1]).min() - wrist["camera_radius_m"] - scene["mount_radius_m"]
+    report("wrist camera stays clear of the camera mount", gap >= desk["zone_clearance_m"], f"{gap * 1000:.0f} mm")
     print(f"      lowest the wrist camera gets in the sweep: {(eyes[:, 2].min() - wrist['camera_radius_m']) * 1000:.0f} mm; "
           "below 0 the software must keep it off the desk")
 
