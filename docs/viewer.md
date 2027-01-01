@@ -48,7 +48,7 @@ with NoPhysicsArm(settings.arm_description()) as arm, Viewer(arm, settings) as v
 
 ```python
 def get_objects():  # body name in the scene: position in m, and direction as a quaternion w, x, y, z
-    return {"red_block": ((0.22, 0.10, 0.02), (1, 0, 0, 0))}
+    return {"green_block": ((0.22, 0.10, 0.02), (1, 0, 0, 0))}
 
 Viewer(arm, settings, get_objects=get_objects)
 ```

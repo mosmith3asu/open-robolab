@@ -10,7 +10,7 @@ An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-join
 
 ## Fine-tuning a VLA on demonstrations
 
-The arm follows a typed command, "put the red block on the yellow square" or "put the blue cylinder on the yellow square". The model sees two camera pictures and the positions of the joints and fingers. The whole path runs on one laptop:
+The arm follows a typed command, "put the red block on the yellow square" (green since the arm changed) or "put the blue cylinder on the yellow square". The model sees two camera pictures and the positions of the joints and fingers. The whole path runs on one laptop:
 
 1. **Demonstrate:** I steered the arm by keyboard through 48 numbered scenes, saved in [LeRobot](https://github.com/huggingface/lerobot) format. A [program checks](docs/session-check.md) each recording.
 2. **Fine-tune:** I trained [SmolVLA](docs/vla-model.md), an open model with 450 million parameters, on them. [Training](docs/vla-training.md) took 1 hour 41 minutes on a laptop RTX 3080 with 8 GB.
@@ -33,7 +33,7 @@ The arm follows a typed command, "put the red block on the yellow square" or "pu
 - **Missed grasps fell from 5 to 2,** which is too few to be sure.
 - **The success rates differ only within chance.** With 40 scenes, 38 finished means a true rate of probably 83% to 99%.
 
-All of this is in simulation. The project uses the newest model in this table.
+All of this is in simulation, with the first version of the arm. The simulation now has the [arm as designed](docs/physics-model.md), and the models have to be trained again for it. The recordings [can be reused](docs/redraw.md).
 
 ### Reducing the jitter
 
@@ -58,9 +58,9 @@ Steer the arm by keyboard or gamepad while a 3D view runs in the browser. This i
 
 The goal is a 500 mm reach, a 0.75 kg payload and about $670 for the whole testbed. The first piece is a full-size shoulder joint with a printed 36:1 planetary gearbox, to measure before the rest of the arm is designed. It is modeled and ready to print, and its firmware has only run in simulation.
 
-![The simulated arm picks up a 0.75 kg weight from the desk](docs/images/lift-weight.gif)
+![The simulated arm picks up a weight from the desk](docs/images/lift-weight.gif)
 
-*The arm lifts the full 0.75 kg in simulation, moved by a script.*
+*The first version of the arm lifts 0.75 kg in simulation, moved by a script.*
 
 | Shoulder test joint | Planned testbed |
 |---|---|

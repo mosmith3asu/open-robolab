@@ -34,8 +34,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Draw the block diagram and check it against the module list: `python docs/block-diagram/draw_block_diagram.py`. Needs `matplotlib`.
 - Install the Python package: `pip install -e "software[dev]"`. Test it: `pytest software`.
 - Check that the package installs and works without the repository: `python software/scripts/check_install.py`. Needs internet, takes about two minutes. GitHub runs it on Linux and Windows after a push to `main`, or when started by hand. While the repository is private, each run uses the account's included minutes, so start one only when needed.
-- Rebuild the simulated arm after a change to the layout, masses or motors: `python software/scripts/build_arm_model.py`. Needs `numpy`.
-- Rebuild the arm model and the testbed settings after a change to the data files in `hardware/`: `python software/scripts/build_arm_model.py` and `python software/scripts/build_settings.py`. Both need `numpy`.
+- Rebuild the simulated arm after a change to its design in `hardware/simple-arm/zigzag/sim/`: `python software/scripts/build_arm_model.py`. Rebuild the testbed settings after that or a change to the data files in `hardware/`: `python software/scripts/build_settings.py`. Both need only Python.
 - Rebuild the simulated gripper and desk after a change to the gripper, layout, masses, desk or cameras: `python software/scripts/build_scene.py`. Needs only Python.
 - Move every simulated joint and time the updates: `python -m open_robolab.sim.check_arm`. Needs the installed package.
 - Lift an object in the simulation: `python software/scripts/lift_object.py`. Needs the installed package.
@@ -44,6 +43,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Steer a simulated arm with a gamepad or the keyboard: `python -m open_robolab.motion_control`. Needs `pip install -e software`.
 - Run the VLA demo, where a tuned model follows typed commands: `python -m open_robolab.vla_demo`. Needs `pip install -e "software[vla]"`, a screen and a tuned model in `outputs/vla`.
 - Play back recorded sessions on the simulated arm: `python -m open_robolab.playback <folder>`. Recording and playback need `pip install -e "software[record]"` (up to 6 GB, Python 3.12 to 3.14).
+- Repeat recorded sessions after the arm or the scene changed, and draw their pictures again: `python -m open_robolab.redraw <folder>`. Needs the same install as recording. Try it with `--sessions 0 1`. See `docs/redraw.md`.
 - Check recorded sessions of the VLA's tasks before training: `python -m open_robolab.check_sessions <folder>`. Copy the good ones without their pauses, for training: `python -m open_robolab.prepare_training <folder>`. Both need the same install as recording.
 - Let the VLA model move the simulated arm: `python -m open_robolab.vla_runner`. Needs `pip install -e "software[vla]"` (up to 6 GB, Python 3.12 to 3.14) and downloads the model.
 - Make the training data from good sessions, then tune the VLA on it: `python -m open_robolab.prepare_training recordings/vla-tasks` and `python -m open_robolab.train_vla recordings/vla-tasks-training`. Needs `pip install -e "software[vla]"` and a graphics card. See `docs/vla-training.md`.

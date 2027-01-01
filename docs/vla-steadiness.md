@@ -25,7 +25,11 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 
 This is the model we use for now. A third training with more corrections [didn't improve it](#what-still-goes-wrong).
 
+**All of this was measured with the [first arm](redraw.md#the-first-arm)** and a red block. The automatic demonstrations work with the present arm too: all 300 succeeded on 2027-01-01, without pictures.
+
 ## Do it yourself
+
+For the present arm, the [two sets of training data](vla-training.md#two-sets-of-training-data) have their own folders. The steps are the same.
 
 You need the same things as for the [training](vla-training.md#before-you-start), and the old model in `outputs/vla`. Run everything from the repository root.
 

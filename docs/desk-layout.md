@@ -65,9 +65,8 @@ The owner chose a brown pegboard as the table top, gray pegboard walls on three 
 
 What this means when you set up:
 
-- **Leave 50 mm free behind the desk.** The stretched arm passes the rear edge by 33 mm.
-- **Keep the space up to 750 mm above the desk clear** of shelves and lamps. The [scene camera](cameras.md) stands in the rear left corner, which the arm can't reach.
-- **Leave about 150 mm free to the right of the desk.** The operator's hand passes that edge.
+- **The sweep leaves the walls out.** Stretched straight ahead, the arm would pass the rear wall's place by 33 mm, so the collision check stops it there.
+- **Keep the space up to 750 mm above the pegboard clear** of shelves and lamps. The [scene camera](cameras.md) is on the left part of the rear wall, where the arm can't reach it.
 - **Don't stand or lean behind the arm base.** The folded arm can pass the front edge by 83 mm there. The operator sits to the right, behind the leader arm.
 - **Keep hands out of the enclosure when the arm runs by itself.** The right wall now separates the operator's hand on the leader arm from the arm, but the front is open.
 
@@ -81,7 +80,7 @@ The arm's [full joint limits](joint-layout.md#joints) would let it reach past th
 | J2 | −20 to 100 | 1 to 71 |
 | J3 | 20 to 135 | 32 to 129 |
 | J4 | ±90 | 0 |
-| J5 | 0 to 110 | 22 to 88 |
+| J5 | 0 to 100 | 22 to 88 |
 | J6 | ±120 | 0 |
 
 - J6 stops at ±120° so that the [wrist camera](cameras.md#wrist-camera) can't hit the forearm. That still covers every direction for a two-finger gripper, which looks the same after half a turn.
@@ -103,7 +102,7 @@ The largest calculated shoulder load is 13.0 N·m, [with heavy parts](joint-load
 ## Limits of this layout
 
 - **Full speed isn't available everywhere.** The motors were sized for 0.25 m/s between 160 and 280 mm from the base axis. Within the same joint speeds, 93% of the task area allows 0.25 m/s in every direction. The rest needs less, down to 0.15 m/s.
-- **Higher up, the reach shrinks.** At 150 mm the arm covers 99% of the task area with the gripper straight down, and at 200 mm 89%.
+- **Higher up, the reach shrinks.** At 150 mm the arm covers 98% of the task area with the gripper straight down, and at 200 mm 68%.
 - **The [400 mm fallback arm](joint-layout.md#the-400-mm-fallback) covers only 53% of the task area.** It would need a smaller one.
 
 ## How it was checked

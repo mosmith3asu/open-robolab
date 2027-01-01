@@ -49,6 +49,7 @@ BASE_PLATE_THICKNESS_M = 0.010  # estimate
 BOARD_COLOR, WALL_COLOR, WOOD_COLOR = "0.50 0.36 0.24 1", "0.56 0.58 0.60 1", "0.80 0.66 0.47 1"
 HOLE_SHADE = 0.25          # how dark a hole looks, as a share of the board's color
 TILE_PX = 64               # picture of one hole and the board around it, repeated over each panel
+LIGHT_BELOW_LAMP_M = 0.1
 LAMP_COLOR, MOUNT_COLOR = "0.93 0.93 0.90 1", "0.16 0.17 0.18 1"
 
 # Objects: name, shape, size (x, y, z, or diameter and height), mass, position on
@@ -242,16 +243,22 @@ def enclosure_lines(layout, flat_box):
     lamp, arm = (supporting["zones"][name] for name in ("lamp head", "lamp arm"))
     head, aim = supporting["lamp"]["head_m"], supporting["lamp"]["aim_m"]
     foot = [(a + b) / 2 for a, b in zip(arm["min_m"][:2], arm["max_m"][:2])] + [arm["min_m"][2]]
+    ahead = [(a - b) / math.dist(scene["aim_m"], lens) for a, b in zip(scene["aim_m"], lens)]
+    level = math.hypot(*ahead[:2])
+    sideways = ahead[1] / level, -ahead[0] / level, 0
     radius = (lamp["max_m"][1] - lamp["min_m"][1]) / 2
     back = [(h - a) / math.dist(head, aim) for h, a in zip(head, aim)]
     return [
         box("table", enclosure["table"], 'rgba="0.86 0.86 0.84 1"'),
         *(panel(name, wall, WALL_COLOR) for name, wall in enclosure["walls"].items()),
         box("brace", enclosure["brace"], f'rgba="{WOOD_COLOR}"'),
-        "    <!-- The lamp and the scene camera's mount are only drawn. The arm can't reach them. -->",
+        "    <!-- The lamp and the scene camera are only drawn. The arm can't reach them. -->",
         f'    <geom name="camera_mount" type="box" pos="{nums((lens[0] + mount[0]) / 2 + 0.02, *lens[1:])}" '
         f'size="{nums((mount[0] - lens[0]) / 2 - 0.02, 0.015, 0.015)}" {only_drawn} rgba="{MOUNT_COLOR}"/>',
-        f'    <geom name="lamp_arm" type="cylinder" fromto="{nums(*foot, *head)}" size="0.0125" {only_drawn} rgba="{MOUNT_COLOR}"/>',
+        f'    <geom name="camera_body" type="box" pos="{nums(*(b - 0.018 * a for a, b in zip(ahead, lens)))}" '
+        f'xyaxes="{nums(*sideways, -ahead[0] * ahead[2] / level, -ahead[1] * ahead[2] / level, level)}" '
+        f'size="0.045 0.014 0.014" {only_drawn} rgba="{MOUNT_COLOR}"/>',
+        f'    <geom name="lamp_arm" type="cylinder" fromto="{nums(*foot, *(h + 0.05 * b for h, b in zip(head, back)))}" size="0.0125" {only_drawn} rgba="{MOUNT_COLOR}"/>',
         f'    <geom name="lamp_head" type="cylinder" pos="{nums(*(h + 0.05 * b for h, b in zip(head, back)))}" '
         f'zaxis="{nums(*back)}" size="{nums(radius, 0.045)}" {only_drawn} rgba="{LAMP_COLOR}"/>',
     ]
@@ -271,6 +278,9 @@ def build_desk_xml(for_tasks=False):
     base, task = zones["arm base"], zones["task area"]
     scene = read("cameras/cameras.json")["scene"]
     lamp = read("supporting-hardware/supporting_hardware.json")["lamp"]
+    beam = [a - h for a, h in zip(lamp["aim_m"], lamp["head_m"])]
+    # It starts below the shade, which a light in MuJoCo lacks, so that the lamp's own arm casts no shadow.
+    light = [h + LIGHT_BELOW_LAMP_M * b / math.hypot(*beam) for h, b in zip(lamp["head_m"], beam)]
     spacing = layout["enclosure"]["hole_spacing_m"]
     out = header("desk", "SI units, in the arm's base frame: x forward, y left, top of the pegboard at z = 0. "
                          "Object masses are estimates.") + [
@@ -282,8 +292,8 @@ def build_desk_xml(for_tasks=False):
         '  </asset>',
         "",
         "  <worldbody>",
-        f'    <light name="lamp" pos="{nums(*lamp["head_m"])}" dir="{nums(*(a - h for a, h in zip(lamp["aim_m"], lamp["head_m"])))}" '
-        'diffuse="0.7 0.7 0.7" cutoff="80" exponent="1"/>',
+        f'    <light name="lamp" pos="{nums(*light)}" dir="{nums(*beam)}" '
+        'diffuse="0.7 0.7 0.7" cutoff="60" exponent="1"/>',
         *camera_lines("scene", scene["lens_m"], scene["aim_m"], (0, 0, 1), "    "),
         f'    <geom name="floor" type="plane" pos="0 0 {num(-DESK_HEIGHT_M)}" size="2 2 0.1" rgba="0.55 0.57 0.60 1"/>',
         panel("desk", {"min_m": [*desk["min_m"], -DESK_THICKNESS_M], "max_m": [*desk["max_m"], 0]}, BOARD_COLOR),

@@ -7,8 +7,8 @@ The code is `PhysicsArm` in [`physics.py`](../software/open_robolab/sim/physics.
 ## Result
 
 - **Every joint moves to its target,** within 0.001 rad, in the full scene with gripper and objects.
-- **The arm carries 0.75 kg at the full 0.25 m/s,** even with the heavy mass estimates. The tool stayed within 2 mm of its path.
-- **The elbow has the least to spare.** At worst it used 68% of the torque it had at that speed, or 83% with heavy masses. That is a margin of 1.5 or 1.2. We aim for 1.5.
+- **The arm carries 0.5 kg at the full 0.25 m/s.** The tool stayed within 2 mm of its path.
+- **The shoulder has the least to spare.** At worst it used 75% of its torque, a margin of 1.3. We aim for 1.5. The elbow used 43% of what it had at that speed.
 - **Python keeps up 200 updates per second** on the one computer tried, a Linux cloud machine. See [speed](#speed-on-your-computer).
 
 ## Try it
@@ -55,10 +55,9 @@ The simulated arm without physics has the same method, for its arm and gripper. 
 
 A stepper motor gives less torque as it turns faster. The simulated arm works out each motor's limit in every physics step:
 
-- **From standstill to full speed,** the limit falls in a straight line between the two values in the [physics model](physics-model.md#torque-limits). The elbow goes from 8.6 to 4.8 N·m.
-- **The line is on the safe side.** Up to full speed it never lies above the calculated motor torque. In the middle of the range, the calculation gives the elbow up to about half more.
+- **From standstill to full speed,** the limit falls in a straight line between the two values in the [physics model](physics-model.md#torque-limits). The elbow goes from 6.6 to 4.8 N·m.
 - **Beyond full speed,** the limit falls in step with speed.
-- **J1, J4, J5 and J6** keep one value, because their motors don't get weaker below full speed.
+- **J1, J2, J4 and J6** keep one value, because their motors don't get weaker below full speed. J5 loses 6%.
 
 A real stepper that is overloaded can lose its position. The simulated one only lags, and catches up when it can.
 
@@ -110,15 +109,13 @@ If a program pauses, the simulation catches up by at most 0.1 s, and the arm sta
 
 ## How it was checked
 
-Run `pytest software`. The tests of this part are in [`test_physics_arm.py`](../software/tests/test_physics_arm.py) and [`test_reset.py`](../software/tests/test_reset.py). They passed on 2026-12-25 on Linux, with MuJoCo 3.3.0 and 4.2.0.
+Run `pytest software`. The tests of this part are in [`test_physics_arm.py`](../software/tests/test_physics_arm.py) and [`test_reset.py`](../software/tests/test_reset.py). They passed on 2027-01-01 on Linux, with MuJoCo 4.2.0.
 
 - **The [shared tests](robot-interface.md#adding-an-arm) for every arm** pass with and without a gripper.
-- **Carrying the payload:** the tests follow the 8 of 150 random straight lines in the working area where the elbow turns fastest, at 0.25 m/s and 1 m/s², with the gripper straight down. The percentages above are from a longer run with 400 lines.
-- **The loss of torque matters.** With fixed limits, the elbow would seem to use only 52% instead of 83%.
+- **Carrying the payload:** the tests follow the 8 of 150 random straight lines in the working area where the elbow turns fastest, at 0.25 m/s and 1 m/s², with the gripper straight down. The percentages above are from these 8.
+- **The loss of torque matters.** With fixed limits, the elbow would seem to use only 35% instead of 43%.
 - **Overload:** with 3 kg the arm lags and never goes over its torque limits by more than 2%.
 - **Resetting:** the complete physics state is the same, to the last digit, after the arm grabs an object, pushes the objects around or is switched off. This was also tested in real time, with the control loop in another thread. A reset typically took 0.6 ms of the 5 ms per update, and 0.8 ms at most, in 2,000 tries on a Linux cloud machine.
-- **Lifting:** through the interface, the arm picks up the 0.75 kg weight and holds it 100 mm higher.
-
-The [motor calculation](motor-choice.md#elbow) gives lower elbow margins, 1.3 and 1.1. It combines the largest torque with the highest speed, which didn't happen together on these lines. Plan with the lower values.
+- **Lifting:** through the interface, the arm picks up the 0.5 kg weight and holds it 100 mm higher.
 
 What this leaves out: friction in the joints, slack in the gears, bending, delays in the USB link, and motor heat.

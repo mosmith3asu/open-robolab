@@ -60,12 +60,14 @@ Your browser opens with a 3D view of the arm, and a controls window opens in fro
 1. **Drag the controls window aside** by its title bar, so that you see the arm.
 2. **Click the controls window.** Keys count only there.
 3. **Hold `A`.** The arm moves to the left, and the letter `A` turns green in the window.
-4. **Pick up the red block** with the five steps in [the teleoperation demo](teleoperation.md#pick-up-the-red-block).
+4. **Pick up the green block** with the five steps in [the teleoperation demo](teleoperation.md#pick-up-the-green-block).
 5. **Close the controls window** to stop.
 
 At the end, the terminal says how many updates per second the arm made. About 200 of 200 means that your computer keeps up.
 
 ## 4. Let the trained model do it
+
+> **No trained model fits the present arm yet.** The simulation has had a new arm and a green block since 2027-01-01, and [our published model](https://huggingface.co/mosmith3/open-robolab-smolvla) was tuned on the [first arm](redraw.md#the-first-arm), which it still works with. **Until there is a new one, this step works only if you [train a model yourself](vla-training.md).**
 
 In this demo, a [VLA](glossary.md) model, which turns camera pictures and a typed command into motions, moves the arm. It needs a larger install and about 12 GB of free space on Linux, or 8 GB on Windows.
 
@@ -82,10 +84,10 @@ pip install -e "software[vla]"
 python -m open_robolab.vla_demo
 ```
 
-The first start downloads our [trained model](https://huggingface.co/mosmith3/open-robolab-smolvla), about 1.4 GB. Then the browser and a window for typing open.
+The browser and a window for typing open.
 
 1. **Wait for *Ready*** in the window.
-2. **Click the window,** type `put the red block on the yellow square` and press Enter.
+2. **Click the window,** type `put the green block on the yellow square` and press Enter.
 3. **Watch the arm** until the window says *Done*.
 4. **Type `put the blue cylinder on the yellow square`.** The objects are now in other places.
 5. **Close the window** to stop. Escape stops only the arm.
@@ -117,7 +119,7 @@ On Windows with an ARM processor, see [this note](../software/README.md#install)
 
 ## Where this was tested
 
-On 2027-01-01, a program ran the commands above and pressed real keys in the real windows. In both demos, the block and the cylinder ended where they should.
+On 2027-01-01, with the first arm and its model, a program ran the commands above and pressed real keys in the real windows. In both demos, the block and the cylinder ended where they should.
 
 | Computer | Steer the arm | Trained model |
 |---|---|---|

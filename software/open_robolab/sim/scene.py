@@ -41,6 +41,7 @@ def build_spec(gripper=GRIPPER, desk=DESK):
     # Room for pictures as large as the cameras'.
     spec.visual.global_.offwidth, spec.visual.global_.offheight = 1920, 1080
     spec.visual.headlight.ambient[:] = [0.35, 0.35, 0.35]  # so that shadows aren't black
+    spec.visual.map.shadowscale = 0.9  # the part of the lamp's cone that has shadows. Its edge shows as speckles
     # Without these two, a held object slowly slides out of the fingers.
     spec.option.cone = mujoco.mjtCone.mjCONE_ELLIPTIC
     spec.option.impratio = 50

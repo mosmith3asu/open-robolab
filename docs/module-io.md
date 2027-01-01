@@ -126,7 +126,7 @@ W5 assumes a leader arm board that sends whole numbers. Its design may change th
 | C3 | Measured offsets | S16 | S1 | Zero angle per joint, lens values per camera | rad, px | Once per calibration |
 | C4 | Arm request | S2 | S3, S4 | One of: switch on, home, clear a fault, switch off | None | On request |
 | C5 | Start and stop | S2 | S3, S4, S6, S7, S8, S9, S10, S11, S12, S13, S15, S17, S18, S19 | One of: start, stop, reset the scene, begin, keep or drop a recording | None | On request |
-| C6 | Task text | S2 | S12, S13, S17, S18, S19 | Text, such as "pick up the red block" | None | On request |
+| C6 | Task text | S2 | S12, S13, S17, S18, S19 | Text, such as "pick up the green block" | None | On request |
 | C7 | Motion target | S7, S8, S12, S13, S15, S17, S18, S19 | S6 | One of: joint angles, gripper pose, gripper velocity. Plus the finger opening and the sender's name | rad, m, m/s, rad/s | 30 to 100 per second when steering, or once per move |
 | C8 | Joint command | S6 | S3, S4, S12 | Position and speed per joint, and the finger opening | rad, rad/s, m | 200 per second |
 | C9 | Joint state | S3, S4 | S6, S12, S13, S15, S16, S17, S18, S19 | Position and speed per joint, whether the position is known, the finger opening, and whether that opening was measured | rad, rad/s, m | 200 per second |
