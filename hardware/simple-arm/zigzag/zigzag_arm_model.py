@@ -57,7 +57,7 @@ def base():
         part += Rot(0, 0, 45 + 90 * k) * foot
     part -= upright(20, b["height"] - 20, b["height"] + 1)
     for k in range(-5, 6):                                                                   # vents at the back, for the drivers
-        part -= Rot(0, 0, 180 + 9 * k) * Pos(b["radius"], 0, 28) * slot(24, 4.5, 24)
+        part -= Rot(0, 0, 180 + 9 * k) * Pos(b["radius"], 0, 22) * slot(20, 4.5, 24)
     return part
 
 
@@ -182,6 +182,38 @@ def hand():
     return part - box((-HALF - 0.3, HALF + 0.3), (LONG[0] - 0.3, LONG[1] + 0.3), (s0 - 0.3, s0 + 60))
 
 
+def rings():
+    """Name to (link, ring, parts with a groove for it)."""
+    r, s, e, u, k = (Z[n] for n in ("rings", "shoulder", "elbow", "upper_arm", "fork"))
+    out = {}
+
+    def round_y(z, radius, y0, y1, depth):
+        return across(radius, y0, y1, z) - across(radius - depth, y0 - 1, y1 + 1, z)
+
+    def round_z(radius, z0, z1, depth):
+        return upright(radius, z0, z1) - upright(radius - depth, z0 - 1, z1 + 1)
+
+    def on_face(z, face, side, size):
+        inner, outer, depth = size
+        return across(outer, face - side * depth, face, z) - across(inner, face - 9, face + 9, z)
+
+    widest = lambda z: max(v[1] for v in z["housing_radius"])
+    b = r["base"]
+    out["base ring"] = ("base", round_z(Z["base"]["profile"][2][0], b["from"], b["to"], b["depth"]), ["base"])
+    out["shoulder ring"] = ("link1", round_y(J2, widest(s), r["shoulder"]["from"], r["shoulder"]["to"], r["shoulder"]["depth"]), ["turning base"])
+    out["elbow ring"] = ("link3", round_y(J3, widest(e), r["elbow"]["from"], r["elbow"]["to"], r["elbow"]["depth"])
+                         - upright(Z["forearm"]["radius"] + 1.5, J3, J3 + 70), ["forearm"])  # open where the forearm leaves the housing
+    w = r["forearm"]
+    out["forearm ring"] = ("link3", round_z(Z["forearm"]["radius"], PLANE3 - w["half_width"], PLANE3 + w["half_width"], w["depth"]), ["forearm", "forearm roll housing"])
+    w = r["tool"]
+    out["tool ring"] = ("link6", round_z(Z["connector"]["diameter"] / 2, FLANGE - w["half_width"], FLANGE + w["half_width"], w["depth"]), ["tool connector, arm side", "tool connector, module side"])
+    for name, z in (("shoulder", J2), ("elbow", J3)):
+        out[f"{name} cap ring"] = ("link2", on_face(z, u["y"][0], -1, r["upper_arm_caps"]), ["upper arm"])
+    out["wrist ring, servo side"] = ("link4", on_face(J5, k["cover"][1], 1, r["wrist_servo_side"]), ["wrist servo cover"])
+    out["wrist ring, free side"] = ("link4", on_face(J5, k["free_side"][0], -1, r["wrist_free_side"]), ["wrist fork"])
+    return out
+
+
 def loop(name):
     spec = W["loops"][name]
     size, _, _ = wires.loop_size(spec, LIMITS[name], wires.SENSE[name])
@@ -266,6 +298,11 @@ def build():
     parts["gripper"] = ("link6", "gripper", body)
     parts["gripper servo"] = ("link6", "servo", box((-HALF, HALF), LONG, (FLANGE + 11, FLANGE + 11 + SERVO["height"])))
     parts |= fingers
+    for name, (link, ring, hosts) in rings().items():
+        for host in hosts:
+            l, kind, solid = parts[host]
+            parts[host] = (l, kind, solid - ring)
+        parts[name] = (link, "ring", ring)
     return m.with_wires(parts, wire_paths())
 
 

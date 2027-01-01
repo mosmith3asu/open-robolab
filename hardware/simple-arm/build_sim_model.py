@@ -203,12 +203,14 @@ def motors():
     return low, full, speed, armature
 
 
-SILVER, BLACK = "0.84 0.86 0.89 1", "0.11 0.12 0.13 1"
+WHITE, BLACK, RED = "0.95 0.95 0.96 1", "0.11 0.12 0.13 1", "0.83 0.13 0.17 1"
 
 
 def color(p):
     if ZIGZAG:
-        return SILVER if p["kind"] == "shell" and "motor cover" not in p["name"] and "servo cover" not in p["name"] else BLACK if p["kind"] != "bearing" else COLOR["bearing"]
+        if p["kind"] in ("ring", "bearing"):
+            return RED if p["kind"] == "ring" else COLOR["bearing"]
+        return WHITE if p["kind"] == "shell" and "motor cover" not in p["name"] and p["name"] not in ("wrist servo cover", "wrist fork") else BLACK
     return COLOR.get(p["name"], COLOR.get(p["kind"], "0.8 0.8 0.8 1"))
 
 
@@ -218,7 +220,7 @@ def main():
     f = lambda values: " ".join(f"{v:.6g}" for v in np.atleast_1d(values))
     low, full, speed, armature = motors()
     print("Estimated masses, kg:")
-    shown = [p for p in parts if p["kind"] in ("shell", "servo", "connector", "bearing", "motor") and not ON_GRIPPER(p)]
+    shown = [p for p in parts if p["kind"] in ("shell", "servo", "connector", "bearing", "motor", "ring") and not ON_GRIPPER(p)]
     assets = [f'    <mesh name="{p["file"][:-4]}" file="{p["file"]}" scale="0.001 0.001 0.001" inertia="shell"/>' for p in shown]
     for p in shown:
         shutil.copy(MESHES / p["file"], OUT / "meshes" / p["file"])

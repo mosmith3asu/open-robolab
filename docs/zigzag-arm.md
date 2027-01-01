@@ -4,7 +4,7 @@ A second shape for the [simplified whole arm](simple-arm.md), drawn up as an alt
 
 ![The zigzag arm with a bent elbow from the motor side, from the slab side, seen through in a working pose, and taken apart at its connectors](images/zigzag-arm.png)
 
-From left to right: from the motor side, from the slab side, seen through in a working pose, and taken apart at the connectors. Gearboxes are yellow-green, wires orange, plugs yellow and connectors red.
+From left to right: from the motor side, from the slab side, seen through in a working pose, and taken apart at the connectors. Gearboxes are yellow-green, wires orange, plugs yellow and the connectors inside pink.
 
 ## How it differs from the fork arm
 
@@ -24,6 +24,25 @@ From left to right: from the motor side, from the slab side, seen through in a w
 - **The gripper stays centered over the base.** The upper arm steps to the right, and the forearm steps back.
 - **Each gearbox output carries a connector half** that sits 8 mm deep in the slab. Round caps on the outside cover the connector bolts.
 - **A module added at the shoulder or elbow shifts the arm sideways** by its thickness, instead of making it longer.
+
+## Colors and rings
+
+The shells are white. The motor covers, the wrist fork in front of the forearm, the tool connector and the fingers are black. Nine red rings mark the joints, so that people and a camera can follow the arm's pose ([D-228](decisions.md)):
+
+| Ring | Width | Groove depth | Wall left behind it, median |
+|---|---|---|---|
+| Base | 7 mm | 1.2 mm | 1.6 mm |
+| Shoulder | 7 mm | 1.5 mm | 2.7 mm |
+| Elbow, open where the forearm leaves the housing | 6 mm | 1.5 mm | 3.4 mm |
+| Forearm, over the connector seam | 7 mm | 1.5 mm | 8 mm |
+| Tool, over the connector seam | 6 mm | 1.2 mm | over 2 mm |
+| Around both round caps of the upper arm | 3.2 mm | 1.2 mm | over 15 mm |
+| Wrist bend, servo side | 3.5 mm | 1.0 mm | 1.2 mm |
+| Wrist bend, free side | 3 mm | 0.8 mm | 7.7 mm |
+
+- **Each ring is a separate red part** that lies flush in its groove. The forearm and tool rings are held when the connector is bolted together. The base and shoulder rings must be split to go on. The model has no gap for glue or a snap fit yet.
+- **Plain rings look the same however far their joint has turned.** They show where a joint is, not its angle.
+- **Whether the rings help a vision model is untested.** They have nearly the same red as the red block in the [VLA tasks](vla-tasks.md), and a model trained on pictures of the present arm needs new pictures.
 
 ## Wires
 
@@ -56,7 +75,7 @@ The joint layout still has ±110° for J5, as with the fork arm ([D-223](decisio
 
 ## Weight and torque
 
-The moving parts weigh an estimated 3.76 kg without the gripper, the same as the fork arm. Largest torque to hold still in any pose, with 0.5 kg held 20 mm off center:
+The moving parts weigh an estimated 3.78 kg without the gripper, about the same as the fork arm. Largest torque to hold still in any pose, with 0.5 kg held 20 mm off center:
 
 | Joint | Needed (N·m) | Available (N·m) | Ratio |
 |---|---|---|---|
@@ -71,6 +90,7 @@ The shoulder stays below the goal of 1.5, as with the fork arm.
 - **Sway:** with the load on one side, the two output bearings take a constant side moment of about 1.2 N·m at the shoulder and at the elbow with the arm straight up. Those bearings sit only 11 mm apart at the shoulder, so 0.05 mm of slack there would let the tool lean about 2 mm. The [test joint](test-joint.md) is also held on one side, and will show the real slack.
 - **Stiffness of the slab** isn't calculated. The wires' opening and the seats for the connectors weaken it.
 - **Connector bolts:** they are wider apart than the gearbox's output carrier, so the gearbox side needs an adapter between its six screws and the four connector bolts.
+- **Thin walls behind rings:** 1.3 mm at the base and 1.2 mm in the wrist cover at the thinnest places that matter. Thicken them if a test print is weak.
 - **Motor heat:** the covers hold heat in, which matters for PLA. Their vents aren't checked. The arm works without them.
 - **Wrist servo:** one round end of the wrist cover is only about 1 mm thick. Measure a real servo first.
 - **Desk space:** the base and its four feet fit the 200 mm square kept free in the [desk layout](desk-layout.md). When the arm turns, the shoulder motor's cover sweeps to 114 mm from the center, at 135 to 205 mm height.

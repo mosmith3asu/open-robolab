@@ -48,7 +48,7 @@ a.setAttribute('normal',new Float32BufferAttribute(o,3));return a;}
 function pose(){J.forEach((q,i)=>{const a=+$('q'+i).value;$('o'+i).textContent=a+'°';G[i+1].rotation[q[4]]=a*Math.PI/180;});
 for(const [i,m,make] of loops){const q=+$('q'+i).value;if(m.userData.q!==q){m.geometry.dispose();m.geometry=make(q);m.userData.q=q;}}
 const e=+$('e').value*70;for(const k in above)above[k].position.z=e;side[0].position.y=-e;side[1].position.y=e;
-const x=1-.88*$('x').value;for(const m of M)if(m.userData.kind=='shell'||m.userData.name=='gripper'){m.material.opacity=x;m.material.depthWrite=x>.95;if(m.children[0])m.children[0].material.opacity=.15+.3*x;m.renderOrder=x>.95?0:1;}draw();}
+const x=1-.88*$('x').value;for(const m of M)if(['shell','ring'].includes(m.userData.kind)||m.userData.name=='gripper'){m.material.opacity=x;m.material.depthWrite=x>.95;if(m.children[0])m.children[0].material.opacity=.15+.3*x;m.renderOrder=x>.95?0:1;}draw();}
 let th=.7,ph=1.25,r=1750;const T=new Vector3(0,330,0);
 function draw(){const h=r*(1+.25*$('e').value);T.y=330+90*$('e').value;C.position.set(T.x+h*Math.sin(ph)*Math.sin(th),T.y+h*Math.cos(ph),T.z+h*Math.sin(ph)*Math.cos(th));C.lookAt(T);L.position.copy(C.position).add(new Vector3(300,700,100));
 S.background=new Color(getComputedStyle(document.body).backgroundColor);R.render(S,C);}
