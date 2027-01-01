@@ -12,6 +12,27 @@ Tunes the [VLA](glossary.md) on your own recordings, so that it can do the [VLA 
 
 Four scenes are too few for a success rate. The [test over many scenes](vla-steadiness.md#test-one-model) measures it. In use, this model trembled and sometimes missed the object. [VLA steadiness](vla-steadiness.md) describes what was changed since.
 
+**The arm has changed since.** These results are from the [first arm](redraw.md#the-first-arm), and no model has been trained on the present one.
+
+## Two sets of training data
+
+For the present arm we plan one model from each, trained in the same way:
+
+| Data | Make it with | Train into |
+|---|---|---|
+| A person's 48 recordings of the first arm, [repeated on this one](redraw.md) | `python -m open_robolab.redraw recordings/vla-tasks --training` | `outputs/vla-person` |
+| 300 [automatic demonstrations](vla-steadiness.md#2-smooth-demonstrations) | `python -m open_robolab.demonstrations recordings/vla-automatic --training` | `outputs/vla-automatic` |
+
+Then train on each copy, and compare both models in the same 40 scenes:
+
+```
+python -m open_robolab.train_vla recordings/vla-tasks-redrawn-training --to outputs/vla-person
+python -m open_robolab.train_vla recordings/vla-automatic-training --to outputs/vla-automatic
+python -m open_robolab.compare_vla --before outputs/vla-person --after outputs/vla-automatic --to outputs/vla-comparison-new-arm
+```
+
+**Use new folders,** as here. Recordings, models and tests of the first arm must not be mixed with new ones.
+
 ## Before you start
 
 - **Recordings:** all 48 scenes good in the [session check](session-check.md).

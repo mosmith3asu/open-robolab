@@ -94,7 +94,7 @@ Joints and tool go from standstill to full speed in 0.25 s, as in the [load calc
 
 The arm has no sensor for the load, so it can't slow down because an object is heavy. It does slow down when a joint can't keep up.
 
-In simulation, the arm kept up with 0.75 kg at 0.25 m/s. To keep the [motor margin we aim for](motor-choice.md#elbow) with that load, lower `limits.tool_speed_m_s` in your [settings file](settings.md) to 0.22, or to 0.18 if the arm's parts come out heavy.
+In simulation, the arm kept up with 0.5 kg at 0.25 m/s. The [shoulder](physics-model.md#result) has the least torque to spare, also when the arm stands still.
 
 ## What it leaves out
 

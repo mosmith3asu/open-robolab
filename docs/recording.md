@@ -8,9 +8,11 @@ Saves what the arm did as training data, and plays it back. It is module S12 of 
 
 ## Result
 
-- **A saved session loads and replays.** After a recorded pick-up of the red block was played back, the block was within 1 mm of where it was after the recording.
+- **A saved session loads and replays.** After a recorded pick-up of a green block was played back, the block was within 1 mm of where it was after the recording.
 - **Recording doesn't slow the arm.** It kept 200 updates per second, also with earlier sessions waiting to be saved. This was on a cloud computer. No laptop was timed.
 - **Sessions hold everything the [VLA](glossary.md) needs:** readings, commands, both cameras' pictures and the task in words.
+
+- **Sessions can be used again** after the arm, the objects or the desk changed. See [reusing recorded sessions](redraw.md).
 
 ## Install
 
@@ -49,7 +51,7 @@ with PhysicsArm(settings.arm_description()) as arm, Viewer(arm, settings, arm.ob
           GamepadInput(settings.max_finger_opening_m, settings.max_finger_opening_m) as operator):
         print("Watch at", viewer.url)
         motion.reset(arm.reset_scene)
-        recorder.begin("pick up the red block")
+        recorder.begin("pick up the green block")
         while not operator.closed:
             motion.send(operator.read())
             time.sleep(0.02)

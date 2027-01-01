@@ -16,11 +16,11 @@ python -m open_robolab.teleoperation
 
 The 3D view opens in your browser, and the controls window in front of it. **Click the controls window,** because keys count only there. Close it to stop.
 
-## Pick up the red block
+## Pick up the green block
 
 Keys are given here. The window lists the gamepad's inputs beside them.
 
-1. Hold `A`, then `W`, until the orange line stands on the red block. `S` and `D` go back, and `Shift` held as well makes the arm slow.
+1. Hold `A`, then `W`, until the orange line stands on the green block. `S` and `D` go back, and `Shift` held as well makes the arm slow.
 2. Hold `F` until the fingers are around the block. The arm stops by itself before the desk.
 3. Hold `C` for a second to close the fingers.
 4. Hold `R` to lift it, and steer to a free place.
@@ -55,7 +55,7 @@ python -m open_robolab.teleoperation --record
 ```
 
 - **To record for the VLA,** use its [tasks](vla-tasks.md#try-and-record), which set up the scenes and the text for you.
-- **Say what you do** with `--task "put the red block on the green area"`. The text is saved with each recording, and the [VLA](glossary.md) learns from it.
+- **Say what you do** with `--task "put the green block on the green area"`. The text is saved with each recording, and the [VLA](glossary.md) learns from it.
 - **Recordings go to** `recordings/teleoperation`. Name another folder after `--record` if you like.
 - **A reset is refused while recording,** so that you can't lose a recording by accident.
 - **Only what you save is kept.** Closing the window discards an unfinished recording.
@@ -99,7 +99,7 @@ pytest software/tests/test_teleoperation.py
 
 On 2026-12-25, on a Linux cloud computer:
 
-- **Picking and placing works with the controls alone.** A program held down keys, or the sticks of a virtual gamepad, and moved the red block by 100 mm. The block stood on the desk afterward, and the other objects hadn't moved.
+- **Picking and placing works with the controls alone.** A program held down keys, or the sticks of a virtual gamepad, and moved the green block by 100 mm. The block stood on the desk afterward, and the other objects hadn't moved.
 - **The same with a real window and browser** on a virtual screen, with keys sent through the window system, recorded with LeRobot and played back.
 - **A real blockage:** pressing the closed fingers onto the weight stopped the arm. Space and *up* freed it.
 - **Speed:** 198 to 200 updates per second, with the browser drawing on the same computer without a graphics card.

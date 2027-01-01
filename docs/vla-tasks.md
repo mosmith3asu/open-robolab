@@ -8,11 +8,11 @@ What the [VLA](glossary.md) learns to do: two typed commands, numbered scenes, a
 
 ## Result
 
-- **Two commands in the same scene:** "put the red block on the yellow square" and "put the blue cylinder on the yellow square". Both objects are always there, so the model has to use the words.
+- **Two commands in the same scene:** "put the green block on the yellow square" and "put the blue cylinder on the yellow square". Both objects are always there, so the model has to use the words.
 - **Every scene has a number,** and the number always gives the same scene, on every computer. A reset puts everything back exactly, to the last digit.
 - **The arm can do them.** With exact positions and no person or model involved, a script finished all 140 scenes tried: 0 to 99 and 1000 to 1039.
 
-A person has recorded all 48 scenes, and a [model trained on them](vla-training.md#result) did both tasks in four test scenes.
+A person has recorded all 48 scenes, and a [model trained on them](vla-training.md#result) did both tasks in four test scenes. That was with the first arm and a red block. The recordings can be [used again](redraw.md).
 
 ## Try and record
 
@@ -45,7 +45,7 @@ python -m open_robolab.teleoperation --vla-tasks --record
 
 | Item | Size (mm) | Where, x and y (mm) |
 |---|---|---|
-| Red block | 50 × 50 × 40 | x 180 to 260, y 90 to 120 on one side, turned up to 10° |
+| Green block | 50 × 50 × 40 | x 180 to 260, y 90 to 120 on one side, turned up to 10° |
 | Blue cylinder | 50 across, 60 high | The same on the other side |
 | Yellow square, flat | 76 × 76, a 3 inch sticky note | Always 220, 0 |
 
@@ -53,7 +53,7 @@ python -m open_robolab.teleoperation --vla-tasks --record
 - **The places are spread evenly,** not at random, so that few recordings cover the whole range.
 - **Scenes from 1000 on are for testing.** The demo refuses to record them. They have the same kinds of places, but not the same ones.
 - **The square is something you have at home,** so the same scene can be set up for the real arm.
-- **Not in these scenes:** the 0.75 kg weight and the green task area of the [usual scene](simulated-scene.md#desk-and-objects). The weight would be in the way, and a real desk has no green area.
+- **Not in these scenes:** the 0.5 kg weight and the green task area of the [usual scene](simulated-scene.md#desk-and-objects). The weight would be in the way, and a real desk has no green area.
 - **The lighting, desk and square never change.** A model trained only on these scenes will probably need new recordings for another desk or the real arm.
 
 ## When a task is done

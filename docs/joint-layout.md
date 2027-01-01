@@ -23,7 +23,7 @@ The order is the common industrial one: three joints place the wrist, and three 
 | J2 | Shoulder pitch | Sideways axis | ±110 | ±1.920 |
 | J3 | Elbow pitch | Sideways axis | ±135 | ±2.356 |
 | J4 | Forearm roll | Forearm's length | ±170 | ±2.967 |
-| J5 | Wrist pitch | Sideways axis | ±110 | ±1.920 |
+| J5 | Wrist pitch | Sideways axis | ±100 | ±1.745 |
 | J6 | Tool roll | Tool's length | ±180 | ±3.142 |
 
 - **Zero pose:** the arm points straight up.
@@ -56,19 +56,19 @@ This table shows the straight-down range in mm for other choices. Only the liste
 
 | Option | 20 mm above desk | 100 mm | 200 mm |
 |---|---|---|---|
-| **Chosen** | 134–349 | 108–340 | 80–291 |
-| Upper arm 155, forearm 195 | 139–349 | 114–340 | 80–289 |
-| Upper arm 195, forearm 155 | 139–349 | 114–340 | 80–293 |
-| Tool 30 mm longer, both links 160 | 119–318 | 100–300 | 112–189 |
-| Shoulder 140 high | 131–348 | 100–332 | 75–254 |
-| Shoulder 200 high | 131–348 | 125–346 | 87–314 |
-| J3 limit ±120° | 175–349 | 156–340 | 80–291 |
-| J3 limit ±150° | 101–349 | 100–340 | 80–291 |
+| **Chosen** | 134–349 | 108–340 | 82–263 |
+| Upper arm 155, forearm 195 | 139–349 | 114–340 | 140–244 |
+| Upper arm 195, forearm 155 | 139–349 | 114–340 | 80–273 |
+| Tool 30 mm longer, both links 160 | 119–318 | 100–294 | None |
+| Shoulder 140 high | 131–348 | 100–328 | None |
+| Shoulder 200 high | 131–348 | 125–346 | 87–300 |
+| J3 limit ±120° | 175–349 | 156–340 | 82–263 |
+| J3 limit ±150° | 101–349 | 100–340 | 82–263 |
 | J5 limit ±90° | 134–349 | 108–330 | None |
 | J5 limit ±120° | 134–349 | 108–340 | 80–300 |
 
 - **J3 stops at ±135°** because folding further brings the links together near the elbow. ±150° would reach 33 mm closer to the base, but needs links set side by side.
-- **J5 stops at ±110°.** ±90° loses the range higher up, and ±120° adds little.
+- **J5 stops at ±100°,** because the wrist of the [designed arm](physics-model.md) touches itself beyond that. ±90° loses the range at 200 mm, and ±120° adds 37 mm there.
 - **J1, J4 and J6** stop short of endless turning so that the wiring can follow them.
 
 For comparison, [PAROL6](https://source-robotics.github.io/PAROL-docs/page2_2) has 250° of travel at its base, 141° at the shoulder and 180° at the elbow. Ours is 340°, 220° and 270°. That is ambitious, and the joint designs have to confirm it.
@@ -81,7 +81,7 @@ If 500 mm doesn't work out, shorten the upper arm and forearm to 125 mm each. Th
 |---|---|---|
 | Upper arm and forearm | 175 mm each | 125 mm each |
 | Straight-down range, 20 mm above the desk | 134–349 mm | 105–250 mm |
-| Straight-down range, 200 mm above the desk | 80–291 mm | None |
+| Straight-down range, 200 mm above the desk | 82–263 mm | None |
 | Highest straight-down height | About 250 mm | About 185 mm |
 | Room for a [connector](connector-requirements.md#where-it-can-go) inside the links | Tight | None at the present elbow limits |
 
@@ -92,7 +92,7 @@ If 500 mm doesn't work out, shorten the upper arm and forearm to 125 mm each. Th
 ## What the arm design must respect
 
 - **Elbow:** at ±135°, the two link center lines are only 77 mm apart at 100 mm from the elbow. With the link sizes assumed below, the first 97 mm of each link must be narrower or sit beside the other.
-- **Wrist:** at ±110°, the forearm and hand need about 54 mm from the wrist center to clear each other. The flange is at 60 mm, so there is little to spare.
+- **Wrist:** at ±110°, the limit before 2027, the forearm and hand need about 54 mm from the wrist center to clear each other. The flange is at 60 mm, so there is little to spare. At ±100° it is a little easier.
 - **Wrist length:** the J6 motor, its gearing and half a connector must fit in 60 mm. Each extra millimeter comes off the links, or adds to the reach and the load.
 - **Printing:** 175 mm between axes, plus the joint housings, is likely to be longer than the 220 mm bed. Plan each link as at least two parts.
 - **Added modules:** a mock sensor or 7th joint makes the arm longer than 500 mm by its own thickness. The load grows with it.
@@ -106,7 +106,7 @@ pip install numpy matplotlib mujoco
 python hardware/joint-layout/check_layout.py
 ```
 
-It passed on 2026-12-25 on Linux with Python 3.13:
+It passed on 2027-01-01 on Linux with Python 3.13:
 
 - The straight arm measures 500 mm, and none of 300,000 random poses goes past that.
 - Random poses of all six joints land on the plotted area.

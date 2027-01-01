@@ -4,8 +4,8 @@ Tells a program whether the arm would touch the desk, its clamps or itself, befo
 
 ## Result
 
-- **It agrees with the physics model.** Both found the same touching parts in all 100,000 random poses tried.
-- **It fits in one update.** Checking a motion at full speed took 0.08 ms in the middle case and 0.9 ms at most, on a cloud computer. An update has 5 ms. No laptop was timed.
+- **It agrees with the physics model.** Both found the same touching parts in all 10,000 random poses tried.
+- **It fits in one update.** Checking a motion at full speed took about 0.1 ms in the middle case, on a cloud computer. An update has 5 ms. No laptop was timed.
 - **The gripper can stay as wide as planned.** See [the open fingers](#the-open-fingers).
 
 ## Use it
@@ -41,7 +41,7 @@ The skins must also cover how far the real arm is from where it should be. That 
 
 ## What it knows
 
-- **Arm and gripper:** the same [simple shapes](physics-model.md) as in the simulation, read from the same files. Another gripper file is used with `CollisionCheck(settings, gripper=path)`.
+- **Arm and gripper:** the same [simple shapes](physics-model.md#other-choices) as in the simulation, read from the same files. Another gripper file is used with `CollisionCheck(settings, gripper=path)`.
 - **Desk, base plate and the arm's two clamps:** from the [testbed settings](settings.md). Change them there if yours are elsewhere.
 
 What it leaves out:
@@ -53,11 +53,11 @@ What it leaves out:
 
 ## The open fingers
 
-The [joint layout](joint-layout.md#how-it-was-checked) and desk layout checks assumed a hand of 40 mm radius, but the open fingers reach 50 mm to each side. Checked again with the gripper's shapes:
+The [joint layout](joint-layout.md#how-it-was-checked) and desk layout checks assumed a hand of 40 mm radius, but the open fingers reach 50 mm and the gripper's body 55 mm to each side. Checked again with the gripper's shapes:
 
 - **Nothing on the desk has to move.** The gripper and arm stay at least 30 mm from every item on and under the desk, as the layout asks.
-- **The arm can touch its own base or shoulder** in under 1% of the poses that the layout check allows. This check refuses those poses.
-- **The task area stays usable.** With the gripper straight down and turned any way, only one place is refused: at the nearest edge, 150 mm from the base axis, fully open fingers that point at the base come too close to its plate. Turn the gripper or open it 60 mm instead of 80.
+- **The arm can touch its own base or lower arm** in about 4% of the poses that the layout check allows. This check refuses those poses.
+- **The task area stays usable.** With the gripper straight down, every place can be reached. Closer than 175 mm to the base axis, the gripper must not point its wide side at the base, so some turns are refused there. The [VLA's tasks](vla-tasks.md#scenes) begin at 180 mm.
 
 ## How it was checked
 
@@ -65,10 +65,10 @@ The [joint layout](joint-layout.md#how-it-was-checked) and desk layout checks as
 pytest software/tests/test_collisions.py
 ```
 
-It passed on 2026-12-25 on Linux, with MuJoCo 4.2.0. Windows is untested. The tests cover:
+It passed on 2027-01-01 on Linux, with MuJoCo 4.2.0. Windows is untested. The tests cover:
 
 - **The physics model:** the same touching parts in random poses, over the working limits and the full joint range. The clamps aren't in the simulated scene, so they are only in the next test.
-- **Distances measured another way,** between points on the shapes' surfaces. No pair that was too close was missed, also not in a longer run with 19,200 poses.
+- **Distances measured another way,** between points on the shapes' surfaces. No pair that was too close was missed.
 - **Motions:** random ones that were called clear never touched anything in between, and a 2 mm wall wasn't jumped over.
 
 **The version of MuJoCo matters.** In the same test, versions 3.4 to 3.8 and 4.0.0 missed a few parts that overlapped by 5 mm or more, and 3.3 got some gaps wrong by over 2 mm. So the package needs 4.2 or newer. Run these tests again before relying on a newer version.
