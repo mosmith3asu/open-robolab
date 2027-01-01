@@ -16,20 +16,24 @@ Four scenes are too few for a success rate. The [test over many scenes](vla-stea
 
 ## Two sets of training data
 
-For the present arm we plan one model from each, trained in the same way:
+For the present arm we plan one model from each. Each is trained like its forerunner on the first arm, so that the two can be compared as before:
 
-| Data | Make it with | Train into |
-|---|---|---|
-| A person's 48 recordings of the first arm, [repeated on this one](redraw.md) | `python -m open_robolab.redraw recordings/vla-tasks --training` | `outputs/vla-person` |
-| 300 [automatic demonstrations](vla-steadiness.md#2-smooth-demonstrations) | `python -m open_robolab.demonstrations recordings/vla-automatic --training` | `outputs/vla-automatic` |
+| Data | Make it with | Penalty for sudden changes | Train into |
+|---|---|---|---|
+| A person's 48 recordings of the first arm, [repeated on this one](redraw.md) | `python -m open_robolab.redraw recordings/vla-tasks --training` | No | `outputs/vla-person` |
+| 300 [automatic demonstrations](vla-steadiness.md#2-smooth-demonstrations) | `python -m open_robolab.demonstrations recordings/vla-automatic --training` | Yes | `outputs/vla-automatic` |
 
 Then train on each copy, and compare both models in the same 40 scenes:
 
 ```
-python -m open_robolab.train_vla recordings/vla-tasks-redrawn-training --to outputs/vla-person
+python -m open_robolab.train_vla recordings/vla-tasks-redrawn-training --to outputs/vla-person --jerk-penalty 0
 python -m open_robolab.train_vla recordings/vla-automatic-training --to outputs/vla-automatic
 python -m open_robolab.compare_vla --before outputs/vla-person --after outputs/vla-automatic --to outputs/vla-comparison-new-arm
 ```
+
+**The two differ in more than the data.** The second also has the [penalty](vla-steadiness.md#4-a-penalty-for-sudden-changes), and the comparison runs it with [joined answers](vla-steadiness.md#1-joined-answers). The first is tested both with and without these. So the result compares two whole recipes, not only a person with a program.
+
+**Space:** about 20 GB for both, of which 17 GB are the saved models.
 
 **Use new folders,** as here. Recordings, models and tests of the first arm must not be mixed with new ones.
 

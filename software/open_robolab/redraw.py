@@ -6,17 +6,19 @@ Use it after the arm, the objects or the desk changed their look, so that nobody
 every recorded joint command once more, with physics. That also repeats the gripper's path, as long as the lengths
 between the joints stay the same. Sessions that no longer finish their task are left out.
 
-It writes to recordings/vla-tasks-redrawn and leaves the recordings as they are. Explained in docs/redraw.md. Units
+It writes to recordings/vla-tasks-redrawn and leaves the recordings as they are. If it is stopped, the same command
+goes on from there. Explained in docs/redraw.md. Units
 are SI and radians.
 """
 
 import argparse
+import hashlib
 import json
 import math
 import os
 import sys
 import time
-from dataclasses import replace
+from dataclasses import asdict, replace
 from pathlib import Path
 
 import numpy as np
@@ -154,15 +156,30 @@ def redraw(folder, target, settings, numbers=None, size_px=None, tell=print) -> 
             raise PlaybackError("the sessions are for an arm with other joints, or have another number of rows per second")
 
     unfinished = target.with_name(target.name + ".unfinished")  # so that an interrupted run never looks complete
-    _remove(unfinished)
-    kept, problems, farthest_m, start_s = [], [], 0.0, time.perf_counter()
+    progress = unfinished.with_name(unfinished.name + ".json")
+    job = _job(folder, numbers, settings, size_px or SIZE_PX)
+    kept, problems, farthest_m = _earlier(unfinished, progress, job)
+    ready = len(kept) + len(problems)
+    if ready:
+        tell(f"Going on after {ready} of {len(numbers)} sessions")
+    else:
+        _remove(unfinished)
+    start_s = time.perf_counter()
+
+    def note():
+        new = progress.with_name(progress.name + ".new")
+        new.write_text(json.dumps({"job": job, "kept": kept, "problems": problems, "farthest_m": farthest_m}),
+                       encoding="utf-8")
+        new.replace(progress)  # at once, so that it is never half written
+
     desk = TASK_DESK if set(sessions[0].objects) == set(HEIGHTS_M) else DESK
     with PhysicsArm(settings.arm_description(), desk=desk, real_time=False) as arm:
         make_ready(arm)
         repeater = Repeater(arm, settings)
         with Recorder(unfinished, repeater, settings, SimulatedCameras(arm, size_px=size_px or SIZE_PX),
                       arm.object_poses) as recorder:
-            for done, (number, session, velocity) in enumerate(zip(numbers, sessions, velocities), 1):
+            for done, (number, session, velocity) in enumerate(
+                    list(zip(numbers, sessions, velocities))[ready:], ready + 1):
                 problem = repeater.refusal(session)
                 if not problem:
                     repeater.put_back(session)
@@ -173,22 +190,58 @@ def redraw(folder, target, settings, numbers=None, size_px=None, tell=print) -> 
                         recorder.drop()
                 if problem:
                     problems.append(f"session {number}: {problem}")
+                    note()
                     tell(f"Left out {problems[-1]}")
                     continue
+                kept.append(number)
+                farthest_m = max(farthest_m, off_m)
+                note()  # before saving, because a session that is being saved is finished even after Ctrl+C
                 seconds = recorder.keep()
                 while recorder.waiting and not recorder.failure:
                     time.sleep(0.01)
-                kept.append(number)
-                farthest_m = max(farthest_m, off_m)
-                left_min = (time.perf_counter() - start_s) / done * (len(numbers) - done) / 60
+                left_min = (time.perf_counter() - start_s) / (done - ready) * (len(numbers) - done) / 60
                 tell(f"Session {number}, {seconds:.0f} s: the gripper stayed within {1000 * off_m:.1f} mm of its "
                      f"recorded path. {done} of {len(numbers)}, about {left_min:.0f} min left")
     if kept:
         _write_notes(folder, unfinished, kept, farthest_m)
         _remove(target)
         unfinished.rename(target)
+    _remove(unfinished)
+    _remove(progress)
     _remove(unfinished.with_name(unfinished.name + ".lock"))
     return len(kept), problems
+
+
+def _job(folder, numbers, settings, size_px) -> dict:
+    """What a run is made from. An interrupted one only goes on if all of it is still the same."""
+    from open_robolab import sim
+
+    code = hashlib.sha256()
+    for file in sorted(path for path in Path(sim.__file__).parent.rglob("*")
+                       if path.is_file() and path.suffix != ".pyc"):
+        code.update(file.read_bytes())
+    recordings = hashlib.sha256((folder / "meta/info.json").read_bytes() + (folder / "meta/stats.json").read_bytes())
+    job = {"folder": str(folder), "recordings": recordings.hexdigest(), "simulation": code.hexdigest(),
+           "sessions": numbers, "size_px": size_px, "settings": asdict(settings)}
+    return json.loads(json.dumps(job))  # as it comes back from a file
+
+
+def _earlier(unfinished, progress, job) -> tuple[list[int], list[str], float]:
+    """What an interrupted run of the same job had finished: the kept sessions, the problems and the largest distance."""
+    nothing = [], [], 0.0
+    if not progress.exists() and not unfinished.exists():
+        return nothing
+    if not (lock := lock_folder(unfinished)):
+        raise PlaybackError("the last session of the stopped run is still being saved. Try again in a minute")
+    lock.release()
+    try:
+        before = json.loads(progress.read_text(encoding="utf-8"))
+        kept, saved = before["kept"], count_sessions(unfinished) if unfinished.exists() else 0
+    except (OSError, ValueError, KeyError, PlaybackError):
+        return nothing
+    if before["job"] != job or saved not in (len(kept), len(kept) - 1):
+        return nothing
+    return kept[:saved], before["problems"], before["farthest_m"]
 
 
 def _missing(session, arm):
@@ -257,7 +310,7 @@ def main(arguments=None):
     except (PlaybackError, RecordingError, RobotError, SettingsError, OSError) as error:
         return str(error)
     except KeyboardInterrupt:
-        return "\nStopped. Nothing was changed. The next run starts from the beginning"
+        return "\nStopped. Start it again to go on from here"
     print(f"\nRedrew {kept} of {kept + len(problems)} sessions" + (f" to {target}." if kept else "."))
     if problems:
         print("Left out:", *problems, sep="\n  ")

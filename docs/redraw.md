@@ -23,6 +23,7 @@ python -m open_robolab.redraw recordings/vla-tasks --training
 ```
 
 - **Your recordings stay as they are.** The new sessions go to `recordings/vla-tasks-redrawn`, and the training copy to `recordings/vla-tasks-redrawn-training`. Running it again replaces only those.
+- **If you stop it with Ctrl+C,** the same command goes on from there. It begins anew if the recordings, the simulation or the options changed in between.
 - **Sessions that no longer work are left out,** and the program says why: the arm would touch something, a joint would go past its limit, or the task isn't finished at the end.
 - **It takes a few times as long as the recordings,** about a minute for a session of 12 s on a cloud computer with 4 processor cores and no graphics card. Most of that is drawing.
 - **Watch the result** with [playback](recording.md#play-back): `python -m open_robolab.playback recordings/vla-tasks-redrawn`.
@@ -66,6 +67,8 @@ python -m open_robolab.vla_demo --model ../../open-robolab/outputs/vla-steady/ch
 ```
 pytest software/tests/test_redraw.py
 ```
+
+Stopping with Ctrl+C and going on was tried with six sessions of the first arm, at full size.
 
 On 2027-01-01 on Linux, on a cloud computer without a graphics card, with Python 3.13, MuJoCo 4.2.0 and LeRobot 0.7.1:
 

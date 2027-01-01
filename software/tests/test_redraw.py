@@ -131,5 +131,61 @@ def test_sessions_are_repeated_and_the_recordings_stay_as_they_are(tmp_path, mon
 
 
 @needs_lerobot
+def test_a_stopped_run_goes_on(tmp_path, monkeypatch):
+    if not drawing_works():
+        pytest.skip("this computer can't draw pictures")
+    monkeypatch.setenv("HF_HUB_OFFLINE", "1")
+    folder, target, told = tmp_path / "tasks", tmp_path / "new", []
+    record(folder, 3, 0, 0, SETTINGS, size_px=64, tell=told.append)
+    missing, repeat = program._missing, Repeater.repeat
+    monkeypatch.setattr(program, "_missing",
+                        lambda session, arm: "no" if session.task == task_scene(0).command else missing(session, arm))
+
+    def stop_at(count):
+        calls = []
+
+        def one(self, session, velocity):
+            calls.append(session)
+            if len(calls) == count:
+                raise KeyboardInterrupt
+            return repeat(self, session, velocity)
+
+        monkeypatch.setattr(Repeater, "repeat", one)
+        return calls
+
+    def run(numbers=None):
+        told.clear()
+        return redraw(folder, target, SETTINGS, numbers, size_px=64, tell=told.append)
+
+    left_out = [number for number in range(3) if task_scene(number).command == task_scene(0).command]
+    stop_at(3)
+    with pytest.raises(KeyboardInterrupt):
+        run()
+    assert not target.exists()
+    calls = stop_at(0)
+    assert run() == (3 - len(left_out), [f"session {number}: no" for number in left_out])
+    assert told[0] == "Going on after 2 of 3 sessions" and len(calls) == 1
+    assert json.loads((target / NOTES).read_text())["redrawn_sessions"] == [n for n in range(3) if n not in left_out]
+    assert sorted(path.name for path in tmp_path.iterdir()
+                  if not path.name.endswith(".lock")) == ["new", "tasks"]
+
+    # Another choice of sessions is another job, which begins anew. So does one whose last session wasn't saved
+    stop_at(2)
+    with pytest.raises(KeyboardInterrupt):
+        run([1, 2])
+    stop_at(0)
+    assert run([1]) == (1, []) and "Going on" not in told[0]
+    progress = tmp_path / "new.unfinished.json"
+    stop_at(2)
+    with pytest.raises(KeyboardInterrupt):
+        run([1, 2])
+    notes = json.loads(progress.read_text())
+    progress.write_text(json.dumps(notes | {"kept": [*notes["kept"], 2]}))  # noted, but the computer went off
+    calls = stop_at(0)
+    done = run([1, 2])
+    assert told[0] == "Going on after 1 of 2 sessions" and len(calls) == 1 and done[0] + len(done[1]) == 2
+
+
+@needs_lerobot
 def test_the_command_says_what_is_missing(tmp_path):
     assert "holds no recorded sessions" in main([str(tmp_path / "nothing")])
