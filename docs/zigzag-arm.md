@@ -1,6 +1,6 @@
 # The simplified zigzag arm
 
-A second shape for the [simplified whole arm](simple-arm.md), drawn up as an alternative to the fork arm. The joints, link lengths, motors and gears are the same. **The sizes are a first design. The masses are estimated and the torques are calculated. Nothing has been printed, bought or measured.** The owner hasn't yet picked between the two.
+**The owner chose this shape as the basis for the detailed parts** ([D-229](decisions.md)). It follows the fork arm, the earlier [simplified whole arm](simple-arm.md). The joints, link lengths, motors and gears are the same. **The sizes are a first design. The masses are estimated and the torques are calculated. Nothing has been printed, bought or measured.**
 
 ![The zigzag arm with a bent elbow from the motor side, from the slab side, seen through in a working pose, and taken apart at its connectors](images/zigzag-arm.png)
 

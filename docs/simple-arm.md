@@ -6,7 +6,7 @@ A 3D model of the whole [$300 arm](low-cost-arm.md) in its real outer shape, wit
 
 From left to right: from the front, from the back, seen through in a working pose, and taken apart at the three [connectors](glossary.md) (red). Motors and servos are dark, gearboxes are yellow-green, wires are orange.
 
-This is the second shape. The first enclosed the motors and was 208 mm wide at the shoulder. The owner chose this slimmer one ([D-225](decisions.md)). An alternative with both big motors on one side is [the zigzag arm](zigzag-arm.md).
+This is the second shape. The first enclosed the motors and was 208 mm wide at the shoulder. The owner chose this slimmer one ([D-225](decisions.md)). **It has since been replaced by [the zigzag arm](zigzag-arm.md)**, with both big motors on one side, as the basis for the detailed parts ([D-229](decisions.md)). This page stays for the shared scripts and for comparison.
 
 ## What it is for
 
