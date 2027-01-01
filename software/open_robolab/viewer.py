@@ -60,6 +60,7 @@ class Viewer:
         # MuJoCo only places the shapes here: nothing calls its physics step
         self._has_gripper = arm.description.max_finger_opening_m > 0
         self._model, self._data = load_scene(gripper=GRIPPER if self._has_gripper else None, desk=desk)
+        self._shown_groups = mujoco.MjvOption().geomgroup  # as MuJoCo's own viewer shows at first
         self._joint_places = [self._model.joint(name).qposadr[0] for name in arm.description.joint_names]
 
         # 127.0.0.1 keeps the page private to this computer
@@ -107,6 +108,8 @@ class Viewer:
             geom = self._model.geom(number)
             if geom.name in ("desk", "floor"):  # the desk above has the size from the settings
                 continue
+            if not self._shown_groups[geom.group[0]]:  # simple shapes for touching, inside the real ones
+                continue
             shape = self._add_shape(geom)
             if geom.bodyid[0] in self._links:
                 self._arm_shapes.append(shape)
@@ -128,7 +131,17 @@ class Viewer:
             return scene.add_cylinder(name, radius=size[0], height=2 * size[1], **look)
         if kind == mujoco.mjtGeom.mjGEOM_BOX:
             return scene.add_box(name, dimensions=tuple(2 * size), **look)
-        raise ValueError(f"the viewer can only draw boxes and cylinders, not {name}")
+        if kind == mujoco.mjtGeom.mjGEOM_MESH:
+            points, corners = self._mesh(geom.dataid[0])
+            return scene.add_mesh_simple(name, points, corners, flat_shading=True, **look)
+        raise ValueError(f"the viewer can only draw boxes, cylinders and meshes, not {name}")
+
+    def _mesh(self, number):
+        """Its points in m, and the three points of each triangle."""
+        model = self._model
+        first, count = model.mesh_vertadr[number], model.mesh_vertnum[number]
+        face, faces = model.mesh_faceadr[number], model.mesh_facenum[number]
+        return model.mesh_vert[first:first + count], model.mesh_face[face:face + faces]
 
     def _add_aim(self):
         """A line from the grasp point straight down, and the spot where it meets the desk."""

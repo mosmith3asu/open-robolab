@@ -310,7 +310,7 @@ def test_the_published_model_moves_the_arm(monkeypatch):
               VlaRunner(arm, motion, SETTINGS, SimulatedCameras(arm), number_format="float32", steps=2) as vla):
             assert vla.tuned is False
             start_rad = arm.latest_state().position_rad
-            vla.start("put the red block on the yellow square")
+            vla.start("put the green block on the yellow square")
             end_s = time.perf_counter() + 60
             while vla.answers < 2 and time.perf_counter() < end_s:
                 time.sleep(0.05)
@@ -380,12 +380,12 @@ def test_the_published_model_goes_on_from_its_answer_before(monkeypatch):
     state = np.append(START[:6], 0.05)
     pictures = {name: np.full((512, 512, 3), 90, np.uint8) for name in ("scene", "wrist")}
     model.start_again(3)
-    first = model.answer("put the red block on the yellow square", state, pictures)
+    first = model.answer("put the green block on the yellow square", state, pictures)
     model.start_again(3)
-    assert np.allclose(model.answer("put the red block on the yellow square", state, pictures), first)
+    assert np.allclose(model.answer("put the green block on the yellow square", state, pictures), first)
     rest = first[15:]
-    joined = model.answer("put the red block on the yellow square", state, pictures, rest, 10)
-    afresh = model.answer("put the red block on the yellow square", state, pictures)
+    joined = model.answer("put the green block on the yellow square", state, pictures, rest, 10)
+    afresh = model.answer("put the green block on the yellow square", state, pictures)
     assert joined.shape == afresh.shape == (50, 7)
     apart = [np.abs(answer[:10, :6] - rest[:10, :6]).max() for answer in (joined, afresh)]
     assert apart[0] < 0.002 and apart[1] > 10 * apart[0]

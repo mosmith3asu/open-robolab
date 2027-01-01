@@ -130,11 +130,11 @@ def test_an_object_can_be_picked_and_placed(device, tmp_path, simple_recorder):
         operator = Operator(demo, device())
         before = {name: position for name, (position, _) in demo.arm.object_poses().items()}
         operator.press(RECORD)
-        operator.pick_and_place("red_block", 0.32, 0.10)
+        operator.pick_and_place("green_block", 0.32, 0.10)
         operator.press(RECORD)
-        x, y, z = operator.object_m("red_block")
+        x, y, z = operator.object_m("green_block")
         assert math.dist((x, y), (0.32, 0.10)) < 0.02
-        assert z == pytest.approx(before["red_block"][2], abs=0.001)  # it stands on the desk again
+        assert z == pytest.approx(before["green_block"][2], abs=0.001)  # it stands on the desk again
         for name in ("blue_cylinder", "weight"):
             assert operator.object_m(name) == pytest.approx(before[name], abs=0.001)
     [session] = sessions(tmp_path / "s")

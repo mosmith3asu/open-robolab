@@ -103,6 +103,24 @@ class PhysicsArm(SimulatedArm):
             mujoco.mj_kinematics(self.model, start)
             self._start = start
 
+    def place_arm(self, position_rad, finger_opening_m: float) -> None:
+        """Where the arm and its fingers start from now on. It shows at the next `reset_scene`.
+
+        Any thread may call this.
+        """
+        position = np.array(position_rad, dtype=float)
+        if position.shape != (self.description.joint_count,):
+            raise ValueError(f"position_rad needs {self.description.joint_count} values")
+        with self._lock:
+            start = copy.copy(self._start)
+            start.qpos[self._at] = start.ctrl[self._motors] = position
+            if self._gripper is not None:
+                for name in ("left_finger", "right_finger"):
+                    start.joint(name).qpos[0] = finger_opening_m / 2
+                start.ctrl[self._gripper] = finger_opening_m
+            mujoco.mj_fwdPosition(self.model, start)  # also how far the fingers are open
+            self._start = start
+
     def copy_scene(self) -> mujoco.MjData:
         """The whole simulated scene at this moment, to draw with `model`. Any thread may call this."""
         with self._lock:

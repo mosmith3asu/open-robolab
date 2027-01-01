@@ -1,6 +1,6 @@
 """The window for typing commands, used by the demo launcher (module S2) in place of the controls window.
 
-    with CommandInput(["put the red block on the yellow square"]) as operator:
+    with CommandInput(["put the green block on the yellow square"]) as operator:
         while not operator.closed:
             if text := operator.read():
                 print(text)

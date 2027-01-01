@@ -54,6 +54,9 @@ class CollisionCheck:
             raise ValueError("a skin can't be negative")
         with without_name_warnings():
             spec = build_spec(gripper if settings.max_finger_opening_m > 0 else None, desk=None)
+            for geom in list(spec.geoms):
+                if geom.contype == 0 and geom.conaffinity == 0:  # only drawn
+                    spec.delete(geom)
             _add_boxes(spec, settings)
             plain = spec.compile()
             tool = plain.body("link6").id  # this body and the ones after it are the tool
@@ -169,8 +172,6 @@ def _add_boxes(spec, settings):
 
 
 def _grow(geom, skin_m):
-    if geom.contype == 0 and geom.conaffinity == 0:
-        return  # only drawn
     if geom.type not in _SHAPES or not np.isnan(geom.fromto[0]):
         raise ValueError(f"can't add a skin to {geom.name!r}: use a box, cylinder, capsule, sphere or ellipsoid, "
                          "placed by pos and size")

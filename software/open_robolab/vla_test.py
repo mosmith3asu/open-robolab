@@ -26,7 +26,7 @@ from open_robolab.recorder import ROWS_PER_S
 from open_robolab.robot import RobotError, make_ready
 from open_robolab.settings import SettingsError, load_settings
 from open_robolab.tasks import FIRST_TEST_SCENE, HEIGHTS_M, task_scene
-from open_robolab.vla_runner import VlaError, VlaRunner, add_model_options
+from open_robolab.vla_runner import VlaError, VlaRunner, add_model_options, check_model
 
 SCENES = 40
 THINKING_S = 0.33  # per answer. The first tuned model needed 0.30 to 0.36 s on an RTX 3080 laptop card
@@ -238,6 +238,7 @@ def test_model(model, folder, scenes, settings, join=True, thinking_s=THINKING_S
     from open_robolab.sim.scene import TASK_DESK
     from open_robolab.vla_runner import ROWS_USED
 
+    check_model(model, settings)  # also before using saved results, which may be from another arm
     folder = Path(folder)
     conditions = {"model": str(Path(model).resolve()) if Path(model).exists() else str(model), "join": join,
                   "thinking_s": thinking_s, "longest_s": longest_s, "number_format": number_format, "steps": steps,

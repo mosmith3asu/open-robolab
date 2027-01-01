@@ -1,6 +1,7 @@
 {
   "about": "Made by software/scripts/build_settings.py. Don't edit it. To change a value, give load_settings a file of your own, as explained in docs/settings.md. SI units and radians.",
   "arm": {
+    "name": "zigzag",
     "lengths_m": {
       "desk_to_shoulder": 0.17,
       "shoulder_to_elbow": 0.175,
@@ -16,8 +17,8 @@
         "min_rad": -2.967,
         "max_rad": 2.967,
         "max_speed_rad_s": 1.56,
-        "low_speed_torque_nm": 1.92,
-        "full_speed_torque_nm": 2.75
+        "low_speed_torque_nm": 1.46,
+        "full_speed_torque_nm": 1.46
       },
       {
         "name": "J2",
@@ -26,8 +27,8 @@
         "min_rad": -1.92,
         "max_rad": 1.92,
         "max_speed_rad_s": 1.76,
-        "low_speed_torque_nm": 21.54,
-        "full_speed_torque_nm": 17.17
+        "low_speed_torque_nm": 9.29,
+        "full_speed_torque_nm": 9.29
       },
       {
         "name": "J3",
@@ -36,7 +37,7 @@
         "min_rad": -2.356,
         "max_rad": 2.356,
         "max_speed_rad_s": 3.03,
-        "low_speed_torque_nm": 8.64,
+        "low_speed_torque_nm": 6.57,
         "full_speed_torque_nm": 4.77
       },
       {
@@ -46,18 +47,18 @@
         "min_rad": -2.967,
         "max_rad": 2.967,
         "max_speed_rad_s": 1.57,
-        "low_speed_torque_nm": 2.5,
-        "full_speed_torque_nm": 3.57
+        "low_speed_torque_nm": 1.96,
+        "full_speed_torque_nm": 1.96
       },
       {
         "name": "J5",
         "motion": "wrist pitch",
         "axis": "y",
-        "min_rad": -1.92,
-        "max_rad": 1.92,
+        "min_rad": -1.745,
+        "max_rad": 1.745,
         "max_speed_rad_s": 1.76,
-        "low_speed_torque_nm": 3.46,
-        "full_speed_torque_nm": 4.15
+        "low_speed_torque_nm": 1.96,
+        "full_speed_torque_nm": 1.84
       },
       {
         "name": "J6",
@@ -66,8 +67,8 @@
         "min_rad": -3.142,
         "max_rad": 3.142,
         "max_speed_rad_s": 1.57,
-        "low_speed_torque_nm": 0.38,
-        "full_speed_torque_nm": 0.38
+        "low_speed_torque_nm": 1.96,
+        "full_speed_torque_nm": 1.96
       }
     ]
   },
@@ -91,7 +92,7 @@
       ],
       "J5": [
         0.0,
-        1.92
+        1.745
       ],
       "J6": [
         -2.094,

@@ -145,7 +145,7 @@ def test_a_session_steered_with_keys_passes(tmp_path, monkeypatch):
 
 def test_an_unfinished_task(good):
     problems = check(edited(good, slice(0, len(good.position) // 2))).problems
-    assert any("isn't done at the end: the red block isn't on the yellow square" in problem for problem in problems)
+    assert any("isn't done at the end: the green block isn't on the yellow square" in problem for problem in problems)
 
 
 def test_pushing_instead_of_lifting(demonstrator):
@@ -155,7 +155,7 @@ def test_pushing_instead_of_lifting(demonstrator):
         demonstrator.go(*SQUARE_CENTER_M, z, 0.08)
         demonstrator.leave()
 
-    assert "red block was pushed 10" in only_problem(demonstrator.record(task_scene(0), push))
+    assert "green block was pushed 10" in only_problem(demonstrator.record(task_scene(0), push))
 
 
 def test_an_object_that_was_let_go_too_high(demonstrator):
@@ -178,7 +178,7 @@ def test_an_object_that_fell(demonstrator):
         demonstrator.place(z, let_go_z=0.08)
         demonstrator.leave()
 
-    assert "the red block fell" in check(demonstrator.record(task_scene(0), fall)).problems
+    assert "the green block fell" in check(demonstrator.record(task_scene(0), fall)).problems
 
 
 def test_a_second_grasp(demonstrator):

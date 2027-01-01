@@ -14,7 +14,8 @@ from test_vla_runner import has_published_model
 from open_robolab import train_vla
 from open_robolab.playback import PlaybackError
 from open_robolab.prepare_training import SMALLEST_OPENING_SPREAD, SMALLEST_SPREAD, widen_spreads
-from open_robolab.train_vla import CAMERAS, lerobot_arguments, main, newest_model, read_copy
+from open_robolab.settings import load_settings
+from open_robolab.train_vla import CAMERAS, RECORD, check_arm, lerobot_arguments, main, newest_model, read_copy
 
 HAS_ALL = all(importlib.util.find_spec(name) for name in ("lerobot", "accelerate", "transformers", "num2words"))
 needs_training = pytest.mark.skipif(not HAS_ALL, reason="LeRobot's parts for training aren't installed")
@@ -53,6 +54,20 @@ def test_the_newest_model_is_found_by_its_number(tmp_path):
         (tmp_path / "checkpoints" / step / "pretrained_model").mkdir(parents=True)
     (tmp_path / "checkpoints/015000").mkdir()  # stopped while saving
     assert newest_model(tmp_path).parent.name == "010000"
+
+
+def test_a_model_of_another_arm_is_refused(tmp_path):
+    model, settings = tmp_path / "checkpoints/020000/pretrained_model", load_settings()
+    model.mkdir(parents=True)
+    check_arm(model, settings)  # nothing is known about it
+    check_arm("someone/some-model", settings)
+    for arm, fits in ((settings.arm["name"], True), ("another", False), (None, False)):  # None: before arms had names
+        (tmp_path / RECORD).write_text(json.dumps({"data": {"arm": arm} if arm else {}}))
+        if fits:
+            check_arm(model, settings)
+        else:
+            with pytest.raises(ValueError, match="the-first-arm"):
+                check_arm(model, settings)
 
 
 def test_tiny_spreads_are_widened(tmp_path):
@@ -101,7 +116,7 @@ def test_the_command_starts_and_resumes(tmp_path, copy, monkeypatch, capsys):
     arguments, _, record, penalty = started[0]
     assert penalty == record["jerk_penalty"] == train_vla.JERK_PENALTY
     assert "--steps=40" in arguments and record["lerobot_train"] == arguments
-    assert record["data"] == {"made_from": "tasks", "sessions": [0, 2], "rows": 600}
+    assert record["data"] == {"made_from": "tasks", "sessions": [0, 2], "rows": 600, "arm": "placeholder"}
     shown = {"whole_tasks": 2, "corrections": 1}  # from `demonstrations`, for the labels of the comparison
     assert read_copy(make_folder(tmp_path / "smooth-training", {"made_from": "smooth", "sessions": [0], "automatic": shown}
                                  ))["automatic"] == shown

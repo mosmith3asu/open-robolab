@@ -56,7 +56,7 @@ Positions use the arm's base frame, as in the [desk layout](desk-layout.md#posit
 | Emergency stop | −100 to −20 | −420 to −340 | 80 × 80 × 100 | 44 |
 | Power box, **under** the desktop | −20 to 110 | 125 to 445 | 130 × 320 × 70 | Under the desk |
 | USB-to-CAN adapter, **under** the desktop | 120 to 200 | 125 to 165 | 80 × 40 × 30, estimate | Under the desk |
-| Arm clamps, two | −130 to −60 | 30 to 55 and −55 to −30 | 70 × 25, 35 above the desk | **11** |
+| Arm clamps, two | −130 to −60 | 30 to 55 and −55 to −30 | 70 × 25, 35 above the desk | **1** |
 | Leader arm clamp | −145 to −75 | −622 to −598 | 70 × 25, 30 above the desk | 260 |
 | Lamp foot | 450 to 500 | −450 to −400 | 50 × 50 × 100 | 73 |
 | Lamp pole | 475 to 500 | −435 to −410 | 25 × 25, up to 750 above the desk | 95 |
@@ -106,7 +106,7 @@ The stop button has to cut 24 V to the [whole arm](connector-requirements.md#ele
 - **One clamp can carry most of the load.** When the arm turns sideways, the far clamp does most of the work. The [desk layout](desk-layout.md#clamping-the-base) gives 72 and 222 N for both clamps together, with the arm pointing straight ahead.
 - **A [3-inch C-clamp][clamp] is listed at 740 lb,** about 3,290 N, so the printed base plate gives way first. Put a metal washer or plate under the clamp.
 - **The desk needs** a top up to about 65 mm thick and 40 mm of free underside along the front edge.
-- **Keep the clamps close to the middle.** The gripper can fold back to within 11 mm of them at the far ends of its [working limits](desk-layout.md#working-limits). The software should treat them as part of the base.
+- **Keep the clamps close to the middle.** The gripper can fold back to within about 1 mm of them at the far ends of its [working limits](desk-layout.md#working-limits). The software treats them as [obstacles](collision-check.md) and stays 5 mm away.
 - **The leader arm needs one clamp,** and a 40 mm lip from its base to the front edge.
 
 ## Light
@@ -127,7 +127,7 @@ It passed on 2026-12-25 on Linux. It tests that items don't overlap, stay clear 
 
 What it leaves out:
 
-- **Arm and leader arm shapes are estimates,** the same ones as in the [desk layout](desk-layout.md#how-it-was-checked). Cables, held objects and the wrist camera aren't included, so the arm clamps' 11 mm gap may shrink.
+- **Arm and leader arm shapes are estimates,** the same ones as in the [desk layout](desk-layout.md#how-it-was-checked). Cables, held objects and the wrist camera aren't included, so the gripper may even touch the arm clamps.
 - **Clamp forces assume a stiff base plate** and ignore the arm's weight, which helps.
 - **Light is a simple calculation** that treats the lamp as a flat disc and assumes the shade passes 80% of the bulb's light.
 

@@ -2,7 +2,7 @@
 
     with MotionControl(arm, settings) as motion, \\
             VlaRunner(arm, motion, settings, SimulatedCameras(arm), model="outputs/my_model") as vla:
-        vla.start("put the red block on the yellow square")
+        vla.start("put the green block on the yellow square")
         while not vla.failure:
             time.sleep(0.1)
 
@@ -35,6 +35,7 @@ from open_robolab.motion_target import JointTarget
 from open_robolab.recorder import ROWS_PER_S
 from open_robolab.robot import RobotError, make_ready
 from open_robolab.settings import Settings, SettingsError, load_settings
+from open_robolab.train_vla import check_arm
 from open_robolab.vla_model import BASE_MODEL, NUMBER_FORMATS
 
 SENDER = "vla_runner"
@@ -47,6 +48,14 @@ LONGEST_THINKING_S = 60.0
 
 class VlaError(Exception):
     """The model can't be loaded, or stopped working."""
+
+
+def check_model(model, settings) -> None:
+    """Raise VlaError if `model` was tuned on another arm than this one."""
+    try:
+        check_arm(model, settings)
+    except ValueError as error:
+        raise VlaError(str(error)) from None
 
 
 @dataclass(eq=False)
@@ -99,6 +108,7 @@ class VlaRunner:
                  device: str | None = None, number_format: str | None = None, steps: int | None = None,
                  rows_used: int = ROWS_USED, join: bool = True, thinking_s: float | None = None,
                  seed: int | None = None, wait: bool = True):
+        check_model(model, settings)
         self._motion, self._cameras = motion, cameras
         about = arm.description
         self._low = np.append(about.min_position_rad, 0.0)

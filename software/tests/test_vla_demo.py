@@ -26,7 +26,7 @@ from open_robolab.vla_demo import VlaDemo
 from open_robolab.vla_runner import VlaError, VlaRunner
 
 SETTINGS = load_settings()
-RED, BLUE = TASKS
+GREEN, BLUE = TASKS
 
 KNOWING_MODEL = """
 import json, pickle, sys, time
@@ -95,24 +95,24 @@ class KnowingRunner(VlaRunner):
 
 
 @pytest.mark.parametrize("text, task", [
-    ("put the red block on the yellow square", RED),
+    ("put the green block on the yellow square", GREEN),
     ("Put the BLUE cylinder on the yellow square.", BLUE),
-    ("please move the red block onto the yellow square", RED),
+    ("please move the green block onto the yellow square", GREEN),
     ("put the blue cylindr on teh yelow square", None),  # "teh" is too short to guess
     ("put the blue cylindr on the yelow sqare", BLUE),
     ("blue cylinder, yellow square", BLUE),
-    ("don't put the red block on the yellow square", None),
-    ("put the red block next to the yellow square", None),
-    ("take the red block off the yellow square", None),
-    ("put the red block on the green square", None),
+    ("don't put the green block on the yellow square", None),
+    ("put the green block next to the yellow square", None),
+    ("take the green block off the yellow square", None),
+    ("put the green block on the red square", None),
     ("put the black block on the yellow square", None),
     ("put the red cylinder on the yellow square", None),
-    ("put the yellow square on the red block", None),
+    ("put the yellow square on the green block", None),
     ("put it on the yellow square", None),
     ("put the object on the yellow square", None),
-    ("move the red block", None),
+    ("move the green block", None),
     ("put the on yellow square", None),
-    ("put the red block on the yellow square and the blue cylinder too", None),
+    ("put the green block on the yellow square and the blue cylinder too", None),
     ("?!", None),
 ])
 def test_a_text_becomes_an_exact_command_or_is_refused(text, task):
@@ -120,7 +120,7 @@ def test_a_text_becomes_an_exact_command_or_is_refused(text, task):
     assert meant is task
     assert bool(why_not) == (task is None)
     if task is None:
-        assert RED.command in why_not and BLUE.command in why_not
+        assert GREEN.command in why_not and BLUE.command in why_not
 
 
 # The window
@@ -138,19 +138,19 @@ def press(name):
 
 def test_typing_in_the_window():
     with CommandInput([task.command for task in TASKS]) as window:
-        type_in("put the rex")
+        type_in("put the grx")
         press("backspace")
-        assert window.read() == "" and window.text == "put the re"
-        type_in("d")
+        assert window.read() == "" and window.text == "put the gr"
+        type_in("een")
         press("return")
-        assert window.read() == "put the red" and window.text == ""
+        assert window.read() == "put the green" and window.text == ""
         press("return")  # nothing typed
         assert window.read() == ""
         press("down")
         press("down")
         press("down")
         window.read()
-        assert window.text == RED.command
+        assert window.text == GREEN.command
         press("up")
         press("return")
         assert window.read() == BLUE.command
@@ -234,13 +234,13 @@ def test_the_arm_follows_typed_commands_one_scene_after_another():
         session.enter("Move the blue cylindr onto the yellow square!")  # while the model still loads
         session.step()
         session.until("Done after")
-        assert session.off_the_square_m(BLUE) < 0.03 and session.off_the_square_m(RED) > 0.08
+        assert session.off_the_square_m(BLUE) < 0.03 and session.off_the_square_m(GREEN) > 0.08
         assert session.demo.scene.number == 1000 and session.vla.task == ""
-        session.enter(RED.command)
+        session.enter(GREEN.command)
         session.until("Scene 1001")
         assert session.off_the_square_m(BLUE) > 0.08  # everything is back
         session.until("Done after")
-        assert session.off_the_square_m(RED) < 0.03 and session.off_the_square_m(BLUE) > 0.08
+        assert session.off_the_square_m(GREEN) < 0.03 and session.off_the_square_m(BLUE) > 0.08
 
 
 def test_other_texts_and_stopping():
@@ -249,11 +249,11 @@ def test_other_texts_and_stopping():
         session.enter("dance")
         session.until("don't know")
         assert not session.steps.doing and not session.vla.task
-        session.enter(RED.command)
+        session.enter(GREEN.command)
         session.until("Scene 1000")
         session.enter("dance")
         session.until("goes on with")
-        assert session.steps.doing and session.vla.task == RED.command
+        assert session.steps.doing and session.vla.task == GREEN.command
         press("escape")
         session.until("Stopped")
         session.wait(0.5)
@@ -268,20 +268,20 @@ def test_other_texts_and_stopping():
 def test_a_blocked_arm_needs_a_new_command_and_a_fault_a_person():
     with Session() as session:
         session.until("Ready")
-        session.enter(RED.command)
+        session.enter(GREEN.command)
         session.until("Scene 1000")
         session.wait(0.3)
         session.demo.motion.stop("J6 is blocked or overloaded")
         session.until("Not done")
         session.step()
         assert "J6 is blocked or overloaded. Type a command to start over" in session.shown()
-        session.enter(RED.command)
+        session.enter(GREEN.command)
         session.until("Scene 1000")
         session.wait(1.0)
         assert session.steps.doing and session.vla.answers and "Stopped" not in session.shown()
         session.demo.arm.simulate_fault("emergency stop pressed")
         session.until("Not done")
-        session.enter(RED.command)
+        session.enter(GREEN.command)
         session.wait(0.5)
         assert not session.steps.doing
         assert "emergency stop pressed. Close this window, look at the arm" in session.shown()
@@ -290,8 +290,8 @@ def test_a_blocked_arm_needs_a_new_command_and_a_fault_a_person():
 def test_it_gives_up(monkeypatch):
     monkeypatch.setattr(vla_demo, "MOST_ANSWERS", 2)
     with Session() as session:
-        session.enter(RED.command)
-        session.until("Gave up after 2 answers of the model: the red block isn't on the yellow square")
+        session.enter(GREEN.command)
+        session.until("Gave up after 2 answers of the model: the green block isn't on the yellow square")
         assert not session.vla.task
 
 
@@ -303,7 +303,7 @@ def test_a_model_that_does_not_load_ends_the_demo():
 
 def test_the_window_can_be_closed_while_the_model_loads():
     with Session("slow") as session:
-        session.enter(RED.command)
+        session.enter(GREEN.command)
         session.wait(0.3)
         assert "Loading the model. Then" in session.shown()
         pygame.event.post(pygame.event.Event(pygame.QUIT))
@@ -320,11 +320,11 @@ def test_the_command(monkeypatch, tmp_path, capsys):
     for steps in ("005000", "020000"):
         (tmp_path / "outputs/vla/checkpoints" / steps / "pretrained_model").mkdir(parents=True)
     monkeypatch.setattr(vla_demo, "VlaRunner", KnowingRunner)
-    assert vla_demo.main([RED.command, "--no-browser", "--seconds", "3"]) == 0
+    assert vla_demo.main([GREEN.command, "--no-browser", "--seconds", "3"]) == 0
     printed = capsys.readouterr().out
-    assert "020000" in printed and f'Scene 1000: "{RED.command}"' in printed
+    assert "020000" in printed and f'Scene 1000: "{GREEN.command}"' in printed
     (tmp_path / "outputs/vla-steady/checkpoints/010000/pretrained_model").mkdir(parents=True)
-    assert vla_demo.main([RED.command, "--no-browser", "--seconds", "1"]) == 0
+    assert vla_demo.main([GREEN.command, "--no-browser", "--seconds", "1"]) == 0
     assert "vla-steady" in capsys.readouterr().out  # the steadier model goes first
 
 
@@ -340,7 +340,7 @@ def test_a_published_model_is_downloaded_only_when_there_is_none_here(monkeypatc
         return str(tmp_path / "from-the-hub")
 
     monkeypatch.setattr(hub, "snapshot_download", fake)
-    short = [RED.command, "--no-browser", "--seconds", "0.5"]
+    short = [GREEN.command, "--no-browser", "--seconds", "0.5"]
     assert vla_demo.main(short) == 0
     assert asked == [("someone/some-model", "abc123")] and "from-the-hub" in capsys.readouterr().out
     (tmp_path / "outputs/vla/checkpoints/000002/pretrained_model").mkdir(parents=True)

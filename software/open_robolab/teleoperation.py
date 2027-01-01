@@ -15,7 +15,7 @@ from open_robolab.tasks import FIRST_TEST_SCENE
 
 RECORD_TO = "recordings/teleoperation"
 RECORD_TASKS_TO = "recordings/vla-tasks"
-TASK = "pick up the red block and put it down somewhere else"
+TASK = "pick up the green block and put it down somewhere else"
 
 
 def steer(demo: Launcher) -> None:

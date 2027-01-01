@@ -33,6 +33,7 @@ CAMERAS = {"observation.images.scene": "observation.images.camera1",  # ours, an
            "observation.images.wrist": "observation.images.camera2"}
 JOINTS = 6  # the first numbers of an action. The finger opening follows
 JERK_PENALTY = 0.01  # weight of `penalize_jerk`. Small, so that following the demonstrations stays more important
+FIRST_ARM = "placeholder"  # of recordings from before the arm had a name
 RECORD, LOG = "training.json", "training.log"  # in the folder of the run
 
 
@@ -58,6 +59,22 @@ def newest_model(run) -> Path | None:
     """The folder of the model that was saved last in this run, for vla_runner's --model."""
     saved = [path / "pretrained_model" for path in Path(run).glob("checkpoints/*") if path.name.isdigit()]
     return max((path for path in saved if path.is_dir()), key=lambda path: int(path.parent.name), default=None)
+
+
+def check_arm(model, settings) -> None:
+    """Raise ValueError if `model` was tuned here on recordings of another arm.
+
+    The pictures and objects are different then, so it would do badly, and a test of it would be misleading. Nothing is
+    known about a model without the notes that the training saves, such as a downloaded one.
+    """
+    try:
+        data = json.loads((Path(model).resolve().parents[2] / RECORD).read_text(encoding="utf-8"))["data"]
+    except (OSError, ValueError, IndexError, KeyError):
+        return
+    tuned_on, ours = data.get("arm", FIRST_ARM), settings.arm["name"]
+    if tuned_on != ours:
+        raise ValueError(f"{model} was tuned on the {tuned_on} arm, and this is the {ours} arm. Use a model that was "
+                         "tuned on this one, or the version of the code with that arm: docs/redraw.md#the-first-arm")
 
 
 def lerobot_arguments(folder, run, steps, batch, save_every, device) -> list[str]:
@@ -225,7 +242,8 @@ def main(arguments=None):
             "about": "What Open RoboLab's train_vla started. To repeat it, see docs/vla-training.md",
             "started": time.strftime("%Y-%m-%d %H:%M:%S"),
             "data": {"made_from": notes["made_from"], "sessions": notes["sessions"], "rows": info["total_frames"],
-                     **({"automatic": notes["automatic"]} if "automatic" in notes else {})},
+                     "arm": notes.get("settings", {}).get("arm", {}).get("name", FIRST_ARM),
+                     **{key: notes[key] for key in ("automatic", "redrawn_from") if key in notes}},
             "lerobot_train": settings,
             "jerk_penalty": jerk_penalty,
             "versions": {"python": platform.python_version(),

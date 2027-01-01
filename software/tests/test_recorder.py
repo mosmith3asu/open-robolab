@@ -319,7 +319,7 @@ def test_a_dataset_with_pictures(tmp_path):
     folder = tmp_path / "blocks"
     recorded = []
     drive = Drive()
-    for tasks in (("pick up the red block", "push it"), ("pick up the red block",)):  # the second run adds to it
+    for tasks in (("pick up the green block", "push it"), ("pick up the green block",)):  # the second run adds to it
         with Recorder(folder, drive.motion, SETTINGS, Pictures()) as recorder:
             for task in tasks:
                 recorder.begin(task)
@@ -330,14 +330,14 @@ def test_a_dataset_with_pictures(tmp_path):
 
     dataset = LeRobotDataset("local/blocks", root=folder)
     assert dataset.num_episodes == 3 and dataset.fps == ROWS_PER_S
-    assert [dataset.meta.episodes[k]["tasks"] for k in range(3)] == [["pick up the red block"], ["push it"],
-                                                                     ["pick up the red block"]]
+    assert [dataset.meta.episodes[k]["tasks"] for k in range(3)] == [["pick up the green block"], ["push it"],
+                                                                     ["pick up the green block"]]
     kinds = {name: feature.type for name, feature in dataset_to_policy_features(dataset.meta.features).items()}
     assert kinds == {"observation.state": FeatureType.STATE, "action": FeatureType.ACTION,
                      "observation.images.left": FeatureType.VISUAL,
                      "observation.images.right": FeatureType.VISUAL}
     first = dataset[0]
-    assert first["task"] == "pick up the red block"
+    assert first["task"] == "pick up the green block"
     np.testing.assert_allclose(first["observation.state"][:6], recorded[0], atol=1e-6)
     # Every picture belongs to its row: the left one gets brighter by 5 per row
     rows = [dataset[row] for row in range(dataset.meta.episodes[0]["length"])]
@@ -373,7 +373,7 @@ def test_a_recorded_pick_up_works_again(tmp_path):
         pytest.skip("this computer can't draw pictures")
 
     def block():
-        return arm.object_poses()["red_block"][0]
+        return arm.object_poses()["green_block"][0]
 
     def go(position_m, opening_m):
         motion.send(GripperPose(time.perf_counter(), "test", position_m, TOOL_DOWN, opening_m, once=True))
@@ -387,7 +387,7 @@ def test_a_recorded_pick_up_works_again(tmp_path):
         with MotionControl(arm, SETTINGS) as motion:
             with Recorder(tmp_path / "s", motion, SETTINGS, SimulatedCameras(arm, size_px=96)) as recorder:
                 motion.reset(arm.reset_scene)
-                recorder.begin("pick up the red block")
+                recorder.begin("pick up the green block")
                 go((0.22, 0.10, 0.10), 0.08)
                 go((0.22, 0.10, 0.02), 0.08)
                 go((0.22, 0.10, 0.021), 0.0)

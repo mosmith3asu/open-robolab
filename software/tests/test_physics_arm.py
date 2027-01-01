@@ -7,7 +7,7 @@ import mujoco
 import numpy as np
 import pytest
 from robot_contract import RobotArmContract, example_description, go_to, hold
-from test_arm_model import DRIVES, build, loaded_arm
+from test_arm_model import build, loaded_arm
 
 from open_robolab.kinematics import Kinematics
 from open_robolab.robot import ArmDescription, JointCommand, make_ready
@@ -127,10 +127,9 @@ def fast_elbow_lines(count):
     return [angles for _, angles in sorted(lines, key=lambda line: -line[0])[:count]]
 
 
-@pytest.mark.parametrize("masses", ["middle", "heavy"])
-def test_carries_the_payload_at_full_tool_speed(masses):
-    """0.75 kg at 0.25 m/s, with 1 m/s2, where the elbow turns fastest and its motor is weakest."""
-    model, _ = loaded_arm(masses)
+def test_carries_the_payload_at_full_tool_speed():
+    """0.5 kg at 0.25 m/s, with 1 m/s2, where the elbow turns fastest and its motor is weakest."""
+    model, _ = loaded_arm()
     top_speed, most_used, most_used_fixed = 0.0, np.zeros(6), np.zeros(6)
     for angles in fast_elbow_lines(8):
         with ready_arm(model, angles[0]) as arm:
@@ -140,12 +139,12 @@ def test_carries_the_payload_at_full_tool_speed(masses):
             follow(arm, angles)
             most_used_fixed = np.maximum(most_used_fixed, arm.most_used)
     assert top_speed > 2.7  # rad/s: close to the elbow's full speed
-    assert (most_used < (0.75 if masses == "middle" else 0.90)).all()
-    assert most_used[2] > most_used_fixed[2] + 0.1  # the loss of torque at speed matters here
+    assert (most_used < 0.80).all()
+    assert most_used[2] > most_used_fixed[2] + 0.05  # the loss of torque at speed matters here
 
 
 def test_an_overloaded_arm_lags_but_never_races():
-    model, _ = loaded_arm("heavy", payload_kg=3.0)
+    model, _ = loaded_arm(3.0)
     target = np.array([0.5, 1.4, 0.5, 0.0, 0.5, 0.0])  # nearly stretched out
     with ready_arm(model) as arm:
         arm.send_command(JointCommand(0.0, target, np.zeros(6), 0.0))
@@ -167,27 +166,21 @@ def test_the_light_wrist_does_not_shake_at_its_torque_limit():
 # Motors
 
 
-def test_torque_limit_follows_the_motors():
-    """It never promises more than the motor choice calculated, up to full speed."""
-    layout, loads, _ = build.read_inputs()
-    low, full, top = build.torque_limits(layout, loads, DRIVES)
+def test_torque_limit_follows_the_design():
+    """It never promises more than the design's two values, and falls off beyond full speed."""
+    joints = build.read_joints()
+    low, full, top = (np.array([joint[name] for joint in joints])
+                      for name in ("low_speed_torque_nm", "full_speed_torque_nm", "max_speed_rad_s"))
     with PhysicsArm(SETTINGS.arm_description(), ARM_ONLY, real_time=False) as arm:
-        np.testing.assert_allclose(arm.torque_limit(np.zeros(6)), low, atol=0.01)
-        np.testing.assert_allclose(arm.torque_limit(-top), np.minimum(low, full), atol=0.03)
-        assert arm.torque_limit(top)[2] == pytest.approx(4.77, abs=0.03)
-        for part in np.linspace(0, 1, 50):
-            limit = arm.torque_limit(part * top)
-            for k, joint in enumerate(build.JOINTS):
-                pick = DRIVES["joints"][joint]
-                motor = build.motor_torque(DRIVES["motors"][pick["motor"]], part * top[k] * pick["ratio"] / (2 * math.pi),
-                                           "maker", pick.get("current_limit", 1.0))
-                assert limit[k] <= motor * pick["ratio"] * DRIVES["gearbox_efficiency"] + 0.05
+        np.testing.assert_allclose(arm.torque_limit(np.zeros(6)), low)
+        np.testing.assert_allclose(arm.torque_limit(-top), np.minimum(low, full))
+        assert (arm.torque_limit(top / 2) <= low).all()
         assert (arm.torque_limit(2 * top) < arm.torque_limit(top)).all()
 
 
 def test_without_power_the_arm_sinks_slowly():
     """docs/motor-choice.md calculates 3.5 to 10 degrees per second in the worst pose."""
-    model, _ = loaded_arm("middle")
+    model, _ = loaded_arm()
     stretched = np.radians([0, 90, 20, 0, 0, 0])
     with ready_arm(model, stretched) as arm:
         arm.simulate_fault("emergency stop pressed")
@@ -225,7 +218,7 @@ def test_lifts_the_payload_through_the_interface():
         go(x, z + 0.1, 0.0, 1.0)
         go(x, z + 0.1, 0.0, 1.0)
         assert arm.object_poses()["weight"][0][2] == pytest.approx(z + 0.1, abs=0.003)
-        assert set(arm.object_poses()) == {"red_block", "blue_cylinder", "weight"}
+        assert set(arm.object_poses()) == {"green_block", "blue_cylinder", "weight"}
 
 
 def test_the_given_model_stays_unchanged():

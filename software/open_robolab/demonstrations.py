@@ -265,6 +265,8 @@ def main(arguments=None):
                         help="how many corrections near the grasp (default: %(default)s)")
     parser.add_argument("--wide-corrections", type=int, default=WIDE_SHOWN,
                         help="how many corrections from farther away, in the scenes after those (default: %(default)s)")
+    parser.add_argument("--training", action="store_true",
+                        help="then make the training data from them, as prepare_training does")
     parser.add_argument("--settings", help="your settings file, if you have one")
     options = parser.parse_args(arguments)
     numbers = options.tasks, options.corrections, options.wide_corrections
@@ -281,8 +283,12 @@ def main(arguments=None):
     except KeyboardInterrupt:
         return "\nStopped. Start it again to go on from here"
     print(f"\nDone. The folder has {shown['whole_tasks']} whole tasks, {shown['corrections']} corrections and "
-          f"{shown['wide_corrections']} wide ones. {len(problems)} scenes were left out. Next, make the training data:\n"
-          f'  python -m open_robolab.prepare_training "{options.folder}"')
+          f"{shown['wide_corrections']} wide ones. {len(problems)} scenes were left out.")
+    if options.training:
+        from open_robolab import prepare_training
+
+        return prepare_training.main([options.folder])
+    print(f'Next, make the training data:\n  python -m open_robolab.prepare_training "{options.folder}"')
     return 0
 
 

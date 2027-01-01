@@ -27,7 +27,7 @@ include = ["open_robolab*"]
 
 [tool.setuptools.package-data]
 "open_robolab" = ["*.json"]
-"open_robolab.sim" = ["*.xml"]
+"open_robolab.sim" = ["*.xml", "meshes/*.stl"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

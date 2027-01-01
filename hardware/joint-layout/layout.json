@@ -17,7 +17,7 @@
     {"name": "J2", "motion": "shoulder pitch", "axis": "y", "min_rad": -1.920, "max_rad": 1.920},
     {"name": "J3", "motion": "elbow pitch",    "axis": "y", "min_rad": -2.356, "max_rad": 2.356},
     {"name": "J4", "motion": "forearm roll",   "axis": "z", "min_rad": -2.967, "max_rad": 2.967},
-    {"name": "J5", "motion": "wrist pitch",    "axis": "y", "min_rad": -1.920, "max_rad": 1.920},
+    {"name": "J5", "motion": "wrist pitch",    "axis": "y", "min_rad": -1.745, "max_rad": 1.745},
     {"name": "J6", "motion": "tool roll",      "axis": "z", "min_rad": -3.142, "max_rad": 3.142}
   ],
   "clearance_estimates_m": {

@@ -22,7 +22,7 @@ FIRST_TEST_SCENE = 1000  # never record these, so that they show what a model do
 # A 3 inch sticky note. Its middle is the middle of the task area
 SQUARE_CENTER_M, SQUARE_SIDE_M = (0.220, 0.0), 0.076
 
-HEIGHTS_M = {"red_block": 0.040, "blue_cylinder": 0.060}  # as in the MuJoCo file
+HEIGHTS_M = {"green_block": 0.040, "blue_cylinder": 0.060}  # as in the MuJoCo file
 # Where the middle of an object may start, on either side of the square, and how far it may be turned.
 # Inside the task area, and far enough from the square for the open fingers to fit between
 START_X_M, START_Y_M, START_TURN_RAD = (0.180, 0.260), (0.090, 0.120), 0.17
@@ -39,7 +39,7 @@ class Task:
 
 
 TASKS = (
-    Task("put the red block on the yellow square", "red_block"),
+    Task("put the green block on the yellow square", "green_block"),
     Task("put the blue cylinder on the yellow square", "blue_cylinder"),
 )
 
@@ -78,7 +78,7 @@ def understand(text: str) -> tuple[Task | None, str]:
     place_at = [at for at, word in enumerate(words) if word in place]
     if not place_at:
         return None, f"Say where to put it. {can}"
-    if place_at[0] < object_at:  # "put the yellow square on the red block"
+    if place_at[0] < object_at:  # "put the yellow square on the green block"
         return None, can
     return meant[0], ""
 
@@ -121,7 +121,7 @@ class TaskScene:
 
 
 def task_scene(number: int) -> TaskScene:
-    """Scene `number`, from 0. Any four in a row have both commands, each with the red block left and right."""
+    """Scene `number`, from 0. Any four in a row have both commands, each with the green block left and right."""
     if number < 0:
         raise ValueError("scene numbers start at 0")
     shares = iter(_spread(number, 3 * len(HEIGHTS_M)))
@@ -131,7 +131,7 @@ def task_scene(number: int) -> TaskScene:
         return round(low + (high - low) * next(shares), 4)  # rounded, to be the same on every computer
 
     places = {name: (between(*START_X_M), side * between(*START_Y_M), between(-START_TURN_RAD, START_TURN_RAD))
-              for name, side in (("red_block", red_side), ("blue_cylinder", -red_side))}
+              for name, side in (("green_block", red_side), ("blue_cylinder", -red_side))}
     return TaskScene(number, TASKS[number % len(TASKS)], places)
 
 

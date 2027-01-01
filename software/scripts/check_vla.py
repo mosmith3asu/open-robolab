@@ -157,7 +157,7 @@ def scene_pictures(folder):
             return list(saved["pictures"]), saved["state"], str(saved["command"]), float(saved["drawing_s"]), report
     print("Drawing the scene failed. Using random pictures, which take the model as long.", flush=True)
     pictures = [np.random.default_rng(k).integers(0, 256, (512, 512, 3), "uint8") for k in range(2)]
-    return pictures, np.zeros(7, "float32"), "put the red block on the yellow square", None, report
+    return pictures, np.zeros(7, "float32"), "put the green block on the yellow square", None, report
 
 
 class Model:

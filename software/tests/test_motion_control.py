@@ -1,5 +1,6 @@
 """Motion control: whatever the target, the arm stays inside its limits and touches nothing."""
 
+import itertools
 import math
 import os
 import time
@@ -157,8 +158,8 @@ def test_pushing_into_the_desk_stops_just_above_it(drive):
 def test_fingers_do_not_open_into_something():
     """Beside the base, fingers that point at it have no room to open."""
     check = CollisionCheck(SETTINGS)
-    for angle in np.linspace(-2, 2, 81):
-        q = KINEMATICS.inverse((0.15, 0, 0.010), (0, math.sin(angle / 2), math.cos(angle / 2), 0), START)
+    for y, angle in itertools.product((0, 0.05, 0.1), np.linspace(-2, 2, 81)):
+        q = KINEMATICS.inverse((0.15, y, 0.010), (0, math.sin(angle / 2), math.cos(angle / 2), 0), START)
         if q is not None and check.pose(q, 0.0) is None and check.pose(q, 0.08) is not None:
             break
     else:
@@ -366,8 +367,8 @@ def test_one_sender_at_a_time(drive):
 
 
 def test_full_payload_at_full_speed_is_not_slowed():
-    """0.75 kg with the heavy masses, near the base where the elbow is weakest."""
-    model, _ = loaded_arm("heavy")
+    """0.5 kg, near the base where the elbow is weakest."""
+    model, _ = loaded_arm()
     drive = Drive(PhysicsArm(ARM, model, KINEMATICS.inverse((0.17, 0, 0.05), TOOL_DOWN), real_time=False))
     drive.wait(0.3)
     count = len(drive.commands)

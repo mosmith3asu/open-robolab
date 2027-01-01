@@ -55,6 +55,12 @@ def rotate(quaternion, vector):
     return result
 
 
+def test_shows_the_designed_arm_and_not_its_simple_shapes():
+    with Viewer(ReadOnlyArm(), SETTINGS, port=0) as viewer:
+        names = {shape.name.split("/")[-1] for shape in viewer._arm_shapes}
+    assert {"look_forearm", "look_upper-arm"} <= names and "forearm" not in names
+
+
 def test_shows_the_arm_where_the_kinematics_puts_it():
     kinematics = Kinematics(SETTINGS.arm)
     arm = ReadOnlyArm()
@@ -112,12 +118,12 @@ def test_shows_only_the_objects_it_is_given():
     arm = ReadOnlyArm()
     objects = {}
     with Viewer(arm, SETTINGS, get_objects=lambda: dict(objects)) as viewer:
-        block = viewer._objects["red_block"]
+        block = viewer._objects["green_block"]
         wait_for_new_picture(arm)
         assert not any(frame.visible for frame in viewer._objects.values())
 
         _, data = load_scene()
-        objects["red_block"] = data.body("red_block").xpos, data.body("red_block").xquat
+        objects["green_block"] = data.body("green_block").xpos, data.body("green_block").xquat
         wait_for(lambda: block.visible)
         assert block.position == pytest.approx([0.22, 0.1, 0.02])
         assert not viewer._objects["weight"].visible
@@ -144,7 +150,7 @@ def test_two_viewers_get_their_own_address():
 def test_the_example_stays_clear_and_inside_the_limits():
     description = SETTINGS.arm_description()
     model, data = load_scene()
-    objects = {model.body(name).id for name in ("red_block", "blue_cylinder", "weight")}
+    objects = {model.body(name).id for name in ("green_block", "blue_cylinder", "weight")}
     assert np.all(EXAMPLE_REACH_RAD * EXAMPLE_PACE_RAD_S < description.max_velocity_rad_s)
     for time_s in np.arange(0, 300, 0.1):
         q = example_target_rad(description, time_s)

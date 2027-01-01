@@ -16,7 +16,7 @@
   "may_overhang": ["arm clamp, left", "arm clamp, right", "leader clamp", "lamp head", "monitor stand", "monitor"],
   "replaces": {"emergency stop": "emergency stop", "electronics": "power box", "screen": "monitor stand"},
   "clearance_m": 0.030,
-  "close_items": {"arm clamp, left": 0.010, "arm clamp, right": 0.010},
+  "close_items": {"arm clamp, left": 0.0, "arm clamp, right": 0.0},
   "clamp": {
     "tip_front_m": 0.100,
     "tip_side_m": 0.100,

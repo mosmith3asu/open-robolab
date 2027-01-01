@@ -2,7 +2,7 @@
 
     with MotionControl(arm, settings) as motion, \\
             Recorder("recordings/blocks", motion, settings, SimulatedCameras(arm)) as recorder:
-        recorder.begin("pick up the red block")
+        recorder.begin("pick up the green block")
         ...                                      # steer the arm
         recorder.keep()                          # or recorder.drop()
 
@@ -95,7 +95,7 @@ class Recorder:
     # For demos and the launcher
 
     def begin(self, task: str) -> None:
-        """Start a session. `task` says in words what is being done, such as "pick up the red block".
+        """Start a session. `task` says in words what is being done, such as "pick up the green block".
 
         To be able to replay it with objects, reset the scene first.
         """

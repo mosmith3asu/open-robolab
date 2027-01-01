@@ -1,6 +1,6 @@
 """Lift an object off the simulated desk with a fixed sequence of moves.
 
-    python software/scripts/lift_object.py               # the red block
+    python software/scripts/lift_object.py               # the green block
     python software/scripts/lift_object.py weight        # the full 0.75 kg payload
     python software/scripts/lift_object.py --view        # watch it
 
@@ -25,7 +25,7 @@ sys.path.insert(0, str(REPO / "software"))
 from open_robolab.kinematics import Kinematics, load_layout  # noqa: E402
 from open_robolab.sim.scene import load_scene  # noqa: E402
 
-OBJECTS = ("red_block", "blue_cylinder", "weight")
+OBJECTS = ("green_block", "blue_cylinder", "weight")
 COMMAND_PERIOD_S = 0.005
 TOP_SPEED_M_S = 0.25     # of the grasp point, from docs/spec.md
 APPROACH_HEIGHT_M = 0.120  # grasp point above the desk while moving over the objects

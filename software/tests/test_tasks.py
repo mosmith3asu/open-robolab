@@ -88,7 +88,7 @@ class Placer:
 
 def test_a_number_always_gives_the_same_scene():
     # Written down once, so that a change of the code can't silently change the scenes
-    assert task_scene(0).places == {"red_block": (0.22, 0.105, 0.0), "blue_cylinder": (0.22, -0.105, 0.0)}
+    assert task_scene(0).places == {"green_block": (0.22, 0.105, 0.0), "blue_cylinder": (0.22, -0.105, 0.0)}
     assert task_scene(7) == task_scene(7)
     assert task_scene(7) != task_scene(8)
     with pytest.raises(ValueError):
@@ -97,7 +97,7 @@ def test_a_number_always_gives_the_same_scene():
 
 def test_scenes_cover_the_task_evenly():
     scenes = [task_scene(number) for number in range(48)]
-    kinds = [(scene.command, scene.places["red_block"][1] > 0) for scene in scenes]
+    kinds = [(scene.command, scene.places["green_block"][1] > 0) for scene in scenes]
     for first in range(45):
         assert len(set(kinds[first:first + 4])) == 4
     assert {scene.command for scene in scenes} == {task.command for task in TASKS}
@@ -121,7 +121,7 @@ def test_objects_start_inside_the_task_area_and_at_rest(first):
             for name in HEIGHTS_M:
                 geom = arm.model.geom(name)
                 turn = data.geom(name).xmat.reshape(3, 3)
-                reach = (abs(turn) @ geom.size)[:2] if name == "red_block" else geom.size[:1]
+                reach = (abs(turn) @ geom.size)[:2] if name == "green_block" else geom.size[:1]
                 assert (data.body(name).xpos[:2] - reach > low).all() and (data.body(name).xpos[:2] + reach < high).all()
             for _ in range(20):
                 arm.next_state()
@@ -171,7 +171,7 @@ def test_what_counts_as_done():
     flat, other = (1, 0, 0, 0), scene.poses()["blue_cylinder"]
 
     def missing(position=(x, y, 0.02), quaternion=flat, blue=other, opening_m=0.08):
-        return scene.missing({"red_block": (position, quaternion), "blue_cylinder": blue}, opening_m)
+        return scene.missing({"green_block": (position, quaternion), "blue_cylinder": blue}, opening_m)
 
     assert missing() == ""
     assert missing((x + 0.037, y - 0.037, 0.02)) == ""
@@ -231,8 +231,8 @@ def test_everything_that_matters_is_in_the_pictures():
             "scene": (512, 512, 3), "wrist": (512, 512, 3)}
         red, green, blue = pictures["scene"].astype(int).transpose(2, 0, 1)
         arm = np.zeros((512, 512), bool)
-        arm[:220, 280:] = True  # also blue
-        for seen in ((red > 100) & (green < 80) & (blue < 80),  # the block
+        arm[:220, 280:] = True  # the arm
+        for seen in ((green > 1.5 * red) & (green > 1.5 * blue) & (green > 60),  # the block
                      (blue > 1.5 * red) & (blue > 60) & ~arm,  # the cylinder
                      (red > 200) & (green > 180) & (blue < 100)):  # the square
             assert seen.sum() > 1000
@@ -255,9 +255,9 @@ def test_recording_one_scene_after_another(tmp_path, simple_recorder):
         operator = Operator(demo, Keyboard())
         operator.press(RECORD)
         operator.press(RECORD)  # too early
-        assert demo.recorder.recording and "RECORDING scene 0: put the red block" in shown(demo)
-        assert "Not done yet: the red block isn't on the yellow square" in shown(demo) and "Not saved" in shown(demo)
-        operator.pick_and_place("red_block", *SQUARE_CENTER_M)
+        assert demo.recorder.recording and "RECORDING scene 0: put the green block" in shown(demo)
+        assert "Not done yet: the green block isn't on the yellow square" in shown(demo) and "Not saved" in shown(demo)
+        operator.pick_and_place("green_block", *SQUARE_CENTER_M)
         assert " / Done. Move the gripper up, then save" in shown(demo)
         operator.press(RECORD)
         assert not demo.recorder.recording
@@ -269,9 +269,9 @@ def test_recording_one_scene_after_another(tmp_path, simple_recorder):
         assert "Scene 1:" in shown(demo)  # the same again
     [session] = sessions(tmp_path / "s")
     assert session["task"] == TASKS[0].command
-    assert messages(tmp_path / "s")[0]["objects"] == ["red_block", "blue_cylinder"]
+    assert messages(tmp_path / "s")[0]["objects"] == ["green_block", "blue_cylinder"]
     begin, end = session["objects"][0].reshape(2, 7), session["objects"][-1].reshape(2, 7)
-    assert begin[0, :3] == pytest.approx(task_scene(0).poses()["red_block"][0], abs=0.001)
+    assert begin[0, :3] == pytest.approx(task_scene(0).poses()["green_block"][0], abs=0.001)
     assert end[0, :2] == pytest.approx(SQUARE_CENTER_M, abs=0.02)
 
 
@@ -281,7 +281,7 @@ def test_an_interrupted_recording_is_not_saved(tmp_path, simple_recorder):
         operator.press(RECORD)
         operator.hold("Move down", 0.2)
         demo.recorder._interruption = "the computer paused for 0.3 s"
-        demo.arm.place_objects({"red_block": ((*SQUARE_CENTER_M, 0.02), (1, 0, 0, 0))})
+        demo.arm.place_objects({"green_block": ((*SQUARE_CENTER_M, 0.02), (1, 0, 0, 0))})
         demo.motion.reset(demo.arm.reset_scene)
         operator.press(RECORD)
         assert "Not saved" in shown(demo) and "Not done yet: the recording ended before" in shown(demo)
@@ -293,7 +293,7 @@ def test_practice_goes_on_after_a_finished_scene():
         operator = Operator(demo, Keyboard())
         operator.press(RESET)
         assert "Scene 1000:" in shown(demo)
-        demo.arm.place_objects({"red_block": ((*SQUARE_CENTER_M, 0.02), (1, 0, 0, 0))})
+        demo.arm.place_objects({"green_block": ((*SQUARE_CENTER_M, 0.02), (1, 0, 0, 0))})
         demo.motion.reset(demo.arm.reset_scene)
         operator.press(RESET)
         assert "Scene 1001:" in shown(demo)
@@ -337,7 +337,7 @@ def test_playback_puts_the_objects_where_they_were(tmp_path, monkeypatch):
             arm.place_objects(scene.poses())
             motion.reset(arm.reset_scene)
             recorder.begin(scene.command)
-            x, y, _ = scene.places["red_block"]
+            x, y, _ = scene.places["green_block"]
             go(x, y, 0.10, 0.08)
             go(x, y, 0.02, 0.08)
             go(x, y, 0.021, 0.03)

@@ -13,6 +13,7 @@ changes. Users of the simulation don't need it. Needs only Python.
 
 import json
 import math
+import shutil
 import sys
 from pathlib import Path
 
@@ -29,9 +30,12 @@ FINGER_ARMATURE_KG = 1.0   # the servo's spinning parts, as felt at each finger.
 PAD_CONTACT_S = 0.005      # how fast a pad pushes back. MuJoCo needs at least two time steps
 FINGER_WIDTH_M, FINGER_THICKNESS_M, PAD_THICKNESS_M = 0.020, 0.010, 0.002
 PAD_LENGTH_M = 0.040
-PALM_HALF_M = (0.025, 0.032)  # across the fingers' motion, and along it
-PALM_LENGTH_M, RAIL_LENGTH_M = 0.033, 0.012
-RAIL_HALF_M = (0.014, 0.050)
+# The body as in the 3D design of the arm (hardware/gripper/meshes): round at the connector, then wide for the fingers
+PALM_HALF_M = (0.0315, 0.0315)  # across the fingers' motion, and along it
+PALM_LENGTH_M, RAIL_LENGTH_M = 0.022, 0.026
+RAIL_HALF_M = (0.0255, 0.055)
+MESHES = ("gripper-body", "tool-connector-module-side")
+WHITE, BLACK = "0.95 0.95 0.96 1", "0.11 0.12 0.13 1"  # as the arm's parts
 
 # --- Desk. Meters. ---
 DESK_THICKNESS_M = 0.040   # as desk_layout.json assumes for what hangs under it
@@ -42,11 +46,13 @@ BASE_PLATE_THICKNESS_M = 0.010  # estimate
 # the desk, color. Masses of the two light ones are estimates for printed parts.
 # Their 50 mm tops fit the tags in docs/cameras.md.
 OBJECTS = [
-    ("red_block",     "box",      (0.050, 0.050, 0.040), 0.050, (0.220, 0.100),  "0.80 0.16 0.16 1"),
+    # Green, because the arm has red rings
+    ("green_block",   "box",      (0.050, 0.050, 0.040), 0.050, (0.220, 0.100),  "0.10 0.55 0.20 1"),
     ("blue_cylinder", "cylinder", (0.050, 0.060),        0.060, (0.220, -0.100), "0.16 0.35 0.75 1"),
 ]
 OBJECT_FRICTION = 0.5
-WEIGHT_POSITION_M = (0.250, 0.0)  # a cylinder with the payload's mass and size from loads.json
+WEIGHT_POSITION_M = (0.250, 0.0)  # a cylinder with the payload's size from loads.json
+PAYLOAD_KG = 0.5  # decision D-190. The loads in loads.json are still those of the earlier arm, for 0.75 kg
 
 
 def num(value):
@@ -88,11 +94,11 @@ def camera_lines(name, lens, aim, up, indent):
     ]
 
 
-def header(model, about):
+def header(model, about, meshdir=""):
     return [
         f"<!-- Made by software/scripts/build_scene.py. Don't edit by hand. Explained in docs/simulated-scene.md.\n     {about} -->",
         f'<mujoco model="{model}">',
-        '  <compiler angle="radian" autolimits="true"/>',
+        '  <compiler angle="radian" autolimits="true"' + (f' meshdir="{meshdir}"' if meshdir else "") + "/>",
     ]
 
 
@@ -116,9 +122,15 @@ def build_gripper_xml():
     w, t, h = FINGER_WIDTH_M, FINGER_THICKNESS_M, tip - start
     finger_inertia = [finger_mass * s / 12 for s in (t * t + h * h, w * w + h * h, w * w + t * t)]
 
-    out = header("two_finger_gripper", "SI units. All sizes, forces and speeds are estimates. The gripper isn't designed yet.") + [
+    out = header("two_finger_gripper", "SI units. All sizes, forces and speeds are estimates. Only its outer shape is designed.", meshdir="meshes") + [
+        "  <asset>",
+        *(f'    <mesh name="{name}" file="{name}.stl" scale="0.001 0.001 0.001" inertia="shell"/>' for name in MESHES),
+        "  </asset>",
         "  <default>",
-        '    <default class="gripper_shell"><geom type="box" mass="0" rgba="0.85 0.87 0.90 1"/></default>',
+        "    <!-- The shells touch things, and the look is drawn. The fingers do both. -->",
+        '    <default class="gripper_shell"><geom type="box" mass="0" group="3" rgba="0.9 0.3 0.3 0.4"/></default>',
+        '    <default class="gripper_look"><geom type="mesh" contype="0" conaffinity="0" group="2" mass="0"/></default>',
+        f'    <default class="finger_shell"><geom type="box" mass="0" rgba="{BLACK}"/></default>',
         "    <!-- priority: the pad's friction counts, whatever it touches. -->",
         f'    <default class="pad"><geom type="box" mass="0" rgba="0.20 0.20 0.22 1" priority="1" condim="4" '
         f'friction="{num(pad_friction)} 0.005 0.0001" solref="{num(PAD_CONTACT_S)} 1"/></default>',
@@ -131,6 +143,8 @@ def build_gripper_xml():
         "    <!-- Origin on the flange, z out of the tool. The fingers move along y, clear of the wrist camera's view. -->",
         '    <body name="gripper">',
         f'      <inertial mass="{num(palm_mass)}" pos="0 0 {num(palm_center)}" diaginertia="{nums(*palm_inertia)}"/>',
+        f'      <geom name="look_gripper" class="gripper_look" mesh="{MESHES[0]}" rgba="{WHITE}"/>',
+        f'      <geom name="look_gripper_connector" class="gripper_look" mesh="{MESHES[1]}" rgba="{BLACK}"/>',
         f'      <geom name="palm" class="gripper_shell" pos="0 0 {num(PALM_LENGTH_M / 2)}" size="{nums(*PALM_HALF_M, PALM_LENGTH_M / 2)}"/>',
         f'      <geom name="rail" class="gripper_shell" pos="0 0 {num(PALM_LENGTH_M + RAIL_LENGTH_M / 2)}" size="{nums(*RAIL_HALF_M, RAIL_LENGTH_M / 2)}"/>',
     ]
@@ -140,7 +154,7 @@ def build_gripper_xml():
             f'      <body name="{name}_finger">',
             f'        <joint name="{name}_finger" class="finger" axis="0 {side} 0"/>',
             f'        <inertial mass="{num(finger_mass)}" pos="0 {num(side * t / 2)} {num(finger_center)}" diaginertia="{nums(*finger_inertia)}"/>',
-            f'        <geom name="{name}_finger" class="gripper_shell" pos="0 {num(side * (PAD_THICKNESS_M + back / 2))} {num(finger_center)}" size="{nums(w / 2, back / 2, h / 2)}"/>',
+            f'        <geom name="{name}_finger" class="finger_shell" pos="0 {num(side * (PAD_THICKNESS_M + back / 2))} {num(finger_center)}" size="{nums(w / 2, back / 2, h / 2)}"/>',
             f'        <geom name="{name}_pad" class="pad" pos="0 {num(side * PAD_THICKNESS_M / 2)} {num(pad_center)}" size="{nums(w / 2, PAD_THICKNESS_M / 2, PAD_LENGTH_M / 2)}"/>',
             "      </body>",
         ]
@@ -207,7 +221,7 @@ def build_desk_xml(for_tasks=False):
     else:
         out.append(flat_box("task_area", task["min_m"][:2], task["max_m"][:2], 0, 0.0005,
                             'contype="0" conaffinity="0" rgba="0.55 0.75 0.60 1"'))
-    weight = ("weight", "cylinder", (2 * payload["radius_m"], payload["length_m"]), payload["mass_kg"],
+    weight = ("weight", "cylinder", (2 * payload["radius_m"], payload["length_m"]), PAYLOAD_KG,
               WEIGHT_POSITION_M, "0.35 0.36 0.40 1")
     for name, shape, size, mass, position, color in OBJECTS if for_tasks else [*OBJECTS, weight]:
         half = [s / 2 for s in size]
@@ -225,6 +239,8 @@ FILES = {SIM / "gripper.xml": build_gripper_xml, SIM / "desk.xml": build_desk_xm
          SIM / "task_desk.xml": lambda: build_desk_xml(for_tasks=True)}
 
 if __name__ == "__main__":
+    for name in MESHES:
+        shutil.copyfile(HARDWARE / f"gripper/meshes/{name}.stl", SIM / f"meshes/{name}.stl")
     for path, build in FILES.items():
         path.write_text(build(), encoding="utf-8", newline="\n")
         print(f"Wrote {path.relative_to(REPO)}")

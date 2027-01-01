@@ -1,7 +1,7 @@
 """The VLA demo: type what the simulated arm should do, and a tuned model does it.
 
     python -m open_robolab.vla_demo
-    python -m open_robolab.vla_demo "put the red block on the yellow square"
+    python -m open_robolab.vla_demo "put the green block on the yellow square"
 
 Explained in docs/vla-demo.md. It needs `pip install -e "software[vla]"` and a tuned model. What it starts is in
 launcher.py, and how the model moves the arm in vla_runner.py.
@@ -21,8 +21,9 @@ from open_robolab.vla_runner import VlaError, VlaRunner, add_model_options
 
 STEADY, MODELS = "outputs/vla-steady", "outputs/vla"  # where docs/vla-steadiness.md and train_vla save them
 # A tuned model to download when there is none here: its name on huggingface.co and the commit, so that everyone
-# gets the same files. None offers no download
-PUBLISHED: tuple[str, str] | None = ("mosmith3/open-robolab-smolvla", "19baaee037556b15c6eb935e3974ba8aeefccdc0")
+# gets the same files. None offers no download. mosmith3/open-robolab-smolvla was tuned on the earlier arm and a red
+# block, so there is none until a model is tuned on this arm
+PUBLISHED: tuple[str, str] | None = None
 STOP_WORDS = ("stop", "halt", "wait")
 MOST_ANSWERS = 60  # then give up. The first tuned model needed 17 to 20
 

@@ -138,13 +138,13 @@ def test_a_fault_stays_a_fault():
 def test_keeps_the_places_of_another_scene():
     """A demo can place the objects elsewhere in its own model, and a reset goes back to those places."""
     model, _ = load_scene()
-    at = model.joint(model.body("red_block").jntadr[0]).qposadr[0]
+    at = model.joint(model.body("green_block").jntadr[0]).qposadr[0]
     model.qpos0[at:at + 2] = 0.20, 0.13
     with physics_arm(model=model) as arm:
         make_ready(arm)
         hold(arm, 0.2)
         arm.reset_scene()
-        np.testing.assert_array_equal(arm.object_poses()["red_block"][0][:2], (0.20, 0.13))
+        np.testing.assert_array_equal(arm.object_poses()["green_block"][0][:2], (0.20, 0.13))
 
 
 def test_without_physics():
