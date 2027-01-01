@@ -16,7 +16,7 @@ Prices were read on 2026-12-25, some from saved copies of the page, in US dollar
 | Find each joint's position | The driver's magnet sensor on the motor, plus one [small switch][switch] per joint | $6.92 for ten |
 | **Total** | | **$95.55** |
 
-- **It costs $3.58 less than the [budget](supporting-hardware.md#budget)** has for the same jobs. The control board replaces the $12.49 USB-to-CAN adapter.
+- **It costs $3.58 less than the first budget** had for the same jobs. The control board replaces the $12.49 USB-to-CAN adapter.
 - **It fits the [connector](connector-requirements.md).** 24 V, ground and the two data wires reach every driver, and the home switch plugs into the driver next to it.
 - **The drivers alone aren't enough.** Their manuals describe no joint limits in software, and their own blocked-motor protection lets the arm drop. The control board covers both.
 - **J6 needs a decision in part design.** The 47 of 52 mm estimated for it leave out the driver behind the motor. See [the wrist](#wrist-space).

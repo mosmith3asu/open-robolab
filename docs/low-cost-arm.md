@@ -12,7 +12,7 @@
 | Left to buy, using parts on hand | $406 | $252 | $292 |
 
 - **The arm itself can be under $300. With the power and safety parts it can't,** unless it becomes a much smaller arm like the [SO-101](cost-review.md#how-cheaper-printed-arms-do-it).
-- **The whole testbed would cost about $569 new,** inside the [$670 budget](spec.md#testbed-system). The present design is about $102 over it.
+- **The whole testbed costs about $618 new with the chosen geared arm,** a driver fan and the pegboard table, see the [budget table](supporting-hardware.md#budget). The earlier design came to about $772.
 - **There is only $11 to spare.** About $71 of the $289 is our estimate, and shipping comes on top.
 - **Don't save on the power and safety parts.** They are the emergency stop, its relay, the fuses, the mains box, the supply and the clamps.
 

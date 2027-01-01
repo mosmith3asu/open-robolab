@@ -8,7 +8,7 @@
   "max_speed_rpm": {"with_magnet": 3000, "without_magnet": 400},
   "control_board": {"XIAO ESP32-S3": 7.00, "SN65HVD230 CAN board": 4.99},
   "home_switches_usd": 6.92,
-  "replaces_budget_items": ["USB-to-CAN adapter", "Joint homing sensors"],
+  "earlier_budget_usd": 99.13,
   "bus": {"bit_rate": 1000000, "default_bit_rate": 500000, "updates_per_s": 200, "bytes_per_joint_and_update": [8, 2, 8]},
   "relay": {"assumed_release_share_of_24v": 0.10, "assumed_diode_drop_v": 1.4, "zener_v": 12, "relay_coil_v": 12}
 }

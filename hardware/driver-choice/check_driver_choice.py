@@ -1,14 +1,12 @@
 """Check the proposed motor drivers, control board and home sensors.
 
-Reads driver_choice.json, the motors in ../motor-choice/drives.json and the
-prices in ../supporting-hardware/budget.csv. Prints the numbers used in
+Reads driver_choice.json and the motors in ../motor-choice/drives.json. Prints the numbers used in
 docs/driver-choice.md. Everything is calculated from listed values.
 Needs only the Python standard library. Run from the repository root:
 
     python hardware/driver-choice/check_driver_choice.py
 """
 
-import csv
 import json
 import math
 import sys
@@ -52,8 +50,6 @@ def held_on_speed(motor, ratio, bus_v, diodes_v):
 def main():
     choice = json.loads((HERE / "driver_choice.json").read_text())
     drives = json.loads((HARDWARE / "motor-choice" / "drives.json").read_text())
-    with open(HARDWARE / "supporting-hardware" / "budget.csv", newline="") as file:
-        budget = {row["item"]: float(row["listed_usd"]) for row in csv.DictReader(file)}
     limits = choice["max_speed_rpm"]
 
     for name, joint in drives["joints"].items():
@@ -75,7 +71,7 @@ def main():
 
     new_drivers = sum(choice["drivers"][d]["price_usd"] for d in choice["driver_for_joint"].values())
     board = sum(choice["control_board"].values())
-    before = budget["Joint drivers"] + sum(budget[i] for i in choice["replaces_budget_items"])
+    before = choice["earlier_budget_usd"]  # drivers, CAN adapter and homing sensors in the first budget
     after = new_drivers + board + choice["home_switches_usd"]
     report("cost", after <= before, f"drivers {new_drivers:.2f}, control board {board:.2f}, switches "
            f"{choice['home_switches_usd']:.2f}, together {after:.2f}. Budget for the same jobs: {before:.2f}")

@@ -2,50 +2,53 @@
 
 What the [testbed](glossary.md) needs around the arm: computer, power, emergency stop, light and mounts, with sizes, positions and prices. It also splits the [testbed budget](spec.md#testbed-system) of about $670.
 
-Nothing here has been bought, built or measured. Prices were read from shop pages on 2026-12-25, in US dollars, many from saved copies of the page. Check them before ordering.
+Nothing here has been bought, built or measured. Prices were read from shop pages in December 2026, in US dollars, many from saved copies of the page. Check them before ordering.
 
 ## Result
 
 - **Everything fits** on the 1200 × 600 mm desk of the [desk layout](desk-layout.md).
-- **The testbed costs about $670** before shipping and tax, at the prices we found. The first budget of $400 [was raised](decisions.md) to match. There is no reserve for price changes.
-- **About $388 of the $670 is in rows that are at least partly estimates,** and the gearing is the largest at $110. The total can move by tens of dollars.
+- **The testbed costs about $618** before shipping and tax, at the prices we found. That is about $52 under the $670 budget.
+- **About $348 of it is in rows that are at least partly estimates.** The total can move by tens of dollars.
 
 ## Budget
 
-Every part counts at full price, including parts already on hand. The computer, monitor and 3D printer are not included. You supply those yourself. *Listed* uses prices we found, for one testbed. *Low* is what each part might cost with cheaper choices. It is a list of possible savings, not a target, and is unproven. The rows are in [`budget.csv`](../hardware/supporting-hardware/budget.csv).
+Every part counts at full price, including parts already on hand. The computer, monitor and 3D printer are not included. You supply those yourself. *Listed* uses prices we found, for one testbed. *Low* is what each part might cost with cheaper choices. It is a list of possible savings, not a target, and is unproven. The rows are in [`budget.csv`](../hardware/supporting-hardware/budget.csv), and the arm's shop links in [`low_cost_arm.csv`](../hardware/arm-parts/low_cost_arm.csv).
 
-| Item | Listed | Low | Basis of the listed price |
+| Item | Listed | Low | Basis |
 |---|---|---|---|
-| Motors | $55.07 | $55.07 | [Motor choice](motor-choice.md#cost) |
-| Joint drivers | $76.64 | $76.64 | [Parts to buy](../hardware/parts-to-buy.md) |
-| Gearing: bearings, screws and filament | $110.00 | $80.00 | [Rough estimate](motor-choice.md#cost) |
-| Connectors and wiring | $44.97 | $28.00 | [Power wire][w18], [data wire][w22], [10 pairs of plugs][xt30], and $5 of ties, estimated |
-| Gripper: servo, small board, converter | $36.81 | $30.00 | [Servo][servo], [controller][pico], [CAN board][canb], [converter][buck] |
-| Filament for links and base | $27.98 | $20.00 | 2 kg, estimated, at [$13.99 a kg][petg]. Low: [about $10 a kg in a four-pack][petg4], a sale price from March 2026 |
-| Screws and metal inserts | $15.00 | $10.00 | Estimate |
-| Joint homing sensors | $10.00 | $5.00 | Estimate |
-| Power-loss relays | $10.00 | $5.00 | Estimate, for the [slow sinking](motor-choice.md#when-power-is-lost) |
-| **Arm** | **$386.47** | **$309.71** | |
-| 24 V supply | $23.83 | $23.83 | [Parts to buy](../hardware/parts-to-buy.md) |
-| USB-to-CAN adapter | $12.49 | $12.49 | [Shop page][can] |
+| Motors | $36.92 | $36.92 | Priced. J1 to J3. Arm prices are from [`low_cost_arm.csv`](../hardware/arm-parts/low_cost_arm.csv) |
+| Step drivers with shield | $11.89 | $11.89 | Priced |
+| Fan for the drivers | $11.24 | $5.00 | Priced. Pack of four, see the [test joint](test-joint.md). The low price is an estimate for one |
+| Control board | $7.00 | $7.00 | Priced |
+| Home switches | $6.92 | $6.92 | Priced |
+| Power-loss relays | $10.00 | $5.00 | Estimate. Shorts the J2 and J3 windings. See D-036 |
+| Wrist and gripper servos | $95.51 | $95.51 | Part estimate. Four servos 82.52, adapter 4.99, converter 8.00 estimated |
+| Bearings, rod and base bearing | $58.79 | $58.79 | Priced |
+| Filament, 2 kg | $18.00 | $18.00 | Estimate |
+| Screws and nuts | $20.00 | $10.00 | Estimate |
+| Grease | $6.00 | $6.00 | Estimate |
+| Wire and ties | $15.99 | $15.99 | Part estimate. Wire 12.99, ties 3.00 estimated |
+| **Arm** | **$298.26** | **$277.02** | |
+| 24 V supply | $20.39 | $20.39 | Priced |
+| Mains inlet and cord | $9.08 | $9.08 | Priced |
+| Box for the mains side | $15.00 | $15.00 | Estimate |
 | Emergency stop in a box | $10.99 | $10.99 | [Shop page][stop] |
-| Mains inlet, cord and fuse | $10.08 | $10.08 | [Inlet with switch][inlet], [cord][cord], and a $1 fuse, estimated |
-| Cutoff relay with socket | $8.99 | $8.99 | [Shop page][relay] |
-| USB cables | $6.00 | $4.00 | Estimate |
-| 10 A fuse and holder | $4.00 | $3.00 | Estimate |
-| Start button and diodes | $3.00 | $3.00 | Estimate |
-| Screws for the power box | $3.00 | $2.00 | Estimate |
-| **Power and safety** | **$82.38** | **$78.38** | |
-| Three 3-inch C-clamps | $17.94 | $17.94 | [$5.98 each][clamp] |
+| Cutoff relay with socket | $12.49 | $12.49 | [Shop page][relay], with $3.50 shipping |
+| Fuses, holder, start button, diodes, screws | $11.00 | $8.00 | Estimate |
+| USB cable | $3.00 | $3.00 | Estimate |
+| **Power and safety** | **$81.95** | **$78.95** | |
+| Three 3-inch C-clamps | $17.94 | $17.94 | Priced. Two for the arm and one for the leader arm |
 | Lamp and bulb | $25.98 | $25.98 | [Lamp][lamp] and [bulbs][bulb] |
-| **Mounts and light** | **$43.92** | **$43.92** | |
-| **Leader arm** | **$56.80** | **$35.00** | The parts cost of [U-Arm][uarm] with seven sensed axes. Low: our estimate with [potentiometers][pots] |
-| **Cameras and mounts** | **$97.00** | **$68.00** | $59 for the scene camera and $38 for the wrist camera, from [the cameras](cameras.md). Low: a homemade post, and one USB extension fewer |
-| **Total** | **$666.57** | **$535.01** | |
+| Pegboard table top and walls | $39.87 | $39.87 | Priced. Three sheets. Paint and wood strips aren't priced yet |
+| **Mounts and light** | **$83.79** | **$83.79** | |
+| Leader arm | $56.80 | $35.00 | Part estimate. Listed: the parts cost of [U-Arm][uarm] with seven axes. Low: our estimate with [potentiometers][pots] |
+| Cameras and mounts | $97.00 | $68.00 | Part estimate. From [the cameras](cameras.md): scene camera 59, wrist camera 38. The low price needs a homemade post and one USB extension fewer |
+| **Total** | **$617.80** | **$542.76** | |
 
-- **The arm with its power, safety parts and two clamps** is about $481 of the total.
-- **Not counted:** shipping, tax, a control board for the arm if one turns out to be needed (about $11), and spare parts. The relay alone adds $3.50 in shipping.
-- **A leader arm built from bus servos doesn't fit.** The [SO-101][so101] uses six at $13.89 each, $83 before a seventh for the gripper.
+- **The switch to the [$300 arm](low-cost-arm.md) brought the total down** from about $772, which was the price of the [earlier arm listed part by part](cost-review.md). The first version of this table said $666.57, because it had a round number for the gearing.
+- **Two items were added since:** the driver fan and the pegboard table and walls, together $51.
+- **Not counted:** tax, shipping except where noted, paint and wood strips for the pegboard, a spring or brake for the shoulder, and spare parts. A steel hub for the shoulder motor adds $15 if the printed one fails.
+- **A leader arm built from bus servos would use most of what is left.** The [SO-101][so101] uses six at $13.89 each. Seven cost $97, about $40 more than planned here.
 
 ## Positions and sizes
 
@@ -131,19 +134,7 @@ What it leaves out:
 - **Clamp forces assume a stiff base plate** and ignore the arm's weight, which helps.
 - **Light is a simple calculation** that treats the lamp as a flat disc and assumes the shade passes 80% of the bulb's light.
 
-[w18]: https://www.studica.com/18-awg-redblack-flexible-silicone-bonded-wire-8m
-[w22]: https://www.studica.com/22-awg-twisted-greenyellow-can-flexible-silicone-wire-8m
-[xt30]: https://www.ebay.com/itm/276536849230
-[servo]: https://www.robotshop.com/products/sunfounder-sf3218mg-metal-gear-digital-servo-20kg-high-torque
-[pico]: https://www.sparkfun.com/raspberry-pi-pico-2.html
-[canb]: https://www.waveshare.com/product/iot-communication/wired-comm-converter/rs232-rs485-can-dali2/sn65hvd230-can-board.htm
-[buck]: https://www.newegg.com/p/2B7-003A-00009
-[petg]: https://www.walmart.com/ip/10767806848
-[petg4]: https://slickdeals.net/f/19263460-39-91-4kg-4x-1kg-elegoo-rapid-1-75mm-petg-3d-printer-filament-black-at-amazon
-[can]: https://www.walmart.com/ip/CANable-USB-to-CAN-Module-CAN-Debug-Adapter-CAN-Bus-Analyzer-Debugging-Assistant-Non-Isolated-Version/10381457312
 [stop]: https://www.walmart.com/ip/Red-Sign-Mushroom-Emergency-Stop-Pushbutton-Switch-Station-Twist-Release-1-NO-NC/499270214
-[inlet]: https://www.jameco.com/z/IEC-GS-1-100-Adam-Technologies-Power-Entry-Module-C14-Unfiltered-Male-3-Position-250VAC-15A-Switch-Fused-for-1mm-Panel-Thickness_2095525.html
-[cord]: https://p.monoprice.com/shop/electric-power-cord-afa84
 [relay]: https://www.ebay.com/itm/234848654312
 [clamp]: https://homedepot.com/p/Husky-3-in-Drop-Forged-C-Clamp-97891/205132116
 [lamp]: https://www.ikea.com/us/en/p/tertial-work-lamp-dark-gray-20355434/

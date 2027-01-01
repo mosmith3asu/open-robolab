@@ -1,23 +1,25 @@
 group,item,listed_usd,low_usd,basis,note
-Arm,Motors,55.07,55.07,priced,docs/motor-choice.md
-Arm,Joint drivers,76.64,76.64,priced,hardware/parts-to-buy.md
-Arm,Gearing,110.00,80.00,estimate,docs/motor-choice.md. The low price needs bearings bought in bulk
-Arm,Connectors and wiring,44.97,28.00,part estimate,"18 AWG 12.99, CAN pair 9.99, ten plug pairs 16.99, ties 5.00 estimated"
-Arm,Gripper with servo and board,36.81,30.00,priced,"servo 18.58, Pico 2 5.75, CAN board 4.99, converter 7.49. The low price needs a cheaper servo"
-Arm,Filament for links and base,27.98,20.00,part estimate,"2 kg estimated, at 13.99 a kg. The low price uses about 10 a kg in a four-pack"
-Arm,Screws and inserts,15.00,10.00,estimate,
-Arm,Joint homing sensors,10.00,5.00,estimate,Type is chosen in task 9.1
+Arm,Motors,36.92,36.92,priced,"J1 to J3. This row to the grease row: hardware/arm-parts/low_cost_arm.csv"
+Arm,Step drivers with shield,11.89,11.89,priced,
+Arm,Fan for the drivers,11.24,5.00,priced,"Pack of four, docs/test-joint.md. The low price is an estimate for one"
+Arm,Control board,7.00,7.00,priced,
+Arm,Home switches,6.92,6.92,priced,
 Arm,Power-loss relays,10.00,5.00,estimate,Shorts the J2 and J3 windings. See D-036
-Power and safety,24 V supply,23.83,23.83,priced,hardware/parts-to-buy.md
-Power and safety,USB-to-CAN adapter,12.49,12.49,priced,
+Arm,Wrist and gripper servos,95.51,95.51,part estimate,"Four servos 82.52, adapter 4.99, converter 8.00 estimated"
+Arm,"Bearings, rod and base bearing",58.79,58.79,priced,
+Arm,"Filament, 2 kg",18.00,18.00,estimate,
+Arm,Screws and nuts,20.00,10.00,estimate,
+Arm,Grease,6.00,6.00,estimate,
+Arm,Wire and ties,15.99,15.99,part estimate,"Wire 12.99, ties 3.00 estimated"
+Power and safety,24 V supply,20.39,20.39,priced,
+Power and safety,Mains inlet and cord,9.08,9.08,priced,
+Power and safety,Box for the mains side,15.00,15.00,estimate,
 Power and safety,Emergency stop in a box,10.99,10.99,priced,
-Power and safety,"Mains inlet, cord and fuse",10.08,10.08,priced,"inlet 5.19, cord 3.89, fuse 1.00 estimated"
-Power and safety,Cutoff relay with socket,8.99,8.99,priced,
-Power and safety,USB cables,6.00,4.00,estimate,
-Power and safety,10 A fuse and holder,4.00,3.00,estimate,
-Power and safety,Start button and diodes,3.00,3.00,estimate,
-Power and safety,Screws for the power box,3.00,2.00,estimate,
+Power and safety,Cutoff relay with socket,12.49,12.49,priced,With 3.50 shipping
+Power and safety,"Fuses, holder, start button, diodes, screws",11.00,8.00,estimate,
+Power and safety,USB cable,3.00,3.00,estimate,
 Mounts and light,Three 3-inch C-clamps,17.94,17.94,priced,Two for the arm and one for the leader arm
 Mounts and light,Lamp and bulb,25.98,25.98,priced,
+Mounts and light,Pegboard table top and walls,39.87,39.87,priced,"Three sheets. Paint and wood strips aren't priced yet"
 Leader arm,Leader arm,56.80,35.00,part estimate,"Listed: cost of U-Arm with seven axes. Low: our estimate with potentiometers"
 Cameras,Cameras and mounts,97.00,68.00,part estimate,"From task 4.2: scene camera 59, wrist camera 38. The low price needs a homemade post and one USB extension fewer"
