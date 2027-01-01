@@ -31,6 +31,9 @@ if WIN:
         print("window in front:", u.GetForegroundWindow() == h)
     def aside(h): u.SetWindowPos(h, 0, 0, 0, 0, 0, 1)
     def close(h): u.PostMessageW(h, 0x10, 0, 0)
+    def browser(mode):  # 6 minimizes, 9 restores
+        for h, c, t in windows():
+            if "Edge" in t: u.ShowWindow(h, mode)
     def shot(name):
         subprocess.run(["powershell", "-c", "Add-Type -A System.Windows.Forms,System.Drawing; $b=[Windows.Forms.Screen]::PrimaryScreen.Bounds; $i=New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save('%s\\%s.png')" % (out, name)])
 else:
@@ -74,12 +77,16 @@ if h and demo == "teleoperation":
     time.sleep(1); shot(demo + "-3-placed")
 elif h:
     aside(h); click(h)
+    if WIN: browser(6); click(h)  # this machine draws the page with the processor, which leaves nothing for the model
     ok &= wait("^Ready", 600)
     for i, text in enumerate(("put the red block on the yellow square", "put the blue cylinder on the yellow square"), 1):
         typed(text)
         ok &= wait("^Scene", 10, i)
-        time.sleep(25); shot(f"{demo}-{2 * i}-moving")
-        ok &= wait("^(Done|Gave up|Not done)", 400, i); time.sleep(1); shot(f"{demo}-{2 * i + 1}-end")
+        
+        ok &= wait("^(Done|Gave up|Not done)", 500, i)
+        if WIN: browser(9); time.sleep(6); aside(h)
+        time.sleep(1); shot(f"{demo}-{2 * i + 1}-end")
+        if WIN: browser(6); click(h)
 if h: close(h)
 try: p.wait(60 if h else 1)
 except subprocess.TimeoutExpired: p.kill(); print("KILLED"); ok = False

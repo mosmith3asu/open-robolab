@@ -9,6 +9,7 @@ set -ex
 cd ~; df -h ~ | tail -1
 git clone https://github.com/mosmith3asu/open-robolab.git
 cd open-robolab
+git checkout -q claude/project-thread-1z478u  # the guide uses main, which gets this fix later
 uv venv --seed --python 3.13 .venv
 source .venv/bin/activate
 pip install -e software 2>&1 | tail -2
@@ -22,7 +23,7 @@ pip install -e "software[vla]" 2>&1 | tail -1 | cut -c1-300
 du -sh .venv ~/.cache ~/.local
 /usr/bin/python3 /guide-test/operate.py vla_demo "python -m open_robolab.vla_demo" ~/shots || R=1
 du -sh .venv ~/.cache ~/.local; df -h ~ | tail -1
-cp ~/shots/*.png /shots/
+python /guide-test/show.py ~/shots
 exit $R
 S
 bash -l ~/steps.sh

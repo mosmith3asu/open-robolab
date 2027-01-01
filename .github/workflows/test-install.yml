@@ -17,7 +17,7 @@ jobs:
           FROM ubuntu:24.04
           RUN apt-get update && apt-get install -y sudo wget ca-certificates python3 xvfb openbox xdotool wmctrl imagemagick libegl1 libgl1 libgl1-mesa-dri procps
           RUN wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -O /tmp/c.deb && apt-get install -y /tmp/c.deb
-          RUN printf '#!/bin/sh\nexec /opt/google/chrome/chrome --no-sandbox --no-first-run --window-size=1600,900 --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader "$@" >/dev/null 2>&1\n' > /usr/local/bin/google-chrome && chmod +x /usr/local/bin/google-chrome
+          RUN rm /opt/google/chrome/google-chrome && printf '#!/bin/sh\nexec /opt/google/chrome/chrome --no-sandbox --no-first-run --window-size=1600,900 --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader "$@" >/dev/null 2>&1\n' > /opt/google/chrome/google-chrome && chmod +x /opt/google/chrome/google-chrome
           RUN useradd -m -s /bin/bash student && echo 'student ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/student
           USER student
           D
@@ -26,9 +26,6 @@ jobs:
         run: |
           mkdir -m 777 shots
           docker run --rm --shm-size 1g -v $PWD/.github/guide-test:/guide-test:ro -v $PWD/shots:/shots desktop bash /guide-test/linux.sh
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with: { name: shots-ubuntu, path: shots }
   windows:
     strategy:
       fail-fast: false
@@ -37,6 +34,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 45
     defaults: { run: { shell: cmd } }
+    env: { PYTHONFAULTHANDLER: "1" }
     steps:
       - uses: actions/checkout@v7
         with: { path: test }
@@ -61,6 +59,7 @@ jobs:
           cd /d %USERPROFILE%
           git clone https://github.com/mosmith3asu/open-robolab.git
           cd open-robolab
+          git checkout -q claude/project-thread-1z478u
           uv venv --seed --python 3.13 .venv
           call .venv\Scripts\activate.bat
           pip install -e software
@@ -103,6 +102,9 @@ jobs:
         shell: powershell
         run: |
           foreach ($d in "$env:USERPROFILE\open-robolab\.venv", "$env:LOCALAPPDATA\pip\cache", "$env:USERPROFILE\.cache\huggingface") { "{0} {1:N2} GB" -f $d, ((Get-ChildItem $d -Recurse -Force -File -ErrorAction SilentlyContinue | Measure-Object Length -Sum).Sum / 1e9) }
-      - if: always()
-        uses: actions/upload-artifact@v7
-        with: { name: "shots-windows-${{ matrix.card }}", path: C:\shots }
+      - name: Pictures
+        if: always()
+        run: |
+          cd /d %USERPROFILE%\open-robolab
+          call .venv\Scripts\activate.bat
+          python %GITHUB_WORKSPACE%\test\.github\guide-test\show.py C:\shots
