@@ -23,7 +23,7 @@ Measures whether your computer can run [SmolVLA](vla-model.md), the [VLA](glossa
 
 - An NVIDIA card of the GTX 16 or RTX 20 series, or newer. This PyTorch version can't use older ones.
 - About 15 GB of free space, by our estimate, and a good internet connection. The model alone is 3 GB.
-- [uv](https://docs.astral.sh/uv/), installed as in [the software's guide](../software/README.md#if-you-have-no-suitable-python). Only its first step is needed.
+- [uv](https://docs.astral.sh/uv/), installed as in [step 1 of the quick start](quick-start.md#1-install-the-tools).
 - On a laptop, plug in the charger, because a card is slower on battery.
 
 ## Run it

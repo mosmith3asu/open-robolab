@@ -1,6 +1,6 @@
 # Quick start
 
-Install Open RoboLab and pick up a block with the simulated arm. You need a computer with Windows or Linux, internet for the install, a web browser and a keyboard. You don't need any robot parts or Python experience.
+Install Open RoboLab, pick up a block with the simulated arm, and then let a trained AI model do it from a typed command. You need a computer with Windows or Linux, internet for the install, a web browser and a keyboard. You don't need any robot parts, Python experience or a graphics card.
 
 ![The controls window beside the 3D view, with an orange line from the gripper down to the object below it](images/teleoperation.png)
 
@@ -49,7 +49,7 @@ The line you type on now starts with `(.venv)`. Install the package, which takes
 pip install -e software
 ```
 
-## 3. Start the demo
+## 3. Steer the arm yourself
 
 ```
 python -m open_robolab.teleoperation
@@ -65,9 +65,36 @@ Your browser opens with a 3D view of the arm, and a controls window opens in fro
 
 At the end, the terminal says how many updates per second the arm made. About 200 of 200 means that your computer keeps up.
 
+## 4. Let the trained model do it
+
+In this demo, a [VLA](glossary.md) model, which turns camera pictures and a typed command into motions, moves the arm. It needs a larger install and about 11 GB of free space.
+
+**Only on Windows with an NVIDIA graphics card,** run this first. Otherwise the model runs without the card:
+
+```
+pip install "torch<2.16" "torchvision<0.30" --index-url https://download.pytorch.org/whl/cu132
+```
+
+Then, on every computer:
+
+```
+pip install -e "software[vla]"
+python -m open_robolab.vla_demo
+```
+
+The first start downloads our [trained model](https://huggingface.co/mosmith3/open-robolab-smolvla), about 1.4 GB. Then the browser and a window for typing open.
+
+1. **Wait for *Ready*** in the window.
+2. **Click the window,** type `put the red block on the yellow square` and press Enter.
+3. **Watch the arm** until the window says *Done*.
+4. **Type `put the blue cylinder on the yellow square`.** The objects are now in other places.
+5. **Close the window** to stop. Escape stops only the arm.
+
+**Without a graphics card, the arm moves in short steps** and stands still between them while the model thinks. The model also fails now and then: it finished [38 of 40 test scenes](vla-steadiness.md#result). [More about this demo](vla-demo.md).
+
 ## Start it again later
 
-Open a terminal in the `open-robolab` folder, switch the environment on as in step 2, and start the demo as in step 3.
+Open a terminal in the `open-robolab` folder and switch the environment on as in step 2. Then start the demo you want with its `python -m` line.
 
 ## If something goes wrong
 
@@ -80,6 +107,9 @@ Open a terminal in the `open-robolab` folder, switch the environment on as in st
 | No 3D view | Copy the address that the terminal prints into your browser |
 | Keys do nothing | Click the controls window. If it says *Stopped*, press Space |
 | `opening handshake failed` and many lines after it, in the terminal | Nothing, if the 3D view works. The browser opened a connection and didn't use it |
+| *Gave up after 60 answers*, or *Not done* | Type the command again. The model doesn't always succeed |
+| The model is slow although you have an NVIDIA card | Check that its [driver](vla-check.md#run-it) is version 580 or newer |
+| *... can't be downloaded* | Check your internet connection and free space, then start the demo again |
 | Far fewer than 200 updates per second | See [speed](simulated-control.md#speed-on-your-computer) |
 
 On Windows with an ARM processor, see [this note](../software/README.md#install) first.

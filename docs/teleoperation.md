@@ -20,7 +20,7 @@ The 3D view opens in your browser, and the controls window in front of it. **Cli
 
 Keys are given here. The window lists the gamepad's inputs beside them.
 
-1. Hold `A` until the orange line stands on the red block. Correct with `W`, `S`, `A` and `D`, and hold `Shift` as well to go slowly.
+1. Hold `A`, then `W`, until the orange line stands on the red block. `S` and `D` go back, and `Shift` held as well makes the arm slow.
 2. Hold `F` until the fingers are around the block. The arm stops by itself before the desk.
 3. Hold `C` for a second to close the fingers.
 4. Hold `R` to lift it, and steer to a free place.
