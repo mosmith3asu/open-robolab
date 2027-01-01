@@ -34,9 +34,23 @@ The first start downloads the model, about 0.9 GB. Loading then took about 20 s 
 | `--separate-answers` | Let each answer start afresh, as before 2026-12-30. Only useful [to compare](vla-steadiness.md) |
 | `--seconds 60`, `--no-browser`, `--settings` | As in the [teleoperation demo](teleoperation.md#other-options) |
 
-**On Windows,** pip installs a PyTorch that can't use the graphics card. Install the NVIDIA version with the command from [pytorch.org](https://pytorch.org/get-started/locally/) in the same environment.
+**On Windows,** pip installs a PyTorch that can't use the graphics card. Install the NVIDIA version first, with the [command in the quick start](quick-start.md#4-let-the-trained-model-do-it).
 
 At the end it prints how long an answer took and whether the arm had to wait. If something blocks the arm, the program ends and says so.
+
+## Without a graphics card
+
+The model leaves at least one processor core free. Otherwise, a browser that draws the 3D view on the same processor can stop it almost completely: PyTorch's threads wait for each other, so one thread without a core holds up the rest. To set the number yourself, use the environment variable `OMP_NUM_THREADS`.
+
+| Threads, on a cloud computer with 4 cores | Answers in 110 s, 3D view open | Time of the last answer |
+|---|---|---|
+| 4, PyTorch's choice | 0 | |
+| 3, used now | 7 | 8.9 s |
+| 2 | 8 | 8.1 s |
+
+Measured once each on 2027-01-01, loading included, with the browser drawing without any graphics hardware. Most computers have at least a small graphics unit that does this, which we haven't measured.
+
+**It can still be slow.** On GitHub's virtual machines, an answer took 2.4 s without a browser, 11 to 12 s with it, and 34 s on Windows with it minimized. On one of them, which has an older processor, no answer came within 110 s with the 3D view open, whatever the number of threads. Minimize the browser if that happens.
 
 ## How it works
 

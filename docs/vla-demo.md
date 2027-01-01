@@ -8,9 +8,9 @@ Type what the simulated arm should do, and a tuned [VLA](glossary.md) model does
 
 ## Before you start
 
-- **The parts for the VLA.** After [installing the package](../software/README.md#install), run `pip install -e "software[vla]"`. This needs Python 3.12 to 3.14 and about 6 GB.
+- **The parts for the VLA.** After [installing the package](../software/README.md#install), run `pip install -e "software[vla]"`. This needs Python 3.12 to 3.14 and about 6 GB. On Windows with an NVIDIA card, [another command](quick-start.md#4-let-the-trained-model-do-it) comes first.
 - **A tuned model.** The demo downloads [ours](https://huggingface.co/mosmith3/open-robolab-smolvla) the first time, about 1.4 GB, if you have none in `outputs`. To make your own, [record the 48 scenes](vla-tasks.md#try-and-record) and [train on them](vla-training.md). SmolVLA without this tuning can't do these tasks.
-- **An NVIDIA graphics card** that passes the [graphics card check](vla-check.md). Without one, the arm stands still between answers.
+- **An NVIDIA graphics card** that passes the [graphics card check](vla-check.md). Without one, the arm stands still between answers, and a command takes [minutes](vla-runner.md#without-a-graphics-card).
 
 ## Run it
 

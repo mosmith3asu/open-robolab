@@ -67,9 +67,9 @@ At the end, the terminal says how many updates per second the arm made. About 20
 
 ## 4. Let the trained model do it
 
-In this demo, a [VLA](glossary.md) model, which turns camera pictures and a typed command into motions, moves the arm. It needs a larger install and about 11 GB of free space.
+In this demo, a [VLA](glossary.md) model, which turns camera pictures and a typed command into motions, moves the arm. It needs a larger install and about 12 GB of free space on Linux, or 8 GB on Windows.
 
-**Only on Windows with an NVIDIA graphics card,** run this first. Otherwise the model runs without the card:
+**Only on Windows with an NVIDIA graphics card,** run this first. Otherwise the model runs without the card. Leave it out if you have no such card, because this version then crashes:
 
 ```
 pip install "torch<2.16" "torchvision<0.30" --index-url https://download.pytorch.org/whl/cu132
@@ -90,7 +90,7 @@ The first start downloads our [trained model](https://huggingface.co/mosmith3/op
 4. **Type `put the blue cylinder on the yellow square`.** The objects are now in other places.
 5. **Close the window** to stop. Escape stops only the arm.
 
-**Without a graphics card, the arm moves in short steps** and stands still between them while the model thinks. The model also fails now and then: it finished [38 of 40 test scenes](vla-steadiness.md#result). [More about this demo](vla-demo.md).
+**Without an NVIDIA graphics card, the arm moves in short steps** and stands still between them while the model thinks. A command took two to six minutes on our test computers, instead of some seconds. The model also fails now and then: it finished [38 of 40 test scenes](vla-steadiness.md#result). [More about this demo](vla-demo.md).
 
 ## Start it again later
 
@@ -109,6 +109,7 @@ Open a terminal in the `open-robolab` folder and switch the environment on as in
 | `opening handshake failed` and many lines after it, in the terminal | Nothing, if the 3D view works. The browser opened a connection and didn't use it |
 | *Gave up after 60 answers*, or *Not done* | Type the command again. The model doesn't always succeed |
 | The model is slow although you have an NVIDIA card | Check that its [driver](vla-check.md#run-it) is version 580 or newer |
+| *the model hasn't answered for 60 s* | Close other programs and start again. Minimize the browser while the model works, because drawing the 3D view can slow it down |
 | *... can't be downloaded* | Check your internet connection and free space, then start the demo again |
 | Far fewer than 200 updates per second | See [speed](simulated-control.md#speed-on-your-computer) |
 
@@ -116,13 +117,18 @@ On Windows with an ARM processor, see [this note](../software/README.md#install)
 
 ## Where this was tested
 
-On 2026-12-25, every command above was run as written:
+On 2027-01-01, a program ran the commands above and pressed real keys in the real windows. In both demos, the block and the cylinder ended where they should.
 
-- **Ubuntu 22.04,** on GitHub's virtual machine: all steps up to the running demo, which kept 200 updates per second.
-- **Ubuntu 24.04,** on a cloud computer that already had the tools: steps 2 and 3, with a real window and browser on a virtual screen. Keys sent by a program picked up the red block and put it down.
-- **Windows Server 2025,** on GitHub's virtual machine: all steps. The controls window opened and took a key, but a welcome page of the browser covered the 3D view. With the browser drawing without a graphics card, the arm made only 107 of 200 updates per second. Git and Python 3.13 were already there, so their downloads weren't tested.
+| Computer | Steer the arm | Trained model |
+|---|---|---|
+| **Ubuntu 24.04,** empty, on GitHub's virtual machine | Works, 196 of 200 updates per second | Works, 2 minutes per command |
+| **Windows Server 2025,** on GitHub's virtual machine | Works with the browser minimized while the arm moves | Works with the browser minimized, 6 minutes per command |
 
-**Not tested:** a normal Windows 10 or 11 computer, and other kinds of Linux.
+These computers have no graphics hardware, so the browser draws the 3D view with the processor. On Windows that left too little for the arm: with the view open it made only 19 of 200 updates per second and hardly moved. Windows also needed a [graphics library](https://github.com/pal1000/mesa-dist-win) that a normal computer gets with its graphics driver. Git and Python 3.13 were already there, so their downloads weren't tested.
+
+The steps up to the first demo also ran on Ubuntu 22.04 on 2026-12-25.
+
+**Not tested:** a normal Windows 10 or 11 computer, the Windows install for NVIDIA cards with a real card (it installs, but can't run without one), and other kinds of Linux. On Linux, the trained model has [run on a laptop with an NVIDIA card](vla-steadiness.md#result).
 
 ## Where to go next
 
