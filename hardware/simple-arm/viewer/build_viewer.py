@@ -3,6 +3,7 @@
     uv run --with trimesh --with numpy --with scipy python hardware/simple-arm/viewer/build_viewer.py
 
 Run simple_arm_model.py first. To look at it, serve this folder: python -m http.server
+Add --zigzag for the zigzag arm, which gets its own folder, zigzag/viewer/, with a copy of the page.
 """
 
 import json
@@ -15,12 +16,17 @@ import trimesh
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import wires  # noqa: E402
+from which_arm import FOLDER, SIZES, ZIGZAG  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
-MESHES = HERE.parent / "meshes"
+MESHES, OUT = FOLDER / "meshes", FOLDER / "viewer"
 COLORS = {"base": "#c3ccd6", "turning base": "#d3dae1", "upper arm": "#8fbfe6", "elbow housing": "#8fbfe6", "shoulder wire cover": "#76a9d4", "neck cover": "#76a9d4", "elbow wire cover": "#8bbd95", "forearm": "#a4d0ac", "forearm roll housing": "#a4d0ac",
           "forearm roll": "#efc682", "hand": "#f0a868"}
 KINDS = {"gearbox": "#b9cf86", "motor": "#4a5460", "wire": "#e8761e", "plug": "#f4d35e", "servo": "#3c4650", "connector": "#d6486a", "bearing": "#7f8b98", "gripper": "#cdb8e8"}
+
+if ZIGZAG:
+    COLORS = {p: "#d6dce3" for p in ("base", "turning base", "upper arm", "forearm", "forearm roll housing", "wrist fork", "hand", "gripper")} | {p: "#c6ced7" for p in ("upper arm cover", "shoulder cap", "elbow cap")} \
+        | {p: "#23272c" for p in ("shoulder motor cover", "elbow motor cover", "wrist servo cover", "tool connector, arm side", "tool connector, module side", "left finger", "right finger")}
 
 out = []
 for p in json.loads((MESHES / "parts.json").read_text()):
@@ -29,9 +35,13 @@ for p in json.loads((MESHES / "parts.json").read_text()):
     mesh = trimesh.load(MESHES / p["file"])
     out.append({"name": p["name"], "link": p["link"], "kind": p["kind"], "color": COLORS.get(p["name"], KINDS.get(p["kind"], "#cccccc")),
                 "v": np.round(mesh.vertices * 10).astype(int).ravel().tolist(), "f": mesh.faces.ravel().tolist()})
-(HERE / "parts.json").write_text(json.dumps(out, separators=(",", ":")))
-sizes, layout = (json.loads((HERE.parents[1] / f).read_text()) for f in ("simple-arm/simple_arm.json", "joint-layout/layout.json"))
+OUT.mkdir(exist_ok=True)
+(OUT / "parts.json").write_text(json.dumps(out, separators=(",", ":")))
+sizes, layout = SIZES, json.loads((HERE.parents[1] / "joint-layout/layout.json").read_text())
 limits = {j["name"]: sizes["limits_deg"].get(j["name"], [round(math.degrees(j[k])) for k in ("min_rad", "max_rad")]) for j in layout["joints"]}
 loops = {name: spec | {"size": wires.loop_size(spec, limits[name], wires.SENSE[name])[0], "sense": wires.SENSE[name]} for name, spec in sizes["wires"]["loops"].items()}
-(HERE / "wires.json").write_text(json.dumps({"loops": loops, "wrist_loop": sizes["wires"]["wrist_loop"]}, indent=1) + "\n")
-print(f"{len(out)} parts, {(HERE / 'parts.json').stat().st_size / 1e6:.1f} MB")
+(OUT / "wires.json").write_text(json.dumps({"zigzag": ZIGZAG, "limits": limits, "loops": loops, "wrist_loop": sizes["wires"].get("wrist_loop")}, indent=1) + "\n")
+print(f"{len(out)} parts, {(OUT / 'parts.json').stat().st_size / 1e6:.1f} MB")
+if ZIGZAG:
+    page = (HERE / "index.html").read_text(encoding="utf-8").replace("slim Open RoboLab arm with its motors outside", "zigzag Open RoboLab arm with both big motors on one side").replace("Slim robot arm", "Zigzag robot arm")
+    (OUT / "index.html").write_text(page, encoding="utf-8", newline="\n")

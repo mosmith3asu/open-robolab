@@ -6,6 +6,7 @@ Run simple_arm_model.py first. Writes sim/arm.xml and sim/meshes/. Joint, site a
 actuator names match software/open_robolab/sim/arm.xml, so the same programs can
 load it. Masses are estimated from the 3D shapes, motor torques are calculated.
 Nothing is measured. Explained in docs/simple-arm.md.
+Add --zigzag to build it for the zigzag arm.
 """
 
 import json
@@ -20,11 +21,11 @@ import trimesh
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parent / "arm-parts"))
 from check_savings import MOTORS, jl, mc  # noqa: E402
+from which_arm import FOLDER, SIZES, ZIGZAG  # noqa: E402
 
-SIZES = json.loads((HERE / "simple_arm.json").read_text())
 LAYOUT = json.loads((HERE.parent / "joint-layout/layout.json").read_text())
 LOADS = json.loads((HERE.parent / "joint-loads/loads.json").read_text())
-MESHES, OUT = HERE / "meshes", HERE / "sim"
+MESHES, OUT = FOLDER / "meshes", FOLDER / "sim"
 
 # --- Masses: our estimates, kg and mm -----------------------------------------------------------
 PLA = 1.24e-6                 # kg per mm3
@@ -85,6 +86,43 @@ def inertial(parts, link):
         total += p["mesh"].moment_inertia / p["mesh"].volume * p["kg"] + p["kg"] * (d @ d * np.eye(3) - np.outer(d, d))
     center[2] -= ORIGIN[link]
     return mass, center / 1000, total / 1e6
+
+
+def zigzag_solids():
+    """The same for the zigzag arm."""
+    b, s, e, u, f, k, h = (SIZES[n] for n in ("base", "shoulder", "elbow", "upper_arm", "forearm", "fork", "hand"))
+    out = []
+    block = lambda link, x, y, z: out.append((link, "box", [sum(v) / 2 for v in (x, y, z)], [(v[1] - v[0]) / 2 for v in (x, y, z)]))
+    turned = lambda link, r, y, z: out.append((link, "y", [0, (y[0] + y[1]) / 2, z], [r, (y[1] - y[0]) / 2]))
+    stood = lambda link, r, z: out.append((link, "z", [0, 0, (z[0] + z[1]) / 2], [r, (z[1] - z[0]) / 2]))
+    lift = HEIGHTS[2] - HEIGHTS[1]
+    stood("base", b["radius"], (0, b["height"] - 5))
+    stood("link1", b["plate_radius"], b["plate"])
+    w = s["waist"][2]
+    block("link1", (w[1], w[2]), (-w[3], w[3]), (b["plate"][1], w[0]))
+    for link, z, height in (("link1", s, HEIGHTS[1]), ("link3", e, 0)):
+        y = [v[0] for v in z["housing_radius"]]
+        turned(link, max(v[1] for v in z["housing_radius"]), (y[0] + 1, y[-1] - 3), height)
+        c = z["cover"]["half"]
+        block(link, (-c, c), (y[-1], z["cover"]["end"]), (height - c, height + c))
+    block("link2", (-u["radius"], u["radius"]), u["y"], (0, lift))
+    for z in (0, lift):
+        turned("link2", u["radius"], u["y"], z)
+    stood("link3", f["radius"], (0, f["roll_housing_top"]))
+    r = SIZES["roll"]["profile"]
+    stood("link4", r[0][1], (r[0][0], r[1][0]))
+    stood("link4", r[2][1], (r[1][0], r[3][0]))
+    top = HEIGHTS[4] - HEIGHTS[3]
+    for y, free in (((k["servo_side"][0], k["cover"][1]), ""), (k["free_side"], "free_")):
+        leg = k[free + "leg_half_width"]
+        block("link4", (-leg, leg), y, (r[3][0], top))
+        turned("link4", k[free + "end_radius"], y, top)
+    q, n = h["sections"], h["neck_half"]
+    turned("link5", h["neck_radius"], (-n, n), 0)
+    block("link5", (-q[0][1], q[0][1]), (-q[0][2], q[0][2]), (q[0][0], q[2][0]))
+    flange = LAYOUT["lengths_m"]["wrist_to_flange"] * 1000
+    stood("link6", SIZES["connector"]["diameter"] / 2, (flange - SIZES["connector"]["half_thickness"], flange))
+    return out
 
 
 def solids():
@@ -165,6 +203,15 @@ def motors():
     return low, full, speed, armature
 
 
+SILVER, BLACK = "0.84 0.86 0.89 1", "0.11 0.12 0.13 1"
+
+
+def color(p):
+    if ZIGZAG:
+        return SILVER if p["kind"] == "shell" and "motor cover" not in p["name"] and "servo cover" not in p["name"] else BLACK if p["kind"] != "bearing" else COLOR["bearing"]
+    return COLOR.get(p["name"], COLOR.get(p["kind"], "0.8 0.8 0.8 1"))
+
+
 def main():
     parts = load()
     (OUT / "meshes").mkdir(parents=True, exist_ok=True)
@@ -177,19 +224,18 @@ def main():
         shutil.copy(MESHES / p["file"], OUT / "meshes" / p["file"])
     out = ["<!-- Made by hardware/simple-arm/build_sim_model.py. Don't edit by hand. Explained in docs/simple-arm.md.",
            "     SI units and radians. Masses are estimated and torques calculated. Nothing here has been measured. -->",
-           '<mujoco model="open_robolab_simple_arm">', '  <compiler angle="radian" autolimits="true" meshdir="meshes"/>',
+           f'<mujoco model="open_robolab_{"zigzag" if ZIGZAG else "simple"}_arm">', '  <compiler angle="radian" autolimits="true" meshdir="meshes"/>',
            '  <option timestep="0.0025" integrator="implicitfast" gravity="0 0 -9.81"/>', "  <default>",
            '    <default class="look"><geom type="mesh" contype="0" conaffinity="0" group="2" mass="0"/></default>',
            '    <default class="touch"><geom group="3" mass="0" rgba="0.9 0.3 0.3 0.4"/></default>', "  </default>", "  <asset>", *assets, "  </asset>", "  <custom>",
            f'    <numeric name="full_speed_torque_nm" data="{f(np.round(full, 2))}"/>', f'    <numeric name="full_speed_rad_s" data="{f(np.round(speed, 2))}"/>', "  </custom>",
            "  <worldbody>", '    <body name="base">', '      <site name="base" size="0.005"/>']
-    shapes = solids()
+    shapes = zigzag_solids() if ZIGZAG else solids()
 
     def geoms(link, pad):
         for p in shown:
             if p["link"] == link:
-                color = COLOR.get(p["name"], COLOR.get(p["kind"], "0.8 0.8 0.8 1"))
-                out.append(f'{pad}<geom class="look" mesh="{p["file"][:-4]}" pos="0 0 {f(-ORIGIN[link] / 1000)}" rgba="{color}"/>')
+                out.append(f'{pad}<geom class="look" mesh="{p["file"][:-4]}" pos="0 0 {f(-ORIGIN[link] / 1000)}" rgba="{color(p)}"/>')
         for l, kind, center, size in shapes:
             if l == link:
                 extra = 'type="box"' if kind == "box" else 'type="cylinder"' + (' euler="1.570796 0 0"' if kind == "y" else "")

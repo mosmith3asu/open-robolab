@@ -20,3 +20,5 @@ hardware/test-joint/*.step
 # Rebuilt by simple_arm_model.py
 hardware/simple-arm/*.step
 hardware/simple-arm/meshes/
+hardware/simple-arm/zigzag/*.step
+hardware/simple-arm/zigzag/meshes/

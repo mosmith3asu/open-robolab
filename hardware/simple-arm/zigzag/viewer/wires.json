@@ -1,0 +1,76 @@
+{
+ "zigzag": true,
+ "limits": {
+  "J1": [
+   -170,
+   170
+  ],
+  "J2": [
+   -110,
+   110
+  ],
+  "J3": [
+   -135,
+   135
+  ],
+  "J4": [
+   -170,
+   170
+  ],
+  "J5": [
+   -100,
+   100
+  ],
+  "J6": [
+   -180,
+   180
+  ]
+ },
+ "loops": {
+  "J2": {
+   "at": -48.5,
+   "inside": 60,
+   "outside": 44,
+   "from_deg": -90,
+   "to_deg": 90,
+   "spare_deg": 5,
+   "radius": 1.8,
+   "size": 17920,
+   "sense": -1
+  },
+  "J3": {
+   "at": -48.5,
+   "inside": 36,
+   "outside": 46.3,
+   "from_deg": -90,
+   "to_deg": 90,
+   "spare_deg": 5,
+   "radius": 1.8,
+   "size": 11751.5,
+   "sense": -1
+  },
+  "J4": {
+   "at": 122.5,
+   "inside": 15,
+   "outside": 28,
+   "from_deg": 180,
+   "to_deg": 270,
+   "spare_deg": 5,
+   "radius": 1.6,
+   "size": 4115,
+   "sense": 1
+  },
+  "J6": {
+   "at": 54.5,
+   "inside": 14.7,
+   "outside": 19.8,
+   "from_deg": 90,
+   "to_deg": 270,
+   "spare_deg": 5,
+   "radius": 1.2,
+   "size": 5464.5,
+   "sense": 1
+  }
+ },
+ "wrist_loop": null
+}

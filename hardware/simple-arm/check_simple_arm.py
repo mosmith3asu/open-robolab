@@ -3,6 +3,7 @@
     uv run --python 3.12 --with trimesh --with python-fcl --with numpy --with scipy --with rtree python hardware/simple-arm/check_simple_arm.py
 
 Reads the meshes that simple_arm_model.py writes. Takes about a minute.
+Add --zigzag to check the zigzag arm.
 """
 
 import json
@@ -14,10 +15,10 @@ import numpy as np
 import trimesh
 
 import wires
+from which_arm import FOLDER, SIZES
 from trimesh.collision import CollisionManager
 
 HERE = Path(__file__).resolve().parent
-SIZES = json.loads((HERE / "simple_arm.json").read_text())
 LAYOUT = json.loads((HERE.parent / "joint-layout/layout.json").read_text())
 JOINTS = LAYOUT["joints"]
 n = {k: v * 1000 for k, v in LAYOUT["lengths_m"].items()}
@@ -26,7 +27,7 @@ J5 = J3 + n["elbow_to_wrist"]
 HEIGHT = [0, J2, J3, J3, J5, J5]                 # of each joint, arm straight up
 LINKS = ["base", "link1", "link2", "link3", "link4", "link5", "link6"]
 # Poses with several joints turned, in degrees. The first is where the simulated arm parks.
-POSES = {"parked": [0, -10, 110, 0, 80, 0], "working": [0, 25, 85, 0, 70, 0], "folded": [0, -20, 130, 0, 60, 0], "reaching out": [0, 90, 0, 0, 0, 0]}
+POSES = {"parked": [0, -10, 110, 0, 80, 0], "working": [0, 25, 85, 0, 70, 0], "folded": [0, -20, SIZES["limits_deg"]["J3"][1], 0, 60, 0], "reaching out": [0, 90, 0, 0, 0, 0]}
 
 
 def limits():
@@ -48,9 +49,9 @@ def poses(q):
 
 
 def load():
-    parts = json.loads((HERE / "meshes/parts.json").read_text())
+    parts = json.loads((FOLDER / "meshes/parts.json").read_text())
     for p in parts:
-        p["mesh"] = trimesh.load(HERE / "meshes" / p["file"])
+        p["mesh"] = trimesh.load(FOLDER / "meshes" / p["file"])
     return parts
 
 
@@ -87,6 +88,9 @@ def wire_room(parts):
     of = {j["name"]: i for i, j in enumerate(JOINTS)}
     print("Slack of the wires at each joint:")
     for name in ("J2", "J3", "J4", "J5", "J6"):
+        if name == "J5" and "wrist_loop" not in W:
+            print("       J5  through the hollow pivot, along the joint's axis. They twist, which isn't modeled")
+            continue
         i = of[name]
         lo, hi = limits()[i]
         near = [p for p in parts if p["link"] in (LINKS[i], LINKS[i + 1])]

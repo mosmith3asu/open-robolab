@@ -1,8 +1,8 @@
 """Where the wires run when a joint turns. Shared by the 3D model, the checks and the viewer. In mm and degrees.
 
 At J2, J3, J4 and J6 a flat cable lies in a round covered space around the joint. It starts at the
-fixed end on the inside wall, turns around once, and lies back along the outside wall to the
-moving end. When the joint turns, only the turning point travels. At J5 it is a short free loop.
+fixed end on one wall ("inside" in the sizes), turns around once, and lies back along the other wall
+("outside") to the moving end. The fixed end may also lie on the larger radius. When the joint turns, only the turning point travels. At J5 it is a short free loop.
 """
 
 import math
@@ -31,7 +31,7 @@ def loop_points(loop, size, end, step=6):
     n = max(2, round((turn - loop["from_deg"]) / step))
     polar += [(a, loop["from_deg"] + (turn - loop["from_deg"]) * i / n) for i in range(n + 1)]
     half, mid = (b - a) / 2, (a + b) / 2
-    polar += [(mid - half * math.cos(t), turn + math.degrees(half * math.sin(t) / mid)) for t in (math.pi * i / 6 for i in range(1, 6))]
+    polar += [(mid - half * math.cos(t), turn + math.degrees(abs(half) * math.sin(t) / mid)) for t in (math.pi * i / 6 for i in range(1, 6))]
     n = max(2, round((turn - end) / step))
     polar += [(b, turn + (end - turn) * i / n) for i in range(n + 1)]
     return [(r * math.cos(math.radians(t)), r * math.sin(math.radians(t))) for r, t in polar]

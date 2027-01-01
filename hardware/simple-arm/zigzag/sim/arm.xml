@@ -1,0 +1,132 @@
+<!-- Made by hardware/simple-arm/build_sim_model.py. Don't edit by hand. Explained in docs/simple-arm.md.
+     SI units and radians. Masses are estimated and torques calculated. Nothing here has been measured. -->
+<mujoco model="open_robolab_zigzag_arm">
+  <compiler angle="radian" autolimits="true" meshdir="meshes"/>
+  <option timestep="0.0025" integrator="implicitfast" gravity="0 0 -9.81"/>
+  <default>
+    <default class="look"><geom type="mesh" contype="0" conaffinity="0" group="2" mass="0"/></default>
+    <default class="touch"><geom group="3" mass="0" rgba="0.9 0.3 0.3 0.4"/></default>
+  </default>
+  <asset>
+    <mesh name="base" file="base.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="J1-motor" file="J1-motor.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="turntable" file="turntable.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="turning-base" file="turning-base.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="J2-motor" file="J2-motor.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="shoulder-motor-cover" file="shoulder-motor-cover.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="upper-arm" file="upper-arm.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="upper-arm-cover" file="upper-arm-cover.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="shoulder-cap" file="shoulder-cap.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="shoulder-connector-gearbox-side" file="shoulder-connector-gearbox-side.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="shoulder-connector-upper-arm-side" file="shoulder-connector-upper-arm-side.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="elbow-cap" file="elbow-cap.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="elbow-connector-gearbox-side" file="elbow-connector-gearbox-side.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="elbow-connector-upper-arm-side" file="elbow-connector-upper-arm-side.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="forearm" file="forearm.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="J3-motor" file="J3-motor.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="elbow-motor-cover" file="elbow-motor-cover.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="forearm-connector-arm-side" file="forearm-connector-arm-side.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="forearm-connector-module-side" file="forearm-connector-module-side.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="forearm-roll-housing" file="forearm-roll-housing.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="J4-servo" file="J4-servo.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="wrist-fork" file="wrist-fork.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="wrist-servo-cover" file="wrist-servo-cover.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="J5-servo" file="J5-servo.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="hand" file="hand.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="J6-servo" file="J6-servo.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+    <mesh name="tool-connector-arm-side" file="tool-connector-arm-side.stl" scale="0.001 0.001 0.001" inertia="shell"/>
+  </asset>
+  <custom>
+    <numeric name="full_speed_torque_nm" data="1.46 9.29 4.77 1.96 1.84 1.96"/>
+    <numeric name="full_speed_rad_s" data="1.56 1.76 3.03 1.57 1.76 1.57"/>
+  </custom>
+  <worldbody>
+    <body name="base">
+      <site name="base" size="0.005"/>
+      <geom class="look" mesh="base" pos="0 0 -0" rgba="0.84 0.86 0.89 1"/>
+      <geom class="look" mesh="J1-motor" pos="0 0 -0" rgba="0.11 0.12 0.13 1"/>
+      <geom class="look" mesh="turntable" pos="0 0 -0" rgba="0.5 0.55 0.6 1"/>
+      <geom class="touch" type="cylinder" pos="0 0 0.0335" size="0.095 0.0335"/>
+      <body name="link1" pos="0 0 0">
+        <joint name="J1" axis="0 0 1" range="-2.967 2.967" armature="0.0005248"/>
+        <inertial mass="1.8848" pos="3.93123e-05 0.0337035 0.1628" fullinertia="0.00628789 0.00367018 0.00544271 2.64399e-06 5.73006e-06 -0.000462771"/>
+        <geom class="look" mesh="turning-base" pos="0 0 -0" rgba="0.84 0.86 0.89 1"/>
+        <geom class="look" mesh="J2-motor" pos="0 0 -0" rgba="0.11 0.12 0.13 1"/>
+        <geom class="look" mesh="shoulder-motor-cover" pos="0 0 -0" rgba="0.11 0.12 0.13 1"/>
+        <geom class="touch" type="cylinder" pos="0 0 0.08" size="0.075 0.006"/>
+        <geom class="touch" type="box" pos="0.005 0 0.098" size="0.032 0.05 0.012"/>
+        <geom class="touch" type="cylinder" euler="1.570796 0 0" pos="0 -0.00075 0.17" size="0.069 0.05075"/>
+        <geom class="touch" type="box" pos="0 0.08175 0.17" size="0.0345 0.02875 0.0345"/>
+        <body name="link2" pos="0 0 0.17">
+          <joint name="J2" axis="0 1 0" range="-1.920 1.920" armature="0.03888"/>
+          <inertial mass="0.3886" pos="0.000112532 -0.06649 0.0834055" fullinertia="0.00217937 0.00235561 0.000239497 -1.23057e-06 1.08581e-05 2.2627e-05"/>
+          <geom class="look" mesh="upper-arm" pos="0 0 -0.17" rgba="0.84 0.86 0.89 1"/>
+          <geom class="look" mesh="upper-arm-cover" pos="0 0 -0.17" rgba="0.84 0.86 0.89 1"/>
+          <geom class="look" mesh="shoulder-cap" pos="0 0 -0.17" rgba="0.84 0.86 0.89 1"/>
+          <geom class="look" mesh="shoulder-connector-gearbox-side" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
+          <geom class="look" mesh="shoulder-connector-upper-arm-side" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
+          <geom class="look" mesh="elbow-cap" pos="0 0 -0.17" rgba="0.84 0.86 0.89 1"/>
+          <geom class="look" mesh="elbow-connector-gearbox-side" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
+          <geom class="look" mesh="elbow-connector-upper-arm-side" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
+          <geom class="touch" type="box" pos="0 -0.069 0.0875" size="0.04 0.014 0.0875"/>
+          <geom class="touch" type="cylinder" euler="1.570796 0 0" pos="0 -0.069 0" size="0.04 0.014"/>
+          <geom class="touch" type="cylinder" euler="1.570796 0 0" pos="0 -0.069 0.175" size="0.04 0.014"/>
+          <body name="link3" pos="0 0 0.175">
+            <joint name="J3" axis="0 1 0" range="-2.356 2.356" armature="0.0106272"/>
+            <inertial mass="1.2017" pos="-4.57156e-05 0.0156596 0.0178008" fullinertia="0.00335278 0.00231883 0.00205621 -6.84558e-07 5.54626e-06 0.000407442"/>
+            <geom class="look" mesh="forearm" pos="0 0 -0.345" rgba="0.84 0.86 0.89 1"/>
+            <geom class="look" mesh="J3-motor" pos="0 0 -0.345" rgba="0.11 0.12 0.13 1"/>
+            <geom class="look" mesh="elbow-motor-cover" pos="0 0 -0.345" rgba="0.11 0.12 0.13 1"/>
+            <geom class="look" mesh="forearm-connector-arm-side" pos="0 0 -0.345" rgba="0.11 0.12 0.13 1"/>
+            <geom class="look" mesh="forearm-connector-module-side" pos="0 0 -0.345" rgba="0.11 0.12 0.13 1"/>
+            <geom class="look" mesh="forearm-roll-housing" pos="0 0 -0.345" rgba="0.84 0.86 0.89 1"/>
+            <geom class="look" mesh="J4-servo" pos="0 0 -0.345" rgba="0.11 0.12 0.13 1"/>
+            <geom class="touch" type="cylinder" euler="1.570796 0 0" pos="0 -0.006 0" size="0.0555 0.0455"/>
+            <geom class="touch" type="box" pos="0 0.062 0" size="0.027 0.0195 0.027"/>
+            <geom class="touch" type="cylinder" pos="0 0 0.0585" size="0.041 0.0585"/>
+            <body name="link4" pos="0 0 0">
+              <joint name="J4" axis="0 0 1" range="-2.967 2.967" armature="0.028"/>
+              <inertial mass="0.1361" pos="0.000137927 0.0211561 0.150891" fullinertia="0.000156452 8.41666e-05 0.000123007 6.66985e-07 5.33109e-07 -3.85357e-05"/>
+              <geom class="look" mesh="wrist-fork" pos="0 0 -0.345" rgba="0.84 0.86 0.89 1"/>
+              <geom class="look" mesh="wrist-servo-cover" pos="0 0 -0.345" rgba="0.11 0.12 0.13 1"/>
+              <geom class="look" mesh="J5-servo" pos="0 0 -0.345" rgba="0.11 0.12 0.13 1"/>
+              <geom class="touch" type="cylinder" pos="0 0 0.1225" size="0.041 0.0035"/>
+              <geom class="touch" type="cylinder" pos="0 0 0.132" size="0.035 0.006"/>
+              <geom class="touch" type="box" pos="0 0.0395 0.1565" size="0.015 0.019 0.0185"/>
+              <geom class="touch" type="cylinder" euler="1.570796 0 0" pos="0 0.0395 0.175" size="0.0173 0.019"/>
+              <geom class="touch" type="box" pos="0 -0.02475 0.1565" size="0.013 0.00425 0.0185"/>
+              <geom class="touch" type="cylinder" euler="1.570796 0 0" pos="0 -0.02475 0.175" size="0.0155 0.00425"/>
+              <body name="link5" pos="0 0 0.175">
+                <joint name="J5" axis="0 1 0" range="-1.745 1.745" armature="0.028"/>
+                <inertial mass="0.1130" pos="2.58166e-09 -0.00340154 0.0286737" fullinertia="6.9501e-05 4.30435e-05 4.79685e-05 -7.68008e-10 2.2661e-12 1.9601e-06"/>
+                <geom class="look" mesh="hand" pos="0 0 -0.52" rgba="0.84 0.86 0.89 1"/>
+                <geom class="look" mesh="J6-servo" pos="0 0 -0.52" rgba="0.11 0.12 0.13 1"/>
+                <geom class="touch" type="cylinder" euler="1.570796 0 0" pos="0 0 0" size="0.016 0.0195"/>
+                <geom class="touch" type="box" pos="0 0 0.029" size="0.0155 0.0375 0.01"/>
+                <body name="link6" pos="0 0 0">
+                  <joint name="J6" axis="0 0 1" range="-3.142 3.142" armature="0.028"/>
+                  <inertial mass="0.0342" pos="-0.000183093 -0.000246438 0.0562613" fullinertia="9.01901e-06 8.79224e-06 1.74524e-05 7.62469e-08 2.94134e-09 -1.65985e-08"/>
+                  <geom class="look" mesh="tool-connector-arm-side" pos="0 0 -0.52" rgba="0.11 0.12 0.13 1"/>
+                  <geom class="touch" type="cylinder" pos="0 0 0.056" size="0.0315 0.004"/>
+                  <site name="flange" pos="0 0 0.06" size="0.005"/>
+                  <site name="grasp" pos="0 0 0.15" size="0.005" rgba="0.96 0.45 0.19 1"/>
+                </body>
+              </body>
+            </body>
+          </body>
+        </body>
+      </body>
+    </body>
+  </worldbody>
+  <contact>
+    <exclude body1="base" body2="link1"/>
+  </contact>
+  <actuator>
+    <position name="J1" joint="J1" kp="487" kv="26.12" forcerange="-1.46 1.46" inheritrange="1"/>
+    <position name="J2" joint="J2" kp="3097" kv="73.73" forcerange="-9.29 9.29" inheritrange="1"/>
+    <position name="J3" joint="J3" kp="2190" kv="33.83" forcerange="-6.57 6.57" inheritrange="1"/>
+    <position name="J4" joint="J4" kp="653" kv="11.20" forcerange="-1.96 1.96" inheritrange="1"/>
+    <position name="J5" joint="J5" kp="653" kv="11.20" forcerange="-1.96 1.96" inheritrange="1"/>
+    <position name="J6" joint="J6" kp="653" kv="9.29" forcerange="-1.96 1.96" inheritrange="1"/>
+  </actuator>
+</mujoco>

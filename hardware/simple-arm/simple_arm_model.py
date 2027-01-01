@@ -351,6 +351,22 @@ def gripper():
     return part, fingers
 
 
+def with_wires(parts, paths):
+    """Cut a channel for each wire path and add the wires."""
+    cut = ("shell", "gearbox", "connector", "gripper")
+    for name, (link, radius, points) in paths.items():
+        if name.endswith("loop"):                            # these lie in the round spaces above
+            continue
+        for piece in tube_pieces(points, radius + W["clearance"]):          # one at a time: a joined cutter fails at some bends
+            space = piece.bounding_box()
+            for key, (l, kind, solid) in parts.items():
+                if l == link and kind in cut and near(space, solid.bounding_box()):
+                    parts[key] = (l, kind, solid - piece)
+    for name, (link, radius, points) in paths.items():
+        parts[name] = (link, "wire", sum(tube_pieces(points, radius)[1:], tube_pieces(points, radius)[0]))
+    return parts
+
+
 def build():
     """Name to (link, kind, solid)."""
     b = Z["base"]
@@ -395,19 +411,7 @@ def build():
     parts["gripper"] = ("link6", "gripper", body)
     parts["gripper servo"] = ("link6", "servo", box((-HALF, HALF), LONG, (FLANGE + 11, FLANGE + 11 + SERVO["height"])))
     parts |= fingers
-    paths = wire_paths()
-    cut = ("shell", "gearbox", "connector", "gripper")
-    for name, (link, radius, points) in paths.items():
-        if name.endswith("loop"):                            # these lie in the round spaces above
-            continue
-        for piece in tube_pieces(points, radius + W["clearance"]):          # one at a time: a joined cutter fails at some bends
-            space = piece.bounding_box()
-            for key, (l, kind, solid) in parts.items():
-                if l == link and kind in cut and near(space, solid.bounding_box()):
-                    parts[key] = (l, kind, solid - piece)
-    for name, (link, radius, points) in paths.items():
-        parts[name] = (link, "wire", sum(tube_pieces(points, radius)[1:], tube_pieces(points, radius)[0]))
-    return parts
+    return with_wires(parts, wire_paths())
 
 
 def overlaps(parts):
@@ -425,11 +429,11 @@ def overlaps(parts):
     return out
 
 
-if __name__ == "__main__":
-    parts = build()
+def write(parts, folder, step, label):
+    """Print each part, and write the meshes, their list and a STEP file."""
     shared = overlaps(parts)
     print("Parts of one link that overlap:", ", ".join(f"{k} {v:.0f} mm3" for k, v in shared.items()) or "none")
-    out = HERE / "meshes"
+    out = folder / "meshes"
     out.mkdir(exist_ok=True)
     listing = []
     for name, (link, kind, solid) in parts.items():
@@ -441,4 +445,8 @@ if __name__ == "__main__":
         listing.append({"name": name, "link": link, "kind": kind, "file": file, "volume_cm3": round(solid.volume / 1000, 1)})
         solid.label = name
     (out / "parts.json").write_text(json.dumps(listing, indent=1) + "\n")
-    export_step(Compound(label="simplified arm", children=[s for _, _, s in parts.values()]), str(HERE / "simple_arm.step"))
+    export_step(Compound(label=label, children=[s for _, _, s in parts.values()]), str(folder / step))
+
+
+if __name__ == "__main__":
+    write(build(), HERE, "simple_arm.step", "simplified arm")

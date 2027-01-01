@@ -3,10 +3,9 @@
     uv run --with mujoco --with numpy python hardware/simple-arm/check_sim_model.py          # checks
     uv run --with mujoco --with numpy python hardware/simple-arm/check_sim_model.py --show   # opens a window
 
-Uses software/open_robolab/sim from this repository, but not its arm.xml.
+Add --zigzag for the zigzag arm. Uses software/open_robolab/sim from this repository, but not its arm.xml.
 """
 
-import json
 import math
 import sys
 from pathlib import Path
@@ -18,8 +17,9 @@ HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE.parents[1] / "software"))
 from open_robolab.sim import scene  # noqa: E402
 
-scene.ARM = HERE / "sim/arm.xml"
-LIMITS = json.loads((HERE / "simple_arm.json").read_text())["limits_deg"]
+from which_arm import FOLDER  # noqa: E402
+
+scene.ARM = FOLDER / "sim/arm.xml"
 JOINTS = [f"J{k}" for k in range(1, 7)]
 PAYLOAD_KG, OFF_CENTER_M = 0.5, 0.020
 WORKING = np.radians([0, 25, 85, 0, 70, 0])

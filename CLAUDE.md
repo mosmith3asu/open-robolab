@@ -36,7 +36,7 @@ Low-cost desktop robot arm testbed with a matching simulation. Simulation comes 
 - Check the proposed cycloidal gearbox, compare it with the planetary one and redraw it: `python hardware/cycloidal-gearbox/check_cycloidal_gearbox.py`. Needs `numpy` and `matplotlib`.
 - Compare other printed gearing for each joint and redraw it: `python hardware/gearing-alternatives/check_gearing_alternatives.py`. Needs `numpy` and `matplotlib`.
 - Rebuild the print files of the shoulder test joint after changing its sizes: `uv run --python 3.12 --with build123d==0.15.0 --with matplotlib python hardware/test-joint/test_joint_model.py`. Check them with `check_test_joint_model.py` in the same folder, run the same way.
-- Rebuild and check the simplified whole arm and its separate simulation model: run the five commands in `docs/simple-arm.md`, in that order. They need `uv`.
+- Rebuild and check the simplified whole arm and its separate simulation model: run the five commands in `docs/simple-arm.md`, in that order. They need `uv`. For the zigzag arm, use the five in `docs/zigzag-arm.md`.
 - Check that module inputs and outputs fit together: `python docs/module-io/check_module_io.py`. Add `--write` to refresh the tables in `docs/module-io.md`.
 - Draw the block diagram and check it against the module list: `python docs/block-diagram/draw_block_diagram.py`. Needs `matplotlib`.
 - Install the Python package: `pip install -e "software[dev]"`. Test it: `pytest software`.
