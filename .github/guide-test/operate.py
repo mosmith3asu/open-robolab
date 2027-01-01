@@ -26,10 +26,10 @@ if WIN:
     def find(): return next((h for h, c, t in windows() if "SDL" in c or "pygame" in c.lower()), None)
     def click(h):  # a real click on the window's title bar
         r = wintypes.RECT(); u.GetWindowRect(h, ctypes.byref(r))
-        u.SetForegroundWindow(h); u.SetCursorPos(r.left + 150, r.top + 12)
+        u.SetForegroundWindow(h); u.SetCursorPos(r.left + 400, r.top + 12)
         u.mouse_event(2, 0, 0, 0, None); u.mouse_event(4, 0, 0, 0, None); time.sleep(.5)
         print("window in front:", u.GetForegroundWindow() == h)
-    def aside(h): u.SetWindowPos(h, 0, 0, 0, 0, 0, 1)
+    def aside(h): u.SetWindowPos(h, 0, 0, 0, 0, 0, 1) if demo == 'vla_demo' else u.SetWindowPos(h, 0, -330, 0, 0, 0, 1)
     def close(h): u.PostMessageW(h, 0x10, 0, 0)
     def browser(mode):  # 6 minimizes, 9 restores
         for h, c, t in windows():
@@ -71,10 +71,16 @@ h = find(); print("windows:", windows(), "ours:", h, flush=True)
 shot(demo + "-1-start")
 if h and demo == "teleoperation":
     aside(h); click(h)
+    def look(name):
+        if WIN: browser(9); time.sleep(8)
+        else: time.sleep(1)
+        shot(demo + name)
+        if WIN: browser(6); time.sleep(2); click(h)
+    if WIN: browser(6); time.sleep(2); click(h)  # drawing the page takes this machine's whole processor
     for k, t in (("a", .51), ("w", .40), ("f", 1.6), ("c", 1.0), ("r", .6)): hold(k, t)
-    time.sleep(1); shot(demo + "-2-lifted")
+    look("-2-lifted")
     for k, t in (("w", .5), ("f", 1.2), ("o", 1.0), ("r", .8)): hold(k, t)
-    time.sleep(1); shot(demo + "-3-placed")
+    look("-3-placed")
 elif h:
     aside(h); click(h)
     if WIN: browser(6); click(h)  # this machine draws the page with the processor, which leaves nothing for the model
