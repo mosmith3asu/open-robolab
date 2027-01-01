@@ -5,52 +5,24 @@ on:
 permissions:
   contents: read
 jobs:
-  windows:
-    strategy:
-      fail-fast: false
-      matrix: { card: [without] }
-    name: windows, ${{ matrix.card }}
-    runs-on: windows-2025
+  ubuntu:
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
-    defaults: { run: { shell: cmd } }
-    env: { PYTHONFAULTHANDLER: "1" }
     steps:
       - uses: actions/checkout@v7
-        with: { path: test }
-      - name: Prepare the machine (no browser welcome page)
-        shell: powershell
+      - name: An empty Ubuntu with only what a desktop has (window, browser, graphics library, python3)
         run: |
-          New-Item -Force HKLM:\SOFTWARE\Policies\Microsoft\Edge | Out-Null
-          Set-ItemProperty HKLM:\SOFTWARE\Policies\Microsoft\Edge HideFirstRunExperience 1 -Type DWord
-          mkdir C:\shots
-      - name: Step 1
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/hostedtoolcache
+          cat > Dockerfile <<'D'
+          FROM ubuntu:24.04
+          RUN apt-get update && apt-get install -y sudo wget ca-certificates python3 xvfb openbox xdotool wmctrl imagemagick libegl1 libgl1 libgl1-mesa-dri procps
+          RUN wget -q https://dl.google.com/linux/direct/google-chrome-stable_current_amd64.deb -O /tmp/c.deb && apt-get install -y /tmp/c.deb
+          RUN rm /opt/google/chrome/google-chrome && printf '#!/bin/sh\nexec /opt/google/chrome/chrome --no-sandbox --no-first-run --window-size=1600,900 --enable-unsafe-swiftshader --use-gl=angle --use-angle=swiftshader "$@" >/dev/null 2>&1\n' > /opt/google/chrome/google-chrome && chmod +x /opt/google/chrome/google-chrome
+          RUN useradd -m -s /bin/bash student && echo 'student ALL=(ALL) NOPASSWD:ALL' > /etc/sudoers.d/student
+          USER student
+          D
+          docker build -q -t desktop .
+      - name: The guide
         run: |
-          echo Y| winget install --id=Git.Git -e
-          echo Y| winget install --id=astral-sh.uv -e
-          exit /b 0
-      - name: New terminal
-        shell: powershell
-        run: |
-          $p = [Environment]::GetEnvironmentVariable('Path','Machine') + ';' + [Environment]::GetEnvironmentVariable('Path','User')
-          "PATH=$p" | Out-File $env:GITHUB_ENV -Append -Encoding utf8
-      - name: Step 2
-        run: |
-          cd /d %USERPROFILE%
-          git clone https://github.com/mosmith3asu/open-robolab.git
-          cd open-robolab
-          git checkout -q claude/project-thread-1z478u
-          uv venv --seed --python 3.13 .venv
-          call .venv\Scripts\activate.bat
-          pip install -e software
-          python -c "import sys; print(sys.version, sys.prefix, sys.base_prefix)"
-      - name: Step 3
-        run: |
-          cd /d %USERPROFILE%\open-robolab
-          call .venv\Scripts\activate.bat
-          python %GITHUB_WORKSPACE%\test\.github\guide-test\operate.py teleoperation "python -m open_robolab.teleoperation" C:\shots
-      - name: Pictures
-        if: always()
-        run: |
-          cd /d %USERPROFILE%\open-robolab
-          call .venv\Scripts\activate.bat
-          python %GITHUB_WORKSPACE%\test\.github\guide-test\show.py C:\shots
+          mkdir -m 777 shots
+          docker run --rm --shm-size 1g -v $PWD/.github/guide-test:/guide-test:ro -v $PWD/shots:/shots desktop bash /guide-test/bench.sh
