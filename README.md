@@ -58,9 +58,9 @@ Steer the arm by keyboard or gamepad while a 3D view runs in the browser. This i
 
 The goal is a 500 mm reach, a 0.75 kg payload and about $670 for the whole testbed. The first piece is a full-size shoulder joint with a printed 36:1 planetary gearbox, to measure before the rest of the arm is designed. It is modeled and ready to print, and its firmware has only run in simulation.
 
-![The simulated arm picks up a weight from the desk](docs/images/lift-weight.gif)
+![The simulated arm picks up a weight inside the pegboard walls](docs/images/lift-weight.gif)
 
-*The first version of the arm lifts 0.75 kg in simulation, moved by a script.*
+*The arm lifts 0.5 kg in simulation, moved by a script.*
 
 | Shoulder test joint | Planned testbed |
 |---|---|

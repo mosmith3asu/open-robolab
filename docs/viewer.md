@@ -2,7 +2,7 @@
 
 Shows the arm, live, in your web browser: a 3D picture and the position of every joint. It is module S11 of the [modules](modules.md). It only reads from the arm and never moves it.
 
-![The viewer with the arm above three objects, and the joint positions beside it](images/viewer.png)
+![The viewer with the arm inside the pegboard walls, and the joint positions beside it](images/viewer.png)
 
 ## Try it
 
