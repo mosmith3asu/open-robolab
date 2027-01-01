@@ -58,7 +58,7 @@ class Model:
         if self.device == "cpu" and "OMP_NUM_THREADS" not in os.environ:
             # Leave a core for the arm and the browser. PyTorch's threads wait for each other, so a single one
             # without a core makes an answer take many times as long
-            torch.set_num_threads(max(1, torch.get_num_threads() - 1))
+            torch.set_num_threads(max(1, min(torch.get_num_threads(), os.cpu_count() - 1)))
         config = PreTrainedConfig.from_pretrained(model)
         config.device = self.device
         if hasattr(config, "load_vlm_weights"):
