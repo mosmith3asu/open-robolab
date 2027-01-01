@@ -132,7 +132,7 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 
 ## Parts to order
 
-**About $95 to buy. $75 of it is the list you can already order from, the first four rows.** Prices marked *estimate* were not read from a shop page. The others are from the [arm's parts list](../hardware/arm-parts/parts.csv), without tax.
+**About $132 to buy, including $37 for a safe bench supply.** The power parts are used again in the arm's power box. Prices marked *estimate* were not read from a shop page. The others are from the [arm's parts list](../hardware/arm-parts/parts.csv), without tax.
 
 | Part | Count | Cost |
 |---|---|---|
@@ -142,6 +142,9 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 | AS5600 board with a 6 × 2.5 mm magnet | 1 | $3.50 |
 | 24 V fan, 40 mm, [pack of four][fan]. Any 24 V fan you have works too | 1 | $11.24, from a saved page |
 | 12 V relay with **two** changeover contacts, such as the [G2RL-2][relay], with a 12 V, 1 W Zener diode, a 1N4007 diode, an NPN transistor such as a 2N2222, and resistors: 1 kΩ and two of 10 kΩ | 1 set | $8, estimate |
+| Emergency stop in a box | 1 | $10.99 |
+| Fuses with a holder, start button and diodes | 1 set | $11, estimate |
+| Metal or flame-rated box that covers the supply's mains terminals | 1 | $15, estimate |
 | [Steel hub][hub8] for an 8 mm shaft, 32 mm across, 13 mm long, four holes 24 mm apart. **Only if the printed hub fails** | 1 | $15.49 for two |
 
 **On hand, as reported by the owner,** in the [list](../hardware/parts-on-hand.md). If you start from nothing, expect about $65 more plus the supply, partly an estimate.
@@ -154,7 +157,7 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 | 608 bearings, 8 × 22 × 7 mm | 9 |
 | 8 mm steel rod, cut to 3 × 20 mm and 3 × 40 mm for the gear pins | Try it in a 608 bearing first |
 | PLA | About 1.1 kg, a guess |
-| 24 V supply, with fuse and emergency stop | 1 |
+| 24 V supply, with mains inlet and cord. It has open mains terminals, so use it only in a closed box | 1 |
 
 | Screws and nuts | Count | For |
 |---|---|---|
