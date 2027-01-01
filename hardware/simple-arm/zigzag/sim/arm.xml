@@ -71,12 +71,12 @@
         <body name="link2" pos="0 0 0.17">
           <joint name="J2" axis="0 1 0" range="-1.920 1.920" armature="0.03888"/>
           <inertial mass="0.3904" pos="0.000112009 -0.0665414 0.0834173" fullinertia="0.00219244 0.0023695 0.000241036 -1.2328e-06 1.08591e-05 2.27341e-05"/>
-          <geom class="look" mesh="upper-arm" pos="0 0 -0.17" rgba="0.95 0.95 0.96 1"/>
-          <geom class="look" mesh="upper-arm-cover" pos="0 0 -0.17" rgba="0.95 0.95 0.96 1"/>
-          <geom class="look" mesh="shoulder-cap" pos="0 0 -0.17" rgba="0.95 0.95 0.96 1"/>
+          <geom class="look" mesh="upper-arm" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
+          <geom class="look" mesh="upper-arm-cover" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
+          <geom class="look" mesh="shoulder-cap" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
           <geom class="look" mesh="shoulder-connector-gearbox-side" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
           <geom class="look" mesh="shoulder-connector-upper-arm-side" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
-          <geom class="look" mesh="elbow-cap" pos="0 0 -0.17" rgba="0.95 0.95 0.96 1"/>
+          <geom class="look" mesh="elbow-cap" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
           <geom class="look" mesh="elbow-connector-gearbox-side" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
           <geom class="look" mesh="elbow-connector-upper-arm-side" pos="0 0 -0.17" rgba="0.11 0.12 0.13 1"/>
           <geom class="look" mesh="shoulder-cap-ring" pos="0 0 -0.17" rgba="0.83 0.13 0.17 1"/>

@@ -204,13 +204,14 @@ def motors():
 
 
 WHITE, BLACK, RED = "0.95 0.95 0.96 1", "0.11 0.12 0.13 1", "0.83 0.13 0.17 1"
+BLACK_SHELLS = ("upper arm", "upper arm cover", "shoulder cap", "elbow cap", "wrist servo cover", "wrist fork")
 
 
 def color(p):
     if ZIGZAG:
         if p["kind"] in ("ring", "bearing"):
             return RED if p["kind"] == "ring" else COLOR["bearing"]
-        return WHITE if p["kind"] == "shell" and "motor cover" not in p["name"] and p["name"] not in ("wrist servo cover", "wrist fork") else BLACK
+        return WHITE if p["kind"] == "shell" and "motor cover" not in p["name"] and p["name"] not in BLACK_SHELLS else BLACK
     return COLOR.get(p["name"], COLOR.get(p["kind"], "0.8 0.8 0.8 1"))
 
 

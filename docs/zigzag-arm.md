@@ -27,7 +27,7 @@ From left to right: from the motor side, from the slab side, seen through in a w
 
 ## Colors and rings
 
-The shells are white. The motor covers, the wrist fork in front of the forearm, the tool connector and the fingers are black. Nine red rings mark the joints, so that people and a camera can follow the arm's pose ([D-228](decisions.md)):
+The shells are white. The flat upper arm, the motor covers, the wrist fork in front of the forearm, the tool connector and the fingers are black. Nine red rings mark the joints, so that people and a camera can follow the arm's pose ([D-228](decisions.md)):
 
 | Ring | Width | Groove depth | Wall left behind it, median |
 |---|---|---|---|

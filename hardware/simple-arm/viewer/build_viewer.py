@@ -25,8 +25,8 @@ COLORS = {"base": "#c3ccd6", "turning base": "#d3dae1", "upper arm": "#8fbfe6", 
 KINDS = {"gearbox": "#b9cf86", "motor": "#4a5460", "wire": "#e8761e", "plug": "#f4d35e", "servo": "#3c4650", "connector": "#d6486a", "bearing": "#7f8b98", "ring": "#d3202c", "gripper": "#cdb8e8"}
 
 if ZIGZAG:
-    COLORS = {p: "#eef0f2" for p in ("base", "turning base", "upper arm", "forearm", "forearm roll housing", "hand", "gripper")} | {p: "#dde1e5" for p in ("upper arm cover", "shoulder cap", "elbow cap")} \
-        | {p: "#23272c" for p in ("shoulder motor cover", "elbow motor cover", "wrist fork", "wrist servo cover", "tool connector, arm side", "tool connector, module side", "left finger", "right finger")}
+    COLORS = {p: "#eef0f2" for p in ("base", "turning base", "forearm", "forearm roll housing", "hand", "gripper")} | {p: "#30353b" for p in ("upper arm cover", "shoulder cap", "elbow cap")} \
+        | {p: "#23272c" for p in ("upper arm", "shoulder motor cover", "elbow motor cover", "wrist fork", "wrist servo cover", "tool connector, arm side", "tool connector, module side", "left finger", "right finger")}
 
 out = []
 for p in json.loads((MESHES / "parts.json").read_text()):
