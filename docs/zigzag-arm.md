@@ -42,7 +42,7 @@ The shells are white. The motor covers, the wrist fork in front of the forearm, 
 
 - **Each ring is a separate red part** that lies flush in its groove. The forearm and tool rings are held when the connector is bolted together. The base and shoulder rings must be split to go on. The model has no gap for glue or a snap fit yet.
 - **Plain rings look the same however far their joint has turned.** They show where a joint is, not its angle.
-- **Whether the rings help a vision model is untested.** They have nearly the same red as the red block in the [VLA tasks](vla-tasks.md), and a model trained on pictures of the present arm needs new pictures.
+- **Whether the rings help a vision model is untested.** They have nearly the same red as the red block that the trained vision model picks up, and a model trained on pictures of the present arm needs new pictures.
 
 ## Wires
 
