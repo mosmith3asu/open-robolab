@@ -30,6 +30,7 @@
       </body>
       <!-- Its view only. The camera's body isn't modeled. -->
       <camera name="wrist" pos="-0.08 0 0.01" xyaxes="0 1 0 0.707107 0 -0.707107" fovy="43.3156"/>
+      <camera name="wrist_square" pos="-0.08 0 0.01" xyaxes="0 1 0 0.707107 0 -0.707107" resolution="1080 1080" sensorsize="0.001 0.001" focalpixel="1359.87 1359.87" principalpixel="0 0"/>
     </body>
   </worldbody>
 

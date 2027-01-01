@@ -45,7 +45,7 @@ settings = load_settings()
 with PhysicsArm(settings.arm_description()) as arm, Viewer(arm, settings, arm.object_poses) as viewer:
     make_ready(arm)
     with (MotionControl(arm, settings) as motion,
-          Recorder("recordings/blocks", motion, settings, SimulatedCameras(arm)) as recorder,
+          Recorder("recordings/blocks", motion, settings, SimulatedCameras(arm), arm.object_poses) as recorder,
           GamepadInput(settings.max_finger_opening_m, settings.max_finger_opening_m) as operator):
         print("Watch at", viewer.url)
         motion.reset(arm.reset_scene)
@@ -62,8 +62,10 @@ with PhysicsArm(settings.arm_description()) as arm, Viewer(arm, settings, arm.ob
 - **Reset the scene before `begin`,** or a replay starts with the objects in other places.
 - **`interruption`** says why a session stopped growing by itself: the arm stopped following commands, the scene was reset, or the computer paused for more than 0.1 s. The part before can still be kept.
 - **`waiting`** is the number of sessions still to be saved, and **`failure`** says if saving went wrong. The end of the `with` block waits until all are saved.
+- **If the program is stopped while it saves,** a second program goes on in the background until every kept session is saved. Until then, new recordings and the [session check](session-check.md) refuse the folder.
 - **Using the same folder again** adds sessions. It is refused if the cameras or the [testbed settings](settings.md) differ, so that a folder never mixes them.
 - **Without pictures,** leave out the cameras.
+- **Without objects,** as with a real arm, leave out `arm.object_poses`.
 
 ## Play back
 
@@ -85,24 +87,26 @@ This plays all sessions on the simulated arm and shows them in the browser. Add 
 |---|---|---|
 | `observation.state` | Where the arm was: 6 joint angles and the finger opening | rad, m |
 | `action` | Where it was told to be one row later, in the same form | rad, m |
-| `observation.images.scene`, `.wrist` | The cameras' pictures, 640 × 360, saved as video | |
+| `observation.images.scene`, `.wrist` | The cameras' pictures, 512 × 512, saved as video | |
 | `task` | What is being done, in words | |
+| `object_poses` | Where each object was: position, and turn as a quaternion. Simulation only | m |
 | `joint_velocity`, `command_velocity` | Speeds belonging to the state and the action | rad/s |
 | `finger_opening_measured` | False if the opening is only the last commanded one | |
 
 - **The action is one row ahead on purpose.** Commands go out 200 times a second and are only a few milliseconds ahead of the arm. The command of the same moment would teach a model to stay where it is.
 - **A gripped object shows in the difference:** the fingers are told to close, but their opening stays at the object's width.
+- **`object_poses` isn't for the model,** which has to find the objects in the pictures. Playback uses the first row to put the objects back, and the last row shows how the task ended.
 - **LeRobot treats only `observation.…` and `action` as inputs and outputs of a model.** The speeds are extra.
 - **The testbed settings are saved too,** in `meta/open_robolab.json`.
 - **Nothing is uploaded.** The files stay in the folder.
 
 ## Cameras
 
-The simulated cameras sit where the [camera plan](cameras.md) puts them, with the same angle of view. They come from [`cameras.json`](../hardware/cameras/cameras.json) through [`build_scene.py`](../software/scripts/build_scene.py). The pictures are a third of the real cameras' size. The final views and size are set with the VLA's tasks.
+The simulated cameras sit where the [camera plan](cameras.md) puts them, with the same angle of view. They come from [`cameras.json`](../hardware/cameras/cameras.json) through [`build_scene.py`](../software/scripts/build_scene.py). Each picture is a square cut from the real camera's view and shrunk to 512 × 512, as set for the [VLA's tasks](vla-tasks.md#camera-pictures).
 
 - **Pictures are drawn after the session,** from notes of where everything was. Drawing takes too long for the arm's loop.
 - **Saving takes longer than recording on a computer without a graphics card:** about four times as long as the session, on the cloud computer. It waits while another session is recorded. Between sessions it runs, and there the arm's loop dropped to about 190 updates per second.
-- **Real cameras** can be added as an object with the same four names as `SimulatedCameras`, whose `capture()` returns finished pictures. This was tested with made-up pictures. They stay in memory until the session is saved, about 41 MB per second for two real cameras at 640 × 360 and 30 pictures per second.
+- **Real cameras** can be added as an object with the same four names as `SimulatedCameras`, whose `capture()` returns finished pictures. This was tested with made-up pictures. They stay in memory until the session is saved, about 47 MB per second for two real cameras at 512 × 512 and 30 pictures per second.
 
 ## How it was checked
 

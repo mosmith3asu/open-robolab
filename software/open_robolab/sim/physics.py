@@ -13,7 +13,7 @@ import mujoco
 import numpy as np
 
 from open_robolab.robot import ArmDescription, ArmState, JointState
-from open_robolab.sim.scene import PARK_POSE_RAD, load_scene
+from open_robolab.sim.scene import DESK, PARK_POSE_RAD, load_scene
 from open_robolab.sim.simulated_arm import SimulatedArm
 
 RAMP_TIME_S = 0.25  # from standstill to top speed, as in docs/joint-loads.md
@@ -28,13 +28,15 @@ class PhysicsArm(SimulatedArm):
 
     model: a MuJoCo model with the joints and actuators of arm.xml, and maybe the "gripper" actuator.
         Without one, it is the arm with its gripper, the desk and the objects.
+    desk: MuJoCo file of the desk and objects, if no model is given.
     start_rad: joint angles at the start. Without them, the arm is parked.
     """
 
-    def __init__(self, description: ArmDescription, model=None, start_rad=PARK_POSE_RAD, real_time: bool = True):
+    def __init__(self, description: ArmDescription, model=None, start_rad=PARK_POSE_RAD, real_time: bool = True,
+                 desk=DESK):
         super().__init__(description, real_time)
         if model is None:
-            self.model, self._data = load_scene()
+            self.model, self._data = load_scene(desk=desk)
         else:
             self.model = copy.deepcopy(model)  # the torque limits in it change all the time
             self._data = mujoco.MjData(self.model)
@@ -81,6 +83,25 @@ class PhysicsArm(SimulatedArm):
         self._torque = np.zeros(len(self._at))  # N*m in the last physics step
         self._new_for = 0  # updates for which the last command still counts as new
         self._previous_velocity = np.zeros(len(self._at))  # from the command before it
+
+    def place_objects(self, poses: dict) -> None:
+        """Where these objects start from now on. It shows at the next `reset_scene`.
+
+        poses: position in meters and quaternion (w, x, y, z) by object name, as `object_poses` returns them.
+            Objects that it leaves out keep their start. Any thread may call this.
+        """
+        unknown = set(poses) - set(self._objects)
+        if unknown:
+            raise ValueError(f"the scene has no {', '.join(sorted(unknown))}, only: {', '.join(self._objects)}")
+        with self._lock:
+            start = copy.copy(self._start)
+            for name, (position, quaternion) in poses.items():
+                at = self.model.jnt_qposadr[self.model.body_jntadr[self._objects[name]]]
+                start.qpos[at:at + 3], start.qpos[at + 3:at + 7] = position, quaternion
+            # Only the places. A full update would carry over a little from the start before, and then the
+            # same places wouldn't give exactly the same scene
+            mujoco.mj_kinematics(self.model, start)
+            self._start = start
 
     def copy_scene(self) -> mujoco.MjData:
         """The whole simulated scene at this moment, to draw with `model`. Any thread may call this."""

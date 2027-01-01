@@ -18,6 +18,12 @@
     "camera_radius_m": 0.045,
     "mass_kg": 0.100
   },
+  "model_pictures": {
+    "about": "The square of each 1080p picture that recordings and the VLA get, shrunk to size_px. Left and top are counted from the picture's upper left corner.",
+    "size_px": 512,
+    "scene": {"left_px": 688, "top_px": 70, "side_px": 720},
+    "wrist": {"left_px": 420, "top_px": 0, "side_px": 1080}
+  },
   "tags": {
     "about": "AprilTag 36h11 printed on paper. Size is the outer edge of the black square, 8 cells across.",
     "cells": 8,

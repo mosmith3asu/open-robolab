@@ -142,6 +142,8 @@ class GamepadInput:
         The window then lists them, and shows `messages` in place of the speeds.
     """
 
+    _height = 614  # of the window without buttons
+
     def __init__(self, max_finger_opening_m, finger_opening_m=None, mark_tried=False, buttons=()):
         self._gone = False
         self.closed = False  # true once the operator closed the window
@@ -156,7 +158,7 @@ class GamepadInput:
         self._pad, self._pad_values, self._unknown_pads = None, {}, {}
         self._last_read_s = time.perf_counter()
         self._next_screen_s = 0.0
-        height = _SIZE[1] + len(self._buttons) * _ROW
+        height = self._height + len(self._buttons) * _ROW
         try:
             pygame.display.init()
             # On top, so that it stays visible beside the 3D view
@@ -194,11 +196,7 @@ class GamepadInput:
         if self.closed:
             self._keys.clear()
             tapped.clear()
-        pad_before = self._pad_values
-        self._pad_values = read_gamepad(self._pad) if self._pad and not self.closed else {}
-        self.pressed = tuple(
-            button for button in self._buttons
-            if button.key in tapped or (self._pad_values.get(button.pad) and not pad_before.get(button.pad)))
+        self.pressed = self._pressed_buttons(tapped)
         keys = self._keys | tapped
         self._tried |= keys | {name for name, value in self._pad_values.items() if value}
 
@@ -216,6 +214,13 @@ class GamepadInput:
             self._draw(target, keys)
             self._next_screen_s = now_s + 1 / SCREEN_RATE_HZ
         return target
+
+    def _pressed_buttons(self, tapped):
+        """The buttons whose key is in `tapped`, or that the gamepad pressed since the last call. Reads the gamepad."""
+        before = self._pad_values
+        self._pad_values = read_gamepad(self._pad) if self._pad and not self.closed else {}
+        return tuple(button for button in self._buttons
+                     if button.key in tapped or (self._pad_values.get(button.pad) and not before.get(button.pad)))
 
     @property
     def finger_opening_m(self) -> float:
@@ -332,7 +337,7 @@ class GamepadInput:
         return lines
 
 
-_SIZE = (620, 590)
+_SIZE = (620, GamepadInput._height)
 _ROW = 24
 _COLUMNS = (16, 290, 420)
 _INPUT_WIDTH = 124

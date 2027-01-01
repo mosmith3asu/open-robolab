@@ -3,6 +3,7 @@
     model, data = load_scene()              # everything
     model, data = load_scene(desk=False)    # the arm with its gripper
     model, data = load_scene(gripper=None)  # the arm and the desk
+    model, data = load_scene(desk=TASK_DESK)  # everything for the VLA's tasks
 
 In every case the arm's joints and actuators come first, in the order J1 to J6,
 so qpos[:6] and ctrl[:6] are the arm. The gripper's actuator, "gripper", is
@@ -20,6 +21,7 @@ import mujoco
 
 SIM = Path(__file__).resolve().parent
 ARM, GRIPPER, DESK = SIM / "arm.xml", SIM / "gripper.xml", SIM / "desk.xml"
+TASK_DESK = SIM / "task_desk.xml"  # for the tasks in tasks.py
 
 # Folded back with the task area in full view, from hardware/cameras/cameras.json.
 PARK_POSE_RAD = (0.0, -0.175, 1.920, 0.0, 1.396, 0.0)

@@ -6,6 +6,7 @@ arm's loop needs the computer for itself. It ends when the input ends, also if t
 crashed, after saving everything that arrived. The columns are explained in docs/recording.md.
 """
 
+import ctypes
 import json
 import os
 import pickle
@@ -19,8 +20,38 @@ NOTES = "meta/open_robolab.json"  # our own file in the dataset. LeRobot ignores
 MISSING = 'recording needs LeRobot, with Python 3.12 to 3.14: pip install -e "software[record]"'
 
 
+def lock_folder(folder):
+    """Reserve a folder of sessions for this program until it ends. None if another program has it.
+
+    Two programs that save in the same folder would damage it, and one that reads may miss sessions.
+    """
+    from filelock import FileLock, Timeout  # comes with LeRobot
+
+    folder = Path(folder).resolve()
+    folder.parent.mkdir(parents=True, exist_ok=True)
+    lock = FileLock(folder.with_name(folder.name + ".lock"))
+    try:
+        lock.acquire(timeout=0)
+    except Timeout:
+        return None
+    return lock
+
+
+def give_back_memory():
+    """Return freed memory to Linux. Call it after each session.
+
+    The C library keeps memory that the pictures and the video encoder no longer use, but can't use most of it again.
+    That was over 100 MB per session, so making a copy of 300 sessions ran out of memory.
+    """
+    if sys.platform == "linux":
+        try:
+            ctypes.CDLL(None).malloc_trim(0)
+        except (AttributeError, OSError):
+            pass  # another C library, which doesn't have this
+
+
 class Writer:
-    def __init__(self, folder, rows_per_s, joint_names, settings, cameras, painter, example, may_work):
+    def __init__(self, folder, rows_per_s, joint_names, settings, cameras, objects, painter, example, may_work):
         self._folder = Path(folder)
         self._rows_per_s = rows_per_s
         self._painter = painter
@@ -46,6 +77,10 @@ class Writer:
                                               "names": ["height", "width", "channels"]}
                for name, shape in cameras.items()},
         }
+        self._has_objects = bool(objects)
+        if objects:
+            parts = ("x_m", "y_m", "z_m", "qw", "qx", "qy", "qz")
+            self._features["object_poses"] = numbers([f"{name}.{part}" for name in objects for part in parts])
         if self._folder.exists() and any(self._folder.iterdir()):
             self._check_folder()
         if cameras:
@@ -83,7 +118,7 @@ class Writer:
         (self._folder / NOTES).write_text(json.dumps(self._notes, indent=2) + "\n", encoding="utf-8")
         return dataset
 
-    def save(self, task, position, velocity, opening_measured, command, command_velocity, moments):
+    def save(self, task, position, velocity, opening_measured, command, command_velocity, moments, objects):
         # Opened and closed for each session, so that the folder is complete after each one
         dataset = self._open()
         for row in range(len(position)):
@@ -96,10 +131,12 @@ class Writer:
                 "joint_velocity": velocity[row].astype("float32"),
                 "command_velocity": command_velocity[row].astype("float32"),
                 "finger_opening_measured": opening_measured[row:row + 1],
+                **({"object_poses": objects[row].astype("float32")} if self._has_objects else {}),
                 **{f"observation.images.{name}": pictures[name] for name in self._cameras},
             })
         dataset.save_episode()
         dataset.finalize()
+        give_back_memory()
 
     def _pictures(self, moment):
         return self._painter(moment) if self._painter else moment
@@ -123,11 +160,14 @@ def receive(inbox, may_work):
 
 def main():
     # Libraries print to the output too, so keep it for our messages and send theirs to the error output
-    answers = os.fdopen(os.dup(1), "w", encoding="utf-8")
+    answers = os.dup(1)
     os.dup2(2, 1)
 
     def answer(kind, text=""):
-        print(json.dumps([kind, text]), file=answers, flush=True)
+        try:
+            os.write(answers, (json.dumps([kind, text]) + "\n").encode())
+        except OSError:
+            pass  # the recording program was stopped. Go on, to save what it already sent
 
     if sys.platform == "linux":  # use only time that no other program wants. On Windows, the recorder sets this
         os.sched_setscheduler(0, os.SCHED_IDLE, os.sched_param(0))
@@ -146,11 +186,16 @@ def main():
         inbox, may_work = queue.SimpleQueue(), threading.Event()
         may_work.set()
         threading.Thread(target=receive, args=(inbox, may_work), daemon=True).start()
-        writer = Writer(**inbox.get(), may_work=may_work)
+        description = inbox.get()
+        if not (lock := lock_folder(description["folder"])):
+            raise RuntimeError(f"an earlier demo still saves recordings in {description['folder']}, or is still open. "
+                               "Wait until it is done, then start again")
+        writer = Writer(**description, may_work=may_work)
         answer("ready")
         while (session := inbox.get()) is not None:
             writer.save(**session)
             answer("saved")
+        lock.release()
         return 0
     except Exception as error:
         import traceback

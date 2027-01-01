@@ -5,23 +5,25 @@
     pictures = cameras.painter()(moment)      # slow: draws one picture per camera
 
 Drawing takes too long for the arm's loop, so the recorder captures there and draws later, in another
-program. The cameras are the ones in the MuJoCo model, "scene" and "wrist", placed as in docs/cameras.md.
+program. The cameras are the ones in the MuJoCo model, placed as in docs/cameras.md. "scene" and "wrist" each
+give the square that recordings and the VLA use, cut from the whole view of the real camera.
 """
 
 import mujoco
 
-WIDTH_PX, HEIGHT_PX = 640, 360  # a third of the real cameras' 1920 x 1080, so the view is the same
+SIZE_PX = 512  # as size_px in hardware/cameras/cameras.json
 
 
 class SimulatedCameras:
-    """arm: a PhysicsArm. names: cameras in its model."""
+    """arm: a PhysicsArm. names: cameras in its model that have a square view, called "<name>_square"."""
 
-    def __init__(self, arm, names=("scene", "wrist"), width_px=WIDTH_PX, height_px=HEIGHT_PX):
+    def __init__(self, arm, names=("scene", "wrist"), size_px=SIZE_PX):
         known = [arm.model.camera(i).name for i in range(arm.model.ncam)]
+        known = [name.removesuffix("_square") for name in known if name.endswith("_square")]
         for name in names:
             if name not in known:
                 raise ValueError(f"the model has no camera {name!r}, only: {', '.join(known) or 'none'}")
-        self.names, self.width_px, self.height_px = tuple(names), width_px, height_px
+        self.names, self.width_px, self.height_px = tuple(names), size_px, size_px
         self._arm = arm
 
     def capture(self):
@@ -49,6 +51,6 @@ class ScenePainter:
         mujoco.mj_forward(self._model, self._data)
         pictures = {}
         for name in self._names:
-            self._renderer.update_scene(self._data, name, self._options)
+            self._renderer.update_scene(self._data, f"{name}_square", self._options)
             pictures[name] = self._renderer.render()
         return pictures

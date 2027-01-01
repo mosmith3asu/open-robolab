@@ -54,6 +54,7 @@ Recording needs [a larger install](recording.md#install). Then:
 python -m open_robolab.teleoperation --record
 ```
 
+- **To record for the VLA,** use its [tasks](vla-tasks.md#try-and-record), which set up the scenes and the text for you.
 - **Say what you do** with `--task "put the red block on the green area"`. The text is saved with each recording, and the [VLA](glossary.md) learns from it.
 - **Recordings go to** `recordings/teleoperation`. Name another folder after `--record` if you like.
 - **A reset is refused while recording,** so that you can't lose a recording by accident.
@@ -63,6 +64,7 @@ python -m open_robolab.teleoperation --record
 
 ## Other options
 
+- `--vla-tasks` does the [VLA's tasks](vla-tasks.md), one scene after another.
 - `--settings my_testbed.json` uses your own [settings file](settings.md).
 - `--no-browser` only prints the address of the 3D view.
 - `--seconds 60` stops after that time.
@@ -86,6 +88,7 @@ with Launcher(load_settings()) as demo:
 - **A demo that finds its own targets** still calls `read()`, but sends its own [targets](motion-control.md#targets) instead. Work that takes longer than 0.02 s belongs in a second thread, or the window reacts late.
 - **`demo.arm`, `demo.motion`, `demo.viewer`, `demo.operator` and `demo.recorder`** are the running parts. `recorder` is `None` without recording.
 - **`add_options` and `launch`** give your demo the same command line options, as in [`teleoperation.py`](../software/open_robolab/teleoperation.py).
+- **A demo that takes typed commands** passes `typed=True`. The window is then for typing, and `read()` returns the text just entered, or an empty one. The [VLA demo](vla-demo.md) works this way.
 - **It starts only the simulated arm so far.** The choice of a real arm comes with its driver.
 
 ## How it was checked
