@@ -4,7 +4,7 @@ Saves what the arm did as training data, and plays it back. It is module S12 of 
 
 ![A row of a session: the scene camera's and the wrist camera's picture](images/recorded-pictures.png)
 
-*One moment of a recorded session, as saved: the scene camera and the wrist camera.*
+*One moment as the recorder draws it: the scene camera and the wrist camera. A script moved the arm here.*
 
 ## Result
 
