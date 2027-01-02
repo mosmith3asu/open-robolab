@@ -132,7 +132,7 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 
 ## Parts to order
 
-**About $107 to buy, of which $63 is for a safe [bench supply](bench-supply.md).** The motor, the relay, one bearing and the power parts are used again in the arm, so only about $11 is spent on the test alone. Prices marked *estimate* were not read from a shop page. The others are from the [arm's parts list](../hardware/arm-parts/parts.csv), without tax.
+**About $66 to buy, of which $22 is for a safe [bench supply](bench-supply.md).** The motor, the relay, one bearing and the power parts are used again in the arm, so only about $11 is spent on the test alone. Prices marked *estimate* were not read from a shop page. The others are from the [arm's parts list](../hardware/arm-parts/parts.csv), without tax.
 
 | Part | Count | Cost |
 |---|---|---|
@@ -142,7 +142,6 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 | 12 V relay with **two** changeover contacts, such as the [G2RL-2][relay], with a 12 V, 1 W Zener diode, a 1N4007 diode, an NPN transistor such as a 2N2222, and resistors: 1 kΩ and two of 10 kΩ | 1 set | $8, estimate |
 | Emergency stop in a box | 1 | $10.99 |
 | [Fuses, fuse holder, crimp terminals and cable grip](bench-supply.md#parts) | 1 set | $11, estimate |
-| [Steel box](bench-supply.md#parts) that holds the whole supply | 1 | $40.69 |
 | [Steel hub][hub8] for an 8 mm shaft, 32 mm across, 13 mm long, four holes 24 mm apart. **Only if the printed hub fails** | 1 | $15.49 for two |
 
 **On hand, as reported by the owner,** in the [list](../hardware/parts-on-hand.md). If you start from nothing, expect about $85 more plus the supply, partly an estimate.
@@ -155,7 +154,7 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 | 608 bearings, 8 × 22 × 7 mm | 9 |
 | 8 mm steel rod, cut to 3 × 20 mm and 3 × 40 mm for the gear pins | Try it in a 608 bearing first |
 | PLA | About 1.1 kg, a guess |
-| 24 V, 15 A supply, with mains inlet and cord. One joint needs 3 A at most, so 15 A is plenty. It has open mains terminals, so build it into a closed box with a 3 A fuse, as the [bench supply guide](bench-supply.md) shows | 1 |
+| 24 V, 15 A supply, with mains inlet and cord. One joint needs 3 A at most, so 15 A is plenty. A closed steel cover hides its mains terminals, as reported by its owner. Add a 3 A fuse and check it as the [bench supply guide](bench-supply.md) shows. A supply with open terminals also needs a [closed box](bench-supply.md#parts), about $41 | 1 |
 | Small fan for the driver, needed above 1.0 A | 1. A 24 V fan can share the supply. Any other fan needs its own |
 | Petroleum jelly for the gear teeth | A thin film |
 

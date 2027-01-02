@@ -64,7 +64,8 @@ Parts already available for the build. The testbed budget still counts each one 
 - **Safety mark:** it has an ETL label, as reported by its owner.
 - **Output:** the owner measured 24 V. The drivers take 24 V at most, so don't turn its adjustment up.
 - Many makers sell a similar supply as S-360-24. [One of them][ps] lists overload and short-circuit protection, an adjustment range of 23.5 to 24.5 V, and a size of 215 x 115 x 50 mm. That is 20 mm taller than the supply the power box is planned around. Whether this one matches is unconfirmed.
-- It still needs the 10 A fuse on the 24 V side, a covered enclosure and a grounded cord.
+- **Cover:** a closed steel cover hides its terminals, as reported by its owner, so it needs no extra box. Whether it is grounded is still to be [tested](../docs/bench-supply.md#3-measure-with-the-cord-unplugged).
+- It still needs a fuse on the 24 V side: 3 A for the test joint, 10 A for the arm.
 
 [ps]: https://www.handsontec.com/dataspecs/power%20supply/360W-24V-15A-SMPS.pdf
 

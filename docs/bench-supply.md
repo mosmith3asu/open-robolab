@@ -13,13 +13,26 @@ How to turn a bare 24 V, 15 A supply (model 360-24) into a safe source for the [
 - **The emergency stop cuts the 24 V directly.** It doesn't cut the mains. Releasing it brings the 24 V back, but the [firmware](test-joint-firmware.md#bench-check) keeps the motor off until you switch it on again.
 - **For one joint only.** The whole arm needs a 10 A fuse, and the [cutoff relay and start button](supporting-hardware.md#emergency-stop), because the button can't switch that much.
 
+## If your supply already has a closed cover
+
+**The supply on hand has one, as reported by its owner: a closed steel cover hides its terminals.** It then needs no box and no mains wiring. The cover takes the place of the box in the drawing, and wires 1 to 5 are already there. Only the 24 V side, wires 6 to 9, has to be added.
+
+- **The cover must really be closed:** no mains screw or bare wire can be seen or touched, nothing larger than the vents is open, and it can't be removed without a tool.
+- **The cord has three pins** and is held by a grip or inlet, so that pulling on it doesn't pull on the terminals.
+- **Putting the 24 V wires in may mean opening the cover.** Unplug it first, wait 5 minutes, and measure 0 V between L and N. Lead the wires out through a hole with a grip or rubber ring, away from the mains wires, and put the cover back. The 3 A fuse can sit right outside.
+- **Look for a mains fuse** in the inlet while it is open. Without one, only a fuse inside the supply, which we haven't confirmed, and the building's breaker protect the cord. The cord must then be rated for 10 A or more.
+- **Checklist:** do [step 1](#1-before-you-wire) without the box, the 24 V points of [step 2](#2-wire-it), then steps 3 to 5 in full. Read "cover" for "box" and "door". **Don't skip row 1 of step 3:** it shows whether the cover is really grounded. Skip a check of a fuse or switch that the supply doesn't have. If you can't reach L, N or +V with the cover closed, do rows 2, 3 and 6 while it is open.
+
+The rest of this guide also covers a supply with open terminals.
+
 ## Alternative without mains wiring
 
 **A closed power brick is safer, because its maker has already done the mains side.** The 24 V side stays the same: fuse, emergency stop and plug. Skip wires 1 to 5 and the box, and start the checklist at [step 3](#3-measure-with-the-cord-unplugged), rows 6 to 8, measuring from the brick's own plug instead of the supply's terminals.
 
 | Source | Still to buy for the test joint | For the arm later |
 |---|---|---|
-| Supply on hand, in a box | $40.69 for the box | The same supply and box, plus cooling |
+| Supply on hand, which has a closed cover | Nothing | The same supply, with a 10 A fuse |
+| A supply with open terminals, in a box | $40.69 for the box | The same supply and box, plus cooling |
 | [24 V, 3.75 A brick][brick90] | $30.80 and a cord | Too small. The supply on hand or a larger brick |
 | [24 V, 9.2 A brick](supporting-hardware.md#power) | $72.40 and a cord | The same brick. The arm is planned for 8.0 A |
 
@@ -31,7 +44,7 @@ Shop prices, before tax, shipping and tariffs.
 |---|---|
 | 24 V supply, model 360-24 | On hand |
 | Mains inlet and cord | On hand. Three pins, with a fuse holder in the live wire, and a switch if possible. Check the size of its fuse. The cord must be rated 10 A or more |
-| [Steel box, 12 × 8 × 6 inches, with mounting plate][box] | $40.69. Measure your supply first: with 215 × 115 × 50 mm, about 75 mm is left for wires and inlet. A bigger box is easier to wire |
+| [Steel box, 12 × 8 × 6 inches, with mounting plate][box] | $40.69, only for a supply with open terminals. Measure your supply first: with 215 × 115 × 50 mm, about 75 mm is left for wires and inlet. A bigger box is easier to wire |
 | Mains fuse | 6.3 A, time-lag (marked T, or slow-blow), 250 V, ceramic. Most inlets take 5 × 20 mm |
 | Blade fuse holder with cap, and 3 A blade fuses | Car type (ATO or ATC), with wires of 16 AWG or thicker. These fuses are [rated for 32 V DC][fuse]. Many small glass fuses are rated for AC only |
 | Emergency stop in a box | With a *normally closed* contact (NC), one that is closed until you press |
@@ -161,7 +174,7 @@ Calculated, with an estimated power factor and heat transfer: at the fuse's limi
 
 - **The supply's own document.** Its maker isn't known, so its terminal order, voltage switch, size and screw depth come from similar models. Its own label wins.
 - **The stop's rating for DC.** [Its page][stop] lists 10 A and 660 V without saying AC or DC. The 4 A above is another maker's.
-- **The inlet on hand.** Its rating, fuse, switch and shape are not known.
+- **The cover of the supply on hand.** Its owner reports that it is closed. How the cord enters, whether there is a mains fuse or switch, and whether the cover is grounded are not known. Step 3 tests the ground.
 - **The box's inside size.** One [page for the same size][box2] gives two different depths, 117 and 132 mm. The cheaper listing has no drawing.
 - **Whether the surge blows the 6.3 A fuse.** That needs a try.
 - **Local rules.** This wasn't checked against an electrical code or by an electrician.
