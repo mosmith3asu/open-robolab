@@ -6,7 +6,8 @@ Repeats recorded sessions in the simulation as it is now, and draws both camera 
 
 - **All 64 test sessions still finished their task on the new arm.** They were recorded with the first arm: 56 by a program that presses the keys of the keyboard, and 8 [automatic demonstrations](vla-steadiness.md#2-smooth-demonstrations).
 - **The gripper stayed within 1.1 mm of its recorded path,** and the objects ended within 0.5 mm of their old places.
-- **Not tested:** recordings by a person, and Windows.
+- **Recordings by a person work too.** A [model trained on 48 of them](vla-steadiness.md#result), repeated on the new arm, finished 35 of 40 unseen scenes.
+- **Not tested:** Windows.
 
 ## Use it
 

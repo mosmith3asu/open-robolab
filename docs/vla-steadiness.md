@@ -4,7 +4,30 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 
 ## Result
 
-**The new training made the arm steadier, but hardly more successful.** Measured on 2026-12-30 in simulation, in all 40 unseen scenes, 1000 to 1039:
+**On the present arm, the model with all four changes finished every scene, and its jitter is a fifth lower.** Measured on 2027-01-01 in simulation, with the [designed arm](physics-model.md) in the pegboard enclosure, in all 40 unseen scenes, 1000 to 1039:
+
+| Measure | A person's 48 recordings | The same, with joined answers | Automatic demonstrations, with all four changes |
+|---|---|---|---|
+| Tasks finished | 35 of 40 | 38 of 40 | 40 of 40 |
+| Missed grasps | 8 of 44 | 6 of 44 | 0 of 40 |
+| Jitter | 35.4 m/s³ | 35.9 m/s³ | 28.1 m/s³ |
+| Time per finished task | 9.9 s | 9.7 s | 5.7 s |
+
+- **Jitter** fell by 20%, and was lower in 38 of the 40 scenes. It is still far from the 3.8 m/s³ of a smooth automatic demonstration.
+- **Joined answers alone** didn't reduce the jitter.
+- **The tasks finished** may still differ by chance: 5 scenes speak for the new model and none against it (p = 0.06). 40 of 40 means a true rate of probably 91% or more.
+- **Wrong object:** in 2 of 40 scenes, the model from a person's recordings picked up the block when it was told to move the cylinder, with and without joined answers. The test counts this as a missed grasp. The new model never did it.
+- **The training data differ too,** so this compares [two whole recipes](vla-training.md#two-sets-of-training-data), not single changes.
+
+![The model from a person's recordings on the left and the one with all four changes on the right, in the same two scenes](images/vla-side-by-side.gif)
+
+*Left: trained on a person's recordings. Right: with all four changes. Scene 1021 was picked because the left model failed in it: it takes the block instead of the cylinder. Scene 1006 was picked because its jitter is typical. The view is from the scene camera's place, but wider.*
+
+The model on the right is the one we use for now.
+
+### With the first arm
+
+The same comparison was made on 2026-12-30 with the [first arm](redraw.md#the-first-arm), a red block and no walls:
 
 | Measure | First tuned model | With joined answers | New training, with all four changes |
 |---|---|---|---|
@@ -17,15 +40,11 @@ The first [tuned VLA](vla-training.md#result) trembled and sometimes closed the 
 - **Joined answers alone** changed almost nothing.
 - **The tasks finished** differ by one, which is within chance.
 - **Missed grasps** fell from 5 to 2, both in scene 1012. These are too few to be sure.
-- **Two scenes still fail,** 1012 and 1021. [What still goes wrong](#what-still-goes-wrong) shows why.
+- **Two scenes failed,** 1012 and 1021. [What still goes wrong](#what-still-goes-wrong) shows why.
 
-![The first tuned model on the left and the new one on the right, in the same two scenes](images/vla-side-by-side.gif)
+A third training with more corrections [didn't improve it](#what-still-goes-wrong).
 
-*The first tuned model on the left, the new one on the right. Scene 1007 was picked because the first model missed a grasp in it, scene 1028 because its jitter is typical.*
-
-This is the model we use for now. A third training with more corrections [didn't improve it](#what-still-goes-wrong).
-
-**All of this was measured with the [first arm](redraw.md#the-first-arm)** and a red block. The automatic demonstrations work with the present arm too: all 300 succeeded on 2027-01-01, without pictures.
+**Don't compare the two tables as if only the training had changed.** The arm, the camera's place and the scene differ.
 
 ## Do it yourself
 
@@ -71,7 +90,7 @@ Step 4 writes to `outputs/vla-comparison`:
 | `results.md` | A table with all measures, and which scenes the GIFs show and why |
 | `results.json` | The same for programs, with the result of every scene |
 
-**The numbers in the GIFs come from all scenes of the test,** not only from the ones shown. The line behind the gripper is its path so far.
+**The numbers in the GIFs come from all scenes of the test,** not only from the ones shown. The view is from the scene camera's place on the wall, but wider, so that more of the arm is visible. The line behind the gripper is its path so far.
 
 **Which scenes are shown:** first one that the old model failed or missed in and the new one didn't, if there is one. Then the one with the most typical jitter. The first is picked to show the difference, so say so when you show the GIF to others. To choose yourself, add `--gif-scenes 1003 1007`. The tests aren't repeated for that.
 
@@ -146,6 +165,8 @@ During training, the model is scored by how close it comes to the demonstration.
 - **Smooth in simulation isn't proof for the real arm.** Real motors, gears and cameras add errors of their own.
 
 ## What still goes wrong
+
+**With the present arm, no scene failed in the test.** What follows is from the [first arm](#with-the-first-arm).
 
 We looked at the two scenes that the first steady model didn't finish, 1012 and 1021. In both, the gripper moved toward the object, swung back toward the middle of the desk and came down 60 to 70 mm beside it. A finger then hit the object. In two scenes that went well, it came down within 5 mm. The [corrections](#3-corrections-near-the-grasp) begin at most 25 mm beside the object, so they never showed a way back from there. 
 

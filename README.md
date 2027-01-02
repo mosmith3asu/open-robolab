@@ -4,7 +4,7 @@ An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-join
 
 ![The VLA model before and after the work on its jitter, side by side in the same two simulated scenes](docs/images/vla-side-by-side.gif)
 
-*Left: a VLA model that I fine-tuned on my own demonstrations. Right: the model after my work on its jitter. The numbers come from 40 scenes that neither model saw in training. Of the two shown, scene 1007 was picked because the first model missed a grasp in it.*
+*Left: a VLA model that I fine-tuned on my own demonstrations. Right: the model after my work on its jitter. The numbers come from 40 scenes that neither model saw in training. Of the two shown, scene 1021 was picked because the first model failed in it: it takes the block instead of the cylinder.*
 
 **Status:** the arm works in simulation and does its first tasks with a fine-tuned VLA. Its jitter is down by about a fifth, and I am still working on it. The physical arm is being designed and isn't built yet.
 
@@ -22,18 +22,18 @@ The arm follows a typed command, "put the red block on the yellow square" (green
 
 ### Results so far
 
-| In 40 unseen scenes | First model | With joined answers | Trained again, with all four changes |
+| In 40 unseen scenes | My 48 demonstrations | The same, with joined answers | Trained again, with all four changes |
 |---|---|---|---|
-| Tasks finished | 37 | 37 | 38 |
-| Missed grasps | 5 of 45 | 6 of 46 | 2 of 40 |
-| Jitter, as jerk of the gripper | 35.7 m/s³ | 35.6 m/s³ | 28.2 m/s³ |
-| Time per finished task | 9.9 s | 9.6 s | 5.7 s |
+| Tasks finished | 35 | 38 | 40 |
+| Missed grasps | 8 of 44 | 6 of 44 | 0 of 40 |
+| Jitter, as jerk of the gripper | 35.4 m/s³ | 35.9 m/s³ | 28.1 m/s³ |
+| Time per finished task | 9.9 s | 9.7 s | 5.7 s |
 
-- **The new training cut the jitter by about a fifth,** and tasks take a little over half the time. A perfectly smooth demonstration gets 3.8 m/s³, so there is more to do.
-- **Missed grasps fell from 5 to 2,** which is too few to be sure.
-- **The success rates differ only within chance.** With 40 scenes, 38 finished means a true rate of probably 83% to 99%.
+- **The new training cut the jitter by a fifth,** and tasks take a little over half the time. A perfectly smooth demonstration gets 3.8 m/s³, so there is more to do.
+- **It finished all 40 scenes.** That means a true success rate of probably 91% or more. The lead over the first model could still be chance (p = 0.06).
+- **The first model sometimes took the wrong object,** in 2 of 40 scenes. The new one never did.
 
-All of this is in simulation, with the first version of the arm. The simulation now has the [arm as designed](docs/physics-model.md), and the models have to be trained again for it. The recordings [can be reused](docs/redraw.md).
+All of this is in simulation, with the [arm as designed](docs/physics-model.md). Both models were trained for it, the first one on my demonstrations [repeated on the new arm](docs/redraw.md). An [earlier arm](docs/vla-steadiness.md#with-the-first-arm) gave a similar drop in jitter.
 
 ### Reducing the jitter
 
@@ -45,8 +45,6 @@ The first model trembled as it moved and sometimes closed the fingers beside the
 | **Smooth demonstrations:** 200 generated ones instead of the 48 by keyboard, which start and stop often | Tested together: a fifth less jitter, faster tasks |
 | **Corrections:** 100 demonstrations that start slightly beside the object | As above |
 | **Jerk penalty:** sudden changes count against the model in training | As above |
-
-In the two scenes that still fail, the arm [comes down beside the object](docs/vla-steadiness.md#what-still-goes-wrong).
 
 ## Teleoperation
 

@@ -12,11 +12,11 @@ Tunes the [VLA](glossary.md) on your own recordings, so that it can do the [VLA 
 
 Four scenes are too few for a success rate. The [test over many scenes](vla-steadiness.md#test-one-model) measures it. In use, this model trembled and sometimes missed the object. [VLA steadiness](vla-steadiness.md) describes what was changed since.
 
-**The arm has changed since.** These results are from the [first arm](redraw.md#the-first-arm), and no model has been trained on the present one.
+**The arm has changed since.** These results are from the [first arm](redraw.md#the-first-arm). On 2027-01-01, two models were trained for the present one on the same laptop, as described next. In 40 unseen scenes, the one from a person's recordings finished 35, and the one from automatic demonstrations all 40. [All results](vla-steadiness.md#result).
 
 ## Two sets of training data
 
-For the present arm we plan one model from each. Each is trained like its forerunner on the first arm, so that the two can be compared as before:
+For the present arm there is one model from each. Each is trained like its forerunner on the first arm, so that the two can be compared as before:
 
 | Data | Make it with | Penalty for sudden changes | Train into |
 |---|---|---|---|

@@ -12,7 +12,7 @@ What the [VLA](glossary.md) learns to do: two typed commands, numbered scenes, a
 - **Every scene has a number,** and the number always gives the same scene, on every computer. A reset puts everything back exactly, to the last digit.
 - **The arm can do them.** With exact positions and no person or model involved, a script finished all 140 scenes tried: 0 to 99 and 1000 to 1039.
 
-A person has recorded all 48 scenes, and a [model trained on them](vla-training.md#result) did both tasks in four test scenes. That was with the first arm and a red block. The recordings can be [used again](redraw.md).
+A person has recorded all 48 scenes, and a [model trained on them](vla-training.md#result) did both tasks in four test scenes. That was with the first arm and a red block. The recordings were [used again](redraw.md) for the present arm.
 
 ## Try and record
 

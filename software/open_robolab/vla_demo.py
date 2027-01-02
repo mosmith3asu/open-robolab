@@ -19,10 +19,10 @@ from open_robolab.train_vla import newest_model
 from open_robolab.vla_model import MISSING
 from open_robolab.vla_runner import VlaError, VlaRunner, add_model_options
 
-STEADY, MODELS = "outputs/vla-steady", "outputs/vla"  # where docs/vla-steadiness.md and train_vla save them
+STEADY, MODELS = "outputs/vla-automatic", "outputs/vla"  # where docs/vla-training.md and train_vla save them
 # A tuned model to download when there is none here: its name on huggingface.co and the commit, so that everyone
 # gets the same files. None offers no download. mosmith3/open-robolab-smolvla was tuned on the earlier arm and a red
-# block, so there is none until a model is tuned on this arm
+# block, so there is none until one for this arm is published
 PUBLISHED: tuple[str, str] | None = None
 STOP_WORDS = ("stop", "halt", "wait")
 MOST_ANSWERS = 60  # then give up. The first tuned model needed 17 to 20

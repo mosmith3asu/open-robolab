@@ -6,7 +6,7 @@ Type what the simulated arm should do, and a tuned [VLA](glossary.md) model does
 
 *The window and the 3D view, put side by side for this picture. A stand-in program that knows where the objects are moved the arm here, not the VLA model.*
 
-> **No trained model fits the present arm yet.** The simulation has had a new arm and a green block since 2027-01-01, and [our published model](https://huggingface.co/mosmith3/open-robolab-smolvla) was tuned on the [first arm](redraw.md#the-first-arm), which it still works with.
+> **There is no model to download for the present arm yet.** We have [trained one](vla-steadiness.md#result), but not published it. The simulation has had a new arm and a green block since 2027-01-01, and [our published model](https://huggingface.co/mosmith3/open-robolab-smolvla) was tuned on the [first arm](redraw.md#the-first-arm), which it still works with.
 
 ## Before you start
 
@@ -49,7 +49,7 @@ If you type a text that is refused while the arm works, it goes on with what it 
 | Option | Meaning |
 |---|---|
 | `"put the green block on the yellow square"` | Start with this command right away |
-| `--model FOLDER` | Another tuned model. Without it, the [steadier model](vla-steadiness.md) in `outputs/vla-steady` is used, or else the newest one in `outputs/vla` |
+| `--model FOLDER` | Another tuned model. Without it, the [steadier model](vla-steadiness.md) in `outputs/vla-automatic` is used, or else the newest one in `outputs/vla` |
 | `--scene 1005` | Start with this scene. The default is 1000, the first that is never used for training |
 
 `--device`, `--number-format`, `--steps` and `--rows-used` are those of the [VLA runner](vla-runner.md#try-it), and `--settings`, `--no-browser` and `--seconds` those of the [teleoperation demo](teleoperation.md#other-options).

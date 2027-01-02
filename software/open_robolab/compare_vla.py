@@ -35,6 +35,7 @@ HOLD_S = 1.0  # at the end of each scene
 WIDTH, HEIGHT, HEAD, PANEL = 720, 460, 48, 150  # in pixels: the picture, the line above it and the numbers below
 SIDE_SCALE = 0.75  # of each half of the side-by-side GIF
 SPEED_AXIS_M_S = 0.25
+WIDER_VIEW_DEG = 56  # from top to bottom. The real camera sees 43
 
 INK, QUIET, PAPER, LINE = (28, 32, 38), (98, 106, 117), (250, 250, 248), (214, 217, 220)
 COLORS = {"before": (190, 84, 32), "after": (20, 112, 140)}
@@ -123,8 +124,10 @@ class Replay:
         self._options = mujoco.MjvOption()
         self._options.sitegroup[:] = 0
         self._camera = mujoco.MjvCamera()
-        self._camera.lookat[:] = 0.19, 0.0, 0.10
-        self._camera.distance, self._camera.azimuth, self._camera.elevation = 0.78, 215, -24
+        # From the scene camera's place on the wall, because the walls block a view from outside
+        self._camera.type = mujoco.mjtCamera.mjCAMERA_FIXED
+        self._camera.fixedcamid = self._model.camera("scene").id
+        self._model.camera("scene").fovy = WIDER_VIEW_DEG  # only here, so that the arm isn't cut off at the top
 
     def look(self, moments, scene):
         """Per moment: the grasp point in m, the finger opening in m and the height of the object above its start."""
@@ -254,9 +257,14 @@ def save_gif(images, file):
     sheet = Image.new("RGB", (sample[0].width, sample[0].height * len(sample)))
     for k, image in enumerate(sample):
         sheet.paste(image, (0, k * image.height))
-    palette = sheet.quantize(256, method=Image.Quantize.MEDIANCUT)
+    # Most of these are the most common colors. The rest covers rare ones, such as the objects and the arm's red rings
+    colors = []
+    for count, method in ((150, Image.Quantize.MEDIANCUT), (100, Image.Quantize.MAXCOVERAGE)):
+        colors += sheet.quantize(count, method=method).getpalette()[:3 * count]
+    palette = Image.new("P", (1, 1))
+    palette.putpalette(colors)
     frames = [image.quantize(palette=palette, dither=Image.Dither.NONE) for image in images]
-    frames[0].save(file, save_all=True, append_images=frames[1:], loop=0, optimize=False, disposal=1,
+    frames[0].save(file, save_all=True, append_images=frames[1:], loop=0, optimize=True, disposal=1,
                    duration=[(70, 70, 60)[k % 3] for k in range(len(frames))])
 
 

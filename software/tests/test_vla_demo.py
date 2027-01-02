@@ -323,9 +323,9 @@ def test_the_command(monkeypatch, tmp_path, capsys):
     assert vla_demo.main([GREEN.command, "--no-browser", "--seconds", "3"]) == 0
     printed = capsys.readouterr().out
     assert "020000" in printed and f'Scene 1000: "{GREEN.command}"' in printed
-    (tmp_path / "outputs/vla-steady/checkpoints/010000/pretrained_model").mkdir(parents=True)
+    (tmp_path / "outputs/vla-automatic/checkpoints/010000/pretrained_model").mkdir(parents=True)
     assert vla_demo.main([GREEN.command, "--no-browser", "--seconds", "1"]) == 0
-    assert "vla-steady" in capsys.readouterr().out  # the steadier model goes first
+    assert "vla-automatic" in capsys.readouterr().out  # the steadier model goes first
 
 
 def test_a_published_model_is_downloaded_only_when_there_is_none_here(monkeypatch, tmp_path, capsys):

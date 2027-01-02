@@ -67,7 +67,7 @@ At the end, the terminal says how many updates per second the arm made. About 20
 
 ## 4. Let the trained model do it
 
-> **No trained model fits the present arm yet.** The simulation has had a new arm and a green block since 2027-01-01, and [our published model](https://huggingface.co/mosmith3/open-robolab-smolvla) was tuned on the [first arm](redraw.md#the-first-arm), which it still works with. **Until there is a new one, this step works only if you [train a model yourself](vla-training.md).**
+> **There is no model to download for the present arm yet.** We have [trained one](vla-steadiness.md#result), but not published it. The simulation has had a new arm and a green block since 2027-01-01, and [our published model](https://huggingface.co/mosmith3/open-robolab-smolvla) was tuned on the [first arm](redraw.md#the-first-arm), which it still works with. **Until there is a new one, this step works only if you [train a model yourself](vla-training.md).**
 
 In this demo, a [VLA](glossary.md) model, which turns camera pictures and a typed command into motions, moves the arm. It needs a larger install and about 12 GB of free space on Linux, or 8 GB on Windows.
 

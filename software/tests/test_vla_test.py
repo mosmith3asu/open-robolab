@@ -86,6 +86,31 @@ def test_the_gifs_show_a_fixed_scene_and_a_typical_one():
     assert all("middle" in why for _, why in scenes_to_show(after, after))
 
 
+def test_the_gifs_show_the_arm_inside_the_walls():
+    if not drawing_works():
+        pytest.skip("this computer can't draw pictures")
+    replay = compare_vla.Replay()
+    try:
+        moment = replay._data.qpos.copy()
+        before = replay.draw(moment, [], compare_vla.COLORS["after"]).astype(int)
+        moment[0] += 0.5  # turn the arm
+        moved = np.abs(replay.draw(moment, [], compare_vla.COLORS["after"]) - before).max(axis=2) > 30
+    finally:
+        replay.close()
+    assert moved.mean() > 0.05
+
+
+def test_a_gif_keeps_rare_colors(tmp_path):
+    from PIL import Image
+
+    shades = np.random.default_rng(0).integers(0, 60, (200, 300, 1)) + [120, 80, 50]
+    picture = Image.fromarray(shades.astype(np.uint8))
+    picture.paste((220, 20, 30), (10, 10, 16, 16))
+    compare_vla.save_gif([picture, picture], tmp_path / "test.gif")
+    shown = Image.open(tmp_path / "test.gif").convert("RGB").getpixel((12, 12))
+    assert np.abs(np.subtract(shown, (220, 20, 30))).max() < 20
+
+
 def test_a_skipped_scene_is_left_out_openly():
     sides = [Side("before", "Before", "old", False, ()), Side("after", "After", "new", True, ())]
     before = [result(1000), result(1001, misses=1)]
