@@ -67,9 +67,7 @@ At the end, the terminal says how many updates per second the arm made. About 20
 
 ## 4. Let the trained model do it
 
-> **There is no model to download for the present arm yet.** We have [trained one](vla-steadiness.md#result), but not published it. The simulation has had a new arm and a green block since 2027-01-01, and [our published model](https://huggingface.co/mosmith3/open-robolab-smolvla) was tuned on the [first arm](redraw.md#the-first-arm), which it still works with. **Until there is a new one, this step works only if you [train a model yourself](vla-training.md).**
-
-In this demo, a [VLA](glossary.md) model, which turns camera pictures and a typed command into motions, moves the arm. It needs a larger install and about 12 GB of free space on Linux, or 8 GB on Windows.
+In this demo, a [VLA](glossary.md) model, which turns camera pictures and a typed command into motions, moves the arm. The demo downloads [our model](https://huggingface.co/mosmith3/open-robolab-smolvla) by itself, about 1.4 GB. It needs a larger install and about 12 GB of free space on Linux, or 8 GB on Windows.
 
 **Only on Windows with an NVIDIA graphics card,** run this first. Otherwise the model runs without the card. Leave it out if you have no such card, because this version then crashes:
 
@@ -92,7 +90,7 @@ The browser and a window for typing open.
 4. **Type `put the blue cylinder on the yellow square`.** The objects are now in other places.
 5. **Close the window** to stop. Escape stops only the arm.
 
-**Without an NVIDIA graphics card, the arm moves in short steps** and stands still between them while the model thinks. A command took two to six minutes on our test computers, instead of some seconds. The model also fails now and then: it finished [38 of 40 test scenes](vla-steadiness.md#result). [More about this demo](vla-demo.md).
+**Without an NVIDIA graphics card, the arm moves in short steps** and stands still between them while the model thinks. A command took two to six minutes on our test computers, instead of some seconds. The model can still fail, although it finished [all 40 test scenes](vla-steadiness.md#result). [More about this demo](vla-demo.md).
 
 ## Start it again later
 

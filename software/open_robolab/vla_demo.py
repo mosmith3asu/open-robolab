@@ -21,9 +21,9 @@ from open_robolab.vla_runner import VlaError, VlaRunner, add_model_options
 
 STEADY, MODELS = "outputs/vla-automatic", "outputs/vla"  # where docs/vla-training.md and train_vla save them
 # A tuned model to download when there is none here: its name on huggingface.co and the commit, so that everyone
-# gets the same files. None offers no download. mosmith3/open-robolab-smolvla was tuned on the earlier arm and a red
-# block, so there is none until one for this arm is published
-PUBLISHED: tuple[str, str] | None = None
+# gets the same files. None offers no download. Earlier commits of this model are for
+# the first arm and a red block
+PUBLISHED: tuple[str, str] | None = ("mosmith3/open-robolab-smolvla", "92cf7843962c40c4fbdee2dd45dc9e0d7443c47e")
 STOP_WORDS = ("stop", "halt", "wait")
 MOST_ANSWERS = 60  # then give up. The first tuned model needed 17 to 20
 
