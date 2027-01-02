@@ -25,11 +25,10 @@ BEARING_6810_FIT = 0.15
 JOURNAL_FIT = -0.10
 PIN_FIT = 0.05
 SLIDE_FIT = 0.40          # parts that center each other
-HOLE = {3: 3.4, 4: 4.5, 5: 5.4, 8: 8.5}      # screw clearance holes
-HEAD = {3: (6.2, 3.4), 4: (8.0, 4.6), 5: (9.4, 5.6)}     # socket heads: diameter, depth
-NUT = {5: (8.2, 4.5)}     # across flats, depth
-NUT_M3 = 5.7              # slot for M3 nuts, 5.5 mm across flats
-INSERT_M3 = 4.0           # hole for a heat-set insert
+M4_HOLE = 4.5             # screw clearance hole
+M4_HEAD = (8.0, 4.6)      # socket head: diameter, depth
+M4_NUT = (7.2, 3.7)       # across flats, depth
+M4_THREAD = 3.5           # hole for a screw that cuts its own thread in the plastic
 TIP_RELIEF = 0.6          # chamfer on gear edges that lie on the bed
 
 SHAFT = 8.0               # 23HS22-2804D, D-181
@@ -37,6 +36,7 @@ STEEL_HUB = {"flange": 32, "barrel": 16, "length": 13, "flange_thickness": 3, "h
 FIRST_GEAR_FLANGE = 16    # radius
 CLAMP_FIT = 0.15          # printed hub on the motor shaft, before the clamp screws close it
 H = D["hub"]              # printed hub
+HUB_SCREW_SEAT = 5        # depth of the heads in the hub, so that 12 mm screws end flush with the gear's flange
 SWITCH = {"length": 20, "height": 10, "thickness": 6.4, "holes": 9.5}
 BOARD = 23.0
 
@@ -124,10 +124,10 @@ def stand():
     c = D["motor"]["hole_spacing_mm"] / 2
     for x in (c, -c):
         for y in (c, -c):
-            part -= cyl(HOLE[4] / 2, s0 - 1, s1 + 1, (x, y)) + cyl(HEAD[4][0] / 2, s1 - HEAD[4][1], s1 + 1, (x, y))
+            part -= cyl(M4_HOLE / 2, s0 - 1, s1 + 1, (x, y)) + cyl(M4_HEAD[0] / 2, s1 - M4_HEAD[1], s1 + 1, (x, y))
     for a in CORNERS:
         at = polar(R["ring_bolts"], a)
-        part -= cyl(HOLE[5] / 2, s0 - 1, s1 + 1, at) + hexagon(NUT[5][0], s0 - 1, s0 + NUT[5][1], at)
+        part -= cyl(M4_HOLE / 2, s0 - 1, s1 + 1, at) + hexagon(M4_NUT[0], s0 - 1, s0 + M4_NUT[1], at)
     return part
 
 
@@ -151,23 +151,23 @@ def ring():
     part -= cyl(CENTER_OUT + SLIDE_FIT / 2, s0 - 1, 16)
     part -= Pos(0, 0, 16) * Cone(CENTER_OUT + SLIDE_FIT / 2, RING_TIP - 0.1, 3.1, align=UP)
     for a in CORNERS:
-        part -= cyl(HOLE[5] / 2, s0 - 1, s1 + 1, polar(R["ring_bolts"], a))
+        part -= cyl(M4_HOLE / 2, s0 - 1, s1 + 1, polar(R["ring_bolts"], a))
     return part
 
 
 def sun_1():
-    """First gear. It takes the printed hub or the steel one, which have the same length and holes."""
+    """First gear. Three screws from the hub cut their thread in its flange. A steel hub may need other holes."""
     s0, s1 = S["hub"][1], S["sun 1 teeth"][1]
     top = S["sun 1 flange"][1]
-    part = cyl(FIRST_GEAR_FLANGE, s0, top) + gear(zs, xs, top, s1)
+    part = cyl(FIRST_GEAR_FLANGE, s0, top)
     part -= cyl((SHAFT + SLIDE_FIT) / 2, s0 - 1, 23)
     for a in CORNERS:
-        part -= cyl(INSERT_M3 / 2, s0 - 1, top - 0.5, polar(H["bolt_circle_mm"] / 2, a))
-    return part
+        part -= cyl(M4_THREAD / 2, s0 - 1, top + 1, polar(H["bolt_circle_mm"] / 2, a))
+    return part + (gear(zs, xs, top, s1) - cyl((SHAFT + SLIDE_FIT) / 2, top - 1, 23))
 
 
 def motor_hub():
-    """Split clamp for the motor shaft. Two M3 screws close it, and it presses on the shaft's flat.
+    """Split clamp for the motor shaft. One M4 screw closes it, and it presses on the shaft's flat.
 
     Drawn with the slit toward +X and the flat toward +Y, then turned to the holes of the first gear.
     """
@@ -179,14 +179,13 @@ def motor_hub():
     part += cyl(r + 0.5, flat_from + 0.3, s1) & block(-r, r, flat, r + 0.5, flat_from + 0.3, s1)
     part -= block(0, H["radius_mm"] + 1, -H["slit_mm"] / 2, H["slit_mm"] / 2, s0 - 1, s1 + 1)
     x, head, nut = H["clamp_screw_x_mm"], H["clamp_head_y_mm"], H["clamp_nut_y_mm"]
-    for s in H["clamp_screw_s_mm"]:
-        part -= Pos(x, -30, s) * Rot(-90, 0, 0) * Cylinder(HOLE[3] / 2, 60, align=UP)
-    part -= block(x - 3.3, 30, -30, -head, s0 - 1, s1 + 1)                          # seat for the heads
-    part -= block(x - NUT_M3 / 2, x + NUT_M3 / 2, nut, 30, s0 - 1, s1 + 1)          # slot that holds the nuts
+    part -= Pos(x, -30, H["clamp_screw_s_mm"]) * Rot(-90, 0, 0) * Cylinder(4.3 / 2, 60, align=UP)
+    part -= block(x - 4, 30, -30, -head, s0 - 1, s1 + 1)                            # seat for the head
+    part -= block(x - M4_NUT[0] / 2, x + M4_NUT[0] / 2, nut, 30, s0 - 1, s1 + 1)    # slot that holds the nut
     for a in (90, 180, 270):                                                        # the fourth hole falls in the slit
         at = polar(H["bolt_circle_mm"] / 2, a)
-        loose = HOLE[3] if a == 180 else HOLE[3] + 0.4                              # lets the two halves close
-        part -= cyl(loose / 2, s0 - 1, s1 + 1, at) + cyl(HEAD[3][0] / 2, s0 - 1, s0 + 4, at)
+        loose = M4_HOLE if a == 180 else M4_HOLE + 0.4                              # lets the two halves close
+        part -= cyl(loose / 2, s0 - 1, s1 + 1, at) + cyl(M4_HEAD[0] / 2, s0 - 1, s0 + HUB_SCREW_SEAT, at)
     return Rot(0, 0, 45) * part
 
 
@@ -206,11 +205,12 @@ def carrier_1():
     for a in PLANET_ANGLES:
         at = polar(ORBIT, a)
         part -= cyl((D["pins_mm"]["diameter"] + PIN_FIT) / 2, s0 - 1, s1 + 1, at)
-    part -= cyl(HEAD[5][0] / 2, s0 - 1, s0 + 5, ) + cyl(HOLE[5] / 2, s0 - 1, 80)
-    part -= hexagon(NUT[5][0], S["sun 2 teeth"][1] - NUT[5][1], 80, (0, 0))
+    part -= cyl(M4_HEAD[0] / 2, s0 - 1, s0 + 5, ) + cyl(M4_HOLE / 2, s0 - 1, 80)
+    part -= hexagon(M4_NUT[0], S["sun 2 teeth"][1] - M4_NUT[1], 80, (0, 0))
     return part
 
 
+LEVER_SEAT = 7            # depth of the heads in the lever, so that 40 mm screws fill their nuts
 SPIGOT = 1.5                              # pillars reach this far into the front plate
 
 
@@ -225,7 +225,7 @@ def carrier_2_rear():
     for a in PILLAR_ANGLES:
         at = polar(R["pillar_center"], a)
         part += cyl(R["pillar"], s1, front + SPIGOT, at)
-        part -= cyl(HOLE[5] / 2, s0 - 1, front + 5, at) + hexagon(NUT[5][0], s0 - 1, 49.5, at, a)
+        part -= cyl(M4_HOLE / 2, s0 - 1, front + 5, at) + cyl(M4_HEAD[0] / 2, s0 - 1, s0 + M4_HEAD[1], at)
     return part
 
 
@@ -238,13 +238,12 @@ def carrier_2_front():
     for a in PLANET_ANGLES:
         at = polar(ORBIT, a)
         part -= cyl((D["pins_mm"]["diameter"] + PIN_FIT) / 2, s0 - 1, pin_end + 0.2, at)
-    for a in PILLAR_ANGLES:                                              # flat heads, 0.6 below the bearing shoulder
+    for a in PILLAR_ANGLES:                                              # the screws from behind cut their thread here
         at = polar(R["pillar_center"], a)
-        part -= cyl(R["pillar"] + 0.1, s0 - 1, s0 + SPIGOT + 0.1, at) + cyl(HOLE[5] / 2, s0 - 1, s1 + 1, at)
-        part -= Pos(*at, s1 - 0.6 - 2.6) * Cone(HOLE[5] / 2, 5.2, 2.6, align=UP) + cyl(5.2, s1 - 0.6, s1 + 1, at)
+        part -= cyl(R["pillar"] + 0.1, s0 - 1, s0 + SPIGOT + 0.1, at) + cyl(M4_THREAD / 2, s0 - 1, s1 + 1, at)
     for a in CORNERS:
         at = polar(R["output_bolts"], a)
-        part -= cyl(HOLE[5] / 2, s0 - 1, end + 1, at) + hexagon(NUT[5][0], s0 - 1, s0 + NUT[5][1], at, a)
+        part -= cyl(M4_HOLE / 2, s0 - 1, end + 1, at) + hexagon(M4_NUT[0], s0 - 1, s0 + M4_NUT[1], at, a)
     return part
 
 
@@ -280,11 +279,11 @@ def front_housing():
         for s in (89, 90, 91, 92):
             part -= Pos(45, y, s) * Rot(0, 90, 0) * Cylinder(1.2, 12, align=UP)
     for a in CORNERS:
-        part -= cyl(HOLE[5] / 2, s0 - 1, s1 + 1, polar(R["ring_bolts"], a))
+        part -= cyl(M4_HOLE / 2, s0 - 1, s1 + 1, polar(R["ring_bolts"], a))
     x = -RANGE["sensor_strut_inner_mm"]
     part -= block(TAB[0] - 1, x, -RANGE["sensor_strut_half_width_mm"] - 0.15, RANGE["sensor_strut_half_width_mm"] + 0.15, s0 - 1, s1 + 1)
     for y in (8, -8):
-        part -= Pos(x - 1, y, 83.2) * Rot(0, 90, 0) * Cylinder(INSERT_M3 / 2, 8.5, align=UP)
+        part -= Pos(x - 1, y, 83.2) * Rot(0, 90, 0) * Cylinder(M4_THREAD / 2, 8.5, align=UP)
     return part
 
 
@@ -297,7 +296,7 @@ def sensor_bracket():
     part -= cyl(5, face - 1, s1 + 1)
     part -= block(-22, -fit + 0.1, -5, 5, face - 1, s1 + 1)             # wires
     for y in (8, -8):
-        part -= Pos(TAB[0] - 1, y, 83.2) * Rot(0, 90, 0) * (Cylinder(HOLE[3] / 2, 20, align=UP) + Cylinder(HEAD[3][0] / 2, 1 + HEAD[3][1], align=UP))
+        part -= Pos(TAB[0] - 1, y, 83.2) * Rot(0, 90, 0) * (Cylinder(M4_HOLE / 2, 20, align=UP) + Cylinder(M4_HEAD[0] / 2, 1 + 3, align=UP))
     return part
 
 
@@ -313,10 +312,10 @@ def lever():
     lug = RANGE["lug_half_deg"]
     part += sector(R["lever_hub"], inner, 180 - lug, 180 + lug, S["stop lug"][0], s0 + 1)
     for r in LEVER["hole_radii_mm"]:
-        part -= cyl(HOLE[8] / 2, s0 - 1, s1 + 1, (r, 0))
+        part -= cyl(M4_HOLE / 2, s0 - 1, s1 + 1, (r, 0))
     for a in CORNERS:
         at = polar(R["output_bolts"], a)
-        part -= cyl(HOLE[5] / 2, s0 - 1, s1 + 1, at) + cyl(HEAD[5][0] / 2, s1 - 6, s1 + 1, at)
+        part -= cyl(M4_HOLE / 2, s0 - 1, s1 + 1, at) + cyl(M4_HEAD[0] / 2, s1 - LEVER_SEAT, s1 + 1, at)
     return part - cyl(3.05, s1 - 2.6, s1 + 1)
 
 
@@ -333,6 +332,11 @@ def motor_shaft():
     return Rot(0, 0, hub_turn()) * shaft
 
 
+def screw(length, thread=False):
+    """M4 socket head screw with its head below zero. `thread` leaves out the part that cuts into the plastic."""
+    return Cylinder((M4_THREAD if thread else 4) / 2, length, align=UP) + Pos(0, 0, -4) * Cylinder(3.5, 4, align=UP)
+
+
 def steel_hub():
     """The fallback for the printed hub."""
     s0, s1 = S["hub"][0], S["hub"][0] + STEEL_HUB["length"]
@@ -345,15 +349,13 @@ def bought():
     half = M["size_mm"] / 2
     items = {"motor": block(-half, half, -half, half, -M["body_length_mm"], 0) + cyl(M["pilot_diameter_mm"] / 2, 0, M["pilot_height_mm"])
              + motor_shaft()}
-    for k, s in enumerate(H["clamp_screw_s_mm"]):
-        x, y = H["clamp_screw_x_mm"], H["clamp_head_y_mm"]
-        screw = Cylinder(1.5, H["clamp_screw_length_mm"], align=UP) + Pos(0, 0, -3) * Cylinder(2.75, 3, align=UP)
-        nut = Pos(0, 0, y + H["clamp_nut_y_mm"]) * extrude(RegularPolygon(2.75, 6, major_radius=False, rotation=30), 2.4)
-        items[f"M3x16 clamp {k + 1}"] = Rot(0, 0, hub_turn()) * Pos(x, -y, s) * Rot(-90, 0, 0) * (screw + nut)
+    x, y = H["clamp_screw_x_mm"], H["clamp_head_y_mm"]
+    nut = Pos(0, 0, y + H["clamp_nut_y_mm"]) * extrude(RegularPolygon(3.5, 6, major_radius=False, rotation=30), 3.2)
+    items["M4x20 clamp"] = Rot(0, 0, hub_turn()) * Pos(x, -y, H["clamp_screw_s_mm"]) * Rot(-90, 0, 0) * (screw(20) + nut)
     for k, a in enumerate((90, 180, 270)):
-        s = S["hub"][0] + 4
-        at = polar(H["bolt_circle_mm"] / 2, a + hub_turn())
-        items[f"M3x12 hub {k + 1}"] = cyl(1.5, s, s + 12, at) + cyl(2.75, s - 3, s, at)
+        items[f"M4x12 hub {k + 1}"] = Pos(*polar(H["bolt_circle_mm"] / 2, a + hub_turn()), S["hub"][0] + HUB_SCREW_SEAT) * screw(12, thread=True)
+    for k, y in enumerate((8, -8)):
+        items[f"M4x16 bracket {k + 1}"] = Pos(TAB[0] + 3, y, 83.2) * Rot(0, 90, 0) * screw(16, thread=True)
     b = B["planet"]
     for k, a in enumerate(PLANET_ANGLES):
         at = polar(ORBIT, a)
@@ -369,16 +371,15 @@ def bought():
     for k, a in enumerate(CORNERS):
         at = polar(R["ring_bolts"], a)
         top = S["front housing flange"][1]
-        items[f"M5x90 {k + 1}"] = cyl(2.5, top - 90, top, at) + cyl(4.25, top, top + 5, at) + hexagon(8, 0.3, 4.3, at)
+        items[f"M4x90 {k + 1}"] = Pos(*at, top) * Rot(180, 0, 0) * screw(90) + hexagon(7, 0.3, 3.5, at)
         at = polar(R["output_bolts"], a)
-        top = S["lever"][1] - 6
-        items[f"M5x40 {k + 1}"] = cyl(2.5, top - 40, top, at) + cyl(4.25, top, top + 5, at) + hexagon(8, 79.4, 83.4, at, a)
+        top = S["lever"][1] - LEVER_SEAT
+        items[f"M4x40 {k + 1}"] = Pos(*at, top) * Rot(180, 0, 0) * screw(40) + hexagon(7, 79.3, 82.5, at, a)
         x, y = (M["hole_spacing_mm"] / 2 * (1 if v > 0 else -1) for v in at)
         items[f"M4 head {k + 1}"] = cyl(2, 0.1, 6, (x, y)) + cyl(3.5, 5.4, 9.4, (x, y))
     for k, a in enumerate(PILLAR_ANGLES):
-        at = polar(R["pillar_center"], a)
-        items[f"M5x40 flat {k + 1}"] = cyl(2.5, 45.4, 84, at) + Pos(*at, 82.8) * Cone(2.5, 5, 2.6, align=UP) + hexagon(8, 45.4, 49.4, at, a)
-    items["M5x40 core"] = cyl(2.5, 38, 78, (0, 0)) + cyl(4.25, 33, 38) + hexagon(8, 73.7, 77.7, (0, 0))
+        items[f"M4x40 carrier {k + 1}"] = Pos(*polar(R["pillar_center"], a), S["carrier 2 rear plate"][0] + M4_HEAD[1]) * screw(40, thread=True)
+    items["M4x40 core"] = Pos(0, 0, 38) * screw(40) + hexagon(7, 74.5, 77.7, (0, 0))
     return items
 
 

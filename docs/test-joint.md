@@ -1,6 +1,6 @@
 # Shoulder test joint
 
-One full-size shoulder joint (J2) on a stand, to measure the printed gearbox before the arm is designed around it. **The owner approved the 2D design on 2026-12-25, and the 3D model and print files follow it.** On 2026-12-31 it got a printed motor hub and a simple A4988 driver, for the [$300 arm](low-cost-arm.md). The other printed parts are unchanged. Nothing has been printed, bought or measured yet.
+One full-size shoulder joint (J2) on a stand, to measure the printed gearbox before the arm is designed around it. **The owner approved the 2D design on 2026-12-25, and the 3D model and print files follow it.** On 2026-12-31 it got a printed motor hub and a simple A4988 driver, for the [$300 arm](low-cost-arm.md). On 2027-01-02 its screws became M4, without metal inserts. Only the holes in the other printed parts changed. Nothing has been printed, bought or measured yet.
 
 ![The test joint](images/test-joint-model.png)
 
@@ -43,10 +43,10 @@ Blue sizes come from the motor's drawing. Orange ones with a question mark are o
 
 ![First gear, hub with its screws, and motor](images/test-joint-hub.png)
 
-- **It is a split clamp.** Two M3 screws squeeze it onto the shaft and onto the shaft's flat.
-- **The clamp has to do the work.** By calculation it grips with 3.0 N·m when tight, and with 0.8 N·m if the plastic relaxes until a quarter of the tension is left. The motor gives at most 0.6 N·m on this driver. This assumes 500 N in each screw and a friction of 0.2, both our estimates.
+- **It is a split clamp.** One M4 screw squeezes it onto the shaft and onto the shaft's flat.
+- **The clamp has to do the work.** By calculation it grips with 2.8 N·m when tight, and with 0.7 N·m if the plastic relaxes until a quarter of the tension is left. The motor gives at most 0.6 N·m on this driver. This assumes 900 N in the screw and a friction of 0.2, both our estimates.
 - **The flat alone isn't enough.** It would press on the plastic with about 54 MPa, close to what PLA can take.
-- **A [steel hub][hub8] is the fallback.** It has the same length and holes, so no other part changes.
+- **A [steel hub][hub8] is the fallback.** It has the same length. Its screw holes may differ, so the first gear is printed again to match.
 
 **It passes if it hasn't slipped after all of this,** first at a 1.0 A limit with 3.7 kg, then at 1.5 A:
 
@@ -54,7 +54,7 @@ Blue sizes come from the motor's drawing. Orange ones with a question mark are o
 2. Lift and lower 4.6 kg at 200 mm thirty times.
 3. Block the lever ten times, with the luggage scale.
 4. Hold 4.6 kg for 30 minutes, then measure the motor's temperature.
-5. Take the motor out. The line must be unbroken, the hub without cracks, and both screws still tight.
+5. Take the motor out. The line must be unbroken, the hub without cracks, and the clamp screw still tight.
 
 Lost motor steps look the same as a slipping hub while it runs, so only the line tells them apart. Repeat the test if the current limit is raised later.
 
@@ -72,7 +72,7 @@ These are calculated at low speed, with 80% gearbox efficiency.
 
 - **The limit is a peak.** In small steps the driver shapes the current like a sine wave, so the motor gets about 70% of the torque that the same number means in the motor's data.
 - **Set the limit before connecting the motor.** Measure the voltage between the small adjusting screw and ground. It is 8 × limit × sense resistor, so 0.80 V for 1.0 A and 1.20 V for 1.5 A with 0.1 Ω resistors. Read the two resistors next to the chip: R100 means 0.1 Ω, R050 0.05 Ω and R068 0.068 Ω.
-- **Cooling:** stick the heat sink on the chip, touching nothing else, and point a 40 mm fan at it from about 20 mm away. Run it from the same 24 V as the driver.
+- **Cooling:** stick the heat sink on the chip, touching nothing else, and point a small fan at it from close by. Check the voltage on its label: a 24 V fan can run from the same 24 V as the driver, a 12 V or 5 V fan needs its own supply. Start the fan before the motor.
 - **If the chip overheats, it switches off by itself and doesn't report it,** then on again once it has cooled. The lever falls meanwhile. Test every higher limit with the lever supported first.
 - **Power the driver's logic (VDD) from 3.3 V,** also on the CNC shield, where it is the pin marked 5V. With 5 V it needs [at least 3.5 V][a4988d] on its inputs, so it may not recognize the control board's signals.
 - **Put a 100 µF, 50 V capacitor** across the motor supply, next to the driver. The CNC shield may already have one.
@@ -132,22 +132,20 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 
 ## Parts to order
 
-**About $132 to buy, including $37 for a safe bench supply.** The power parts are used again in the arm's power box. Prices marked *estimate* were not read from a shop page. The others are from the [arm's parts list](../hardware/arm-parts/parts.csv), without tax.
+**About $81 to buy, of which $37 is for a safe bench supply.** The motor, the relay, one bearing and the power parts are used again in the arm, so only about $11 is spent on the test alone. Prices marked *estimate* were not read from a shop page. The others are from the [arm's parts list](../hardware/arm-parts/parts.csv), without tax.
 
 | Part | Count | Cost |
 |---|---|---|
 | Motor, [23HS22-2804D][motor], with an 8 mm shaft | 1 | $17.68 |
 | [6810 bearings][b6810], 50 × 65 × 7 mm | 2 | $14.58 with shipping |
-| Screws in M2, M5 and M8, metal inserts, and grease, listed below | | $39.59, partly estimate |
 | AS5600 board with a 6 × 2.5 mm magnet | 1 | $3.50 |
-| 24 V fan, 40 mm, [pack of four][fan]. Any 24 V fan you have works too | 1 | $11.24, from a saved page |
 | 12 V relay with **two** changeover contacts, such as the [G2RL-2][relay], with a 12 V, 1 W Zener diode, a 1N4007 diode, an NPN transistor such as a 2N2222, and resistors: 1 kΩ and two of 10 kΩ | 1 set | $8, estimate |
 | Emergency stop in a box | 1 | $10.99 |
 | Fuses with a holder, start button and diodes | 1 set | $11, estimate |
 | Metal or flame-rated box that covers the supply's mains terminals | 1 | $15, estimate |
 | [Steel hub][hub8] for an 8 mm shaft, 32 mm across, 13 mm long, four holes 24 mm apart. **Only if the printed hub fails** | 1 | $15.49 for two |
 
-**On hand, as reported by the owner,** in the [list](../hardware/parts-on-hand.md). If you start from nothing, expect about $65 more plus the supply, partly an estimate.
+**On hand, as reported by the owner,** in the [list](../hardware/parts-on-hand.md). If you start from nothing, expect about $85 more plus the supply, partly an estimate.
 
 | Part | Count |
 |---|---|
@@ -157,35 +155,37 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 | 608 bearings, 8 × 22 × 7 mm | 9 |
 | 8 mm steel rod, cut to 3 × 20 mm and 3 × 40 mm for the gear pins | Try it in a 608 bearing first |
 | PLA | About 1.1 kg, a guess |
-| 24 V supply, with mains inlet and cord. It has open mains terminals, so use it only in a closed box | 1 |
+| 24 V, 15 A supply, with mains inlet and cord. One joint needs 3 A at most, so 15 A is plenty. Put a 3 A fuse in its 24 V output, because the supply itself can push 15 A through a fault. It has open mains terminals, so use it only in a closed box | 1 |
+| Small fan for the driver, needed above 1.0 A | 1. A 24 V fan can share the supply. Any other fan needs its own |
+| Petroleum jelly for the gear teeth | A thin film |
+
+**Every screw is M4 with a socket head.** Eight of them cut their own thread in the plastic, so no metal inserts are needed.
 
 | Screws and nuts | Count | For |
 |---|---|---|
-| M5 × 90 socket head | 4 | Stand, ring and front housing |
-| M5 × 40 socket head | 5 | Lever (4), core of the second sun (1) |
-| M5 × 40 flat head | 3 | Joining the two halves of carrier 2 |
-| M5 nut | 12 | All of the above |
-| M4 × 20 socket head, with nut | 4 | Motor |
-| M3 × 12 socket head | 3 | Hub to the first gear |
-| M3 × 16 socket head | 4 | Hub clamp (2), sensor bracket (2) |
-| M3 nut | 2 | Hub clamp |
-| M3 heat-set insert, 3 mm long, for a 4 mm hole | 6 | First gear (4, one is only used by a steel hub), front housing (2) |
-| M2 × 12, with nut | 2 | Home switch |
-| M8 × 40, with nut | 1 | Hanging the weight |
+| M4 × 90 | 4 | Stand, ring and front housing |
+| M4 × 40 | 9 | Lever (4), carrier 2 (3), core of the second sun (1), hanging the weight (1) |
+| M4 × 20 | 5 | Motor (4), hub clamp (1) |
+| M4 × 16 | 2 | Sensor bracket |
+| M4 × 12 | 3 | Hub to the first gear |
+| M4 nut | 15 | Ring (4), lever (4), motor (4), and one each for the core, the clamp and the weight |
+| Cable tie, 2.5 mm wide | 1 | Home switch |
 
-The steel hub needs four M3 × 6 screws instead of the M3 × 12 ones, and comes with its own set screws. The two front housing inserts may be up to 4 mm long.
+- **Keep to these lengths.** A longer screw can jam a gear, mainly the three M4 × 12 and the three M4 × 40 in carrier 2.
+- **Eight screws go straight into plastic:** the three M4 × 12, the three M4 × 40 in carrier 2, and the two M4 × 16. Turn them in slowly and straight, and stop when the head touches. If you take one out, start it in its old thread by turning it backward until it clicks in. If a screw won't start, open its hole with a 3.5 mm drill.
+- **A steel hub needs its own first gear.** Measure the hub's holes, change the gear's holes in the model, and print that 17 mm part again.
 
 ## Put it together
 
 ![The parts in the order they go together](images/test-joint-exploded.png)
 
-1. **First gear and hub.** Press the inserts into the first gear. Screw the hub onto it with the three M3 × 12 screws. Put the two M3 nuts into the hub's slot and the M3 × 16 screws in loosely. Turn the hub's flat to the shaft's flat and slide both on, with the hub 2 mm from the motor's face. Tighten the two clamp screws in turn, firmly by hand with the short key, about 0.3 N·m. Draw the [test line](#the-printed-hub). Do this before mounting the motor, because the stand covers the screws later.
+1. **First gear and hub.** Screw the hub onto the first gear with the three M4 × 12 screws. Put an M4 nut into the hub's slot and the M4 × 20 screw in loosely. Turn the hub's flat to the shaft's flat and slide both on, with the hub 2 mm from the motor's face. Tighten the clamp screw firmly by hand with the short end of the key, about 0.7 N·m. Draw the [test line](#the-printed-hub). Do this before mounting the motor, because the stand covers the screw later.
 2. **Motor.** Push the motor's gear through the stand from behind. Fasten it from the front with the M4 screws, with the nuts behind the motor's flange. Lay the centering ring in its groove.
-3. **Carrier 1.** Put the M5 × 40 screw and nut through the second sun. Press in the three short pins, flush at the front. Add the taller washers and the stage 1 planets with their bearings, bearing side toward the carrier.
-4. **Carrier 2.** Put the four output nuts in the front half and the three nuts in the rear half. Press the long pins into the rear half. Add the stage 2 planets with two bearings each and the thinner washers. Close it with the front half and the flat-head screws.
+3. **Carrier 1.** Put an M4 × 40 screw and nut through the second sun. Press in the three short pins, flush at the front. Add the taller washers and the stage 1 planets with their bearings, bearing side toward the carrier.
+4. **Carrier 2.** Put the four output nuts in the front half. Press the long pins into the rear half. Add the stage 2 planets with two bearings each and the thinner washers. Close it with the front half, and screw it together from behind with three M4 × 40 screws.
 5. **Output bearings.** Press one 6810 into the front housing from behind and one from the front, with the spacer between them. Push carrier 2 in from behind.
-6. **Close it.** Grease the teeth. Mesh carrier 1 with the first gear, put the ring over it, then slide on carrier 2 with the front housing. Fasten with the M5 × 90 screws.
-7. **Lever, switch and sensor.** Screw on the lever, glue in the magnet, and add the switch and the sensor bracket. Turn the joint by hand through its range before connecting power.
+6. **Close it.** Put a thin film of petroleum jelly on the teeth. Mesh carrier 1 with the first gear, put the ring over it, then slide on carrier 2 with the front housing. Fasten with the M4 × 90 screws.
+7. **Lever, switch and sensor.** Screw on the lever with four M4 × 40 screws and glue in the magnet. Tie the switch to its wall with the cable tie through the slots, slide it until the track presses it, and fix it with a drop of hot glue. Add the sensor bracket with the M4 × 16 screws. Turn the joint by hand through its range before connecting power.
 
 ## What this means for the arm
 
@@ -207,7 +207,7 @@ uv run --python 3.12 --with build123d==0.15.0 --with matplotlib python hardware/
 uv run --python 3.12 --with build123d==0.15.0 --with matplotlib python hardware/test-joint/check_test_joint_model.py
 ```
 
-All passed on 2026-12-31 on Linux. The first checks the tooth counts, gaps between parts, print sizes and stress, tests the drawn teeth for overlap, calculates the hub and the motor's torque, and redraws the section. It also writes the three-view sheet that the 3D model will be compared with.
+All passed on 2027-01-02 on Linux. The first checks the tooth counts, gaps between parts, print sizes and stress, tests the drawn teeth for overlap, calculates the hub and the motor's torque, and redraws the section. It also writes the three-view sheet that the 3D model will be compared with.
 
 - **The model has no overlapping parts,** including simplified bought parts, with either hub, and with the lever at seven angles from -114.5° to 114.5°. The hard stops catch it at 115°.
 - **The gears turn without overlapping.** This was checked on the 2D tooth outlines of one stage, over three teeth of the ring. The 3D gears were checked in one position.
@@ -219,13 +219,14 @@ What is not settled:
 - **Fits** for bearings, pins and screws are first guesses. Printed holes usually come out small.
 - **Stress** uses a simple formula and leaves out heat, wear and slow sagging. The motor may get hot enough to soften the PLA hub or stand, so measure it first, as described under [Print](#print).
 - **The switch and sensor board** differ between sellers. Measure them before printing the parts that hold them.
+- **Threads in the plastic** have not been tested. They are meant for this test joint only, because they wear when a screw is taken out often.
+- **Petroleum jelly** gets thin when warm, so look at the teeth after long runs and add more if they look dry.
 - **The printed hub** is calculated with a simple lever model and an assumed friction. PLA slowly gives way under a steady load, more so when warm, so its test matters.
 - **The relay circuit and the cooling** have not been built.
 
 [hub8]: https://www.walmart.com/ip/710290168
 [b6810]: https://www.ebay.com/itm/385461738198
 [motor]: https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d
-[fan]: https://www.ebay.com/itm/156710522689
 [relay]: https://www.digikey.ca/en/products/detail/omron-electronics-inc-emc-div/G2RL-2-DC12/368870
 [a4988d]: https://cdn.shopify.com/s/files/1/0903/0218/5736/files/A4988.pdf
 [a4988]: https://www.pololu.com/product/1182

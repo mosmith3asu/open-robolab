@@ -19,11 +19,11 @@ Gears and bearings,Steel pins 8 x 18 mm,"J2 to J6, short pins",18,10,3.79,priced
 Gears and bearings,Steel pins 8 x 36 mm,"J2 and J3, long pins",6,10,13.85,priced,yes,,https://www.zoro.com/zoro-select-standard-dowel-pin-8-mm-nominal-dia-36-mm-l-steel-10-pk-m390700800036/i/G3423981/,Cut from the 8 mm rod on hand if it is round
 Gears and bearings,Flange hubs for 8 mm shaft,J2 motor,1,2,15.49,priced,no,now,https://www.walmart.com/ip/710290168,
 Gears and bearings,Flange hubs for 5 mm shaft,J1 J3 J4 J5 motors,4,2,11.49,priced,no,after test joint,https://www.pololu.com/product/1998,
-Gears and bearings,Grease for plastic gears,All joints,1,1,6.00,estimate,no,now,,Not in the first budget
+Gears and bearings,Grease for plastic gears,All joints,1,1,6.00,estimate,no,after test joint,,Not in the first budget. The test joint uses petroleum jelly
 Structure and fasteners,PLA for the whole arm,"Gears, links, base",4,4,30.00,part estimate,no,after test joint,https://filamenthound.com/material/pla,"$7.50 a kg in a 4 kg pack. 4 kg is our estimate, beyond the PLA on hand for the test joint"
 Structure and fasteners,"M3, M4 and M6 screws and nuts",All,1,1,10.00,estimate,yes,,,Lengths still to be checked
-Structure and fasteners,"M2, M5 and M8 screws and nuts",All,1,1,20.00,estimate,no,now,,Long M5 screws are not in common kits
-Structure and fasteners,Heat-set inserts M2 to M5,All,1,1,13.59,priced,no,now,https://www.walmart.com/c/kp/metric-inserts-kits,238 pieces
+Structure and fasteners,"M2, M5 and M8 screws and nuts",All,1,1,20.00,estimate,no,after test joint,,"Not needed by the test joint. M4 is the default since D-204, so the arm may need few of these"
+Structure and fasteners,Heat-set inserts M2 to M5,All,1,1,13.59,priced,no,after test joint,https://www.walmart.com/c/kp/metric-inserts-kits,238 pieces
 Structure and fasteners,Alignment pins 6 mm,Connectors,3,10,4.00,estimate,no,after test joint,,
 Wiring,"18 AWG wire, 8 m",Power,1,1,12.99,priced,yes,,https://www.studica.com/18-awg-redblack-flexible-silicone-bonded-wire-8m,
 Wiring,"Twisted pair wire, 8 m",Data,1,1,9.99,priced,yes,,https://www.studica.com/22-awg-twisted-greenyellow-can-flexible-silicone-wire-8m,

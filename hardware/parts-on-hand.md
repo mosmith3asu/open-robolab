@@ -120,6 +120,9 @@ The gripper design makes the final choice. The [servo in the budget](../docs/sup
 | Power cord and inlet | 1 | Must have a ground wire. The [planned inlet](../docs/supporting-hardware.md#budget) is rated 15 A, with a switch and fuse | as reported by the owner, rating unconfirmed |
 | 18 AWG wire, twisted pair wire, XT30 plugs | Not counted | The planned plug is the [XT30(2+2)](../docs/connector-requirements.md#a-plug-that-would-fit), with two extra data pins. These have two pins, so they suit power only, such as between the supply and the arm | as reported by the owner |
 | C-clamps, lamps and camera stand | Not counted | The desk needs three 3-inch clamps. The stand must hold the camera about 750 mm above the desk | as reported by the owner, sizes unconfirmed |
-| M3, M4 and M6 bolts and nuts | Plenty | Lengths not known yet. The test joint also needs M2, M5 and M8 | as reported by the owner |
+| M4 screws and nuts | Many, also 90 mm long | The default size (D-204). Other lengths not known yet. The test joint needs [these](../docs/test-joint.md#parts-to-order) | as reported by the owner |
+| M3 and M6 bolts and nuts | Plenty | Lengths not known yet | as reported by the owner |
+| Small fan | 1 | Voltage not known yet. Cools the driver of the test joint | as reported by the owner |
+| Petroleum jelly | 1 | For the gear teeth of the test joint | as reported by the owner |
 
 - **Try the rod before cutting it:** it should slide into a 608 bearing by hand without play. Such rod is often hardened, so it needs a cutting disc instead of a hacksaw. Wear eye protection, and round the cut edges.

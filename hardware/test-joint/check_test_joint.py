@@ -85,7 +85,7 @@ def space():
     at_least("carrier pillar to ring teeth", RING_TIP - R["pillar_center"] - R["pillar"], 1)
     at_least("carrier to ring teeth", RING_TIP - R["carrier"], 1)
     at_least("carrier plate outside the planet pins", R["carrier"] - ORBIT - p["diameter"] / 2, 3)
-    nut = 4.65                                         # M5 nut, half its corner width
+    nut = 4.05                                         # M4 nut, half its corner width
     at_least("output nuts to planet pins, around the axis",
              math.sqrt(ORBIT ** 2 + R["output_bolts"] ** 2 - 2 * ORBIT * R["output_bolts"] * math.cos(math.radians(15)))
              - p["diameter"] / 2 - nut, 1)
@@ -98,10 +98,10 @@ def space():
           f"{S['carrier 1'][1] - S['planets 1'][0]} mm for {p['stage_1_length']} mm")
     at_least("housing wall around the output bearings", R["housing_barrel"] - b["output"]["outside"] / 2, 5)
     at_least("lever track outside the housing", R["lever_track_inner"] - R["housing_barrel"], 2)
-    at_least("lever track inside the ring bolt heads", R["ring_bolts"] - 4.25 - R["lever_hub"], 2)
+    at_least("lever track inside the ring bolt heads", R["ring_bolts"] - 3.5 - R["lever_hub"], 2)
     at_least("lever to sensor strut", RANGE["sensor_strut_inner_mm"] - R["lever_hub"], 4)
 
-    at_least("housing web to ring bolt heads", R["ring_bolts"] - 4.25 - R["housing_web"], 0.5)
+    at_least("housing web to ring bolt heads", R["ring_bolts"] - 3.5 - R["housing_web"], 0.5)
     at_least("lever track passes over the stop blocks", S["lever track"][0] - S["stop blocks"][1], 1)
     at_least("stop lug clears the housing web", S["stop lug"][0] - S["front housing web"][1], 1)
 
@@ -192,17 +192,18 @@ def motor_and_hub():
     worst = motor_torque(max(D["driver"]["current_limits_a"]))
     s0, s1 = S["hub"]
     wall_mid = (H["radius_mm"] + r) / 2                       # hinge opposite the slit
-    screws = 2 * H["screw_pull_n"]
+    screws = H["screw_pull_n"]
     press = screws * (H["clamp_screw_x_mm"] + wall_mid) / wall_mid
     grip = 2 * H["friction"] * press * r / 1000
-    check("grip on the shaft, screws tight", grip >= 2 * worst, f"{grip:.1f} N*m, motor gives up to {worst:.2f}")
+    check("grip on the shaft, screw tight", grip >= 2 * worst, f"{grip:.1f} N*m, motor gives up to {worst:.2f}")
     check("grip with a quarter of the tension left", grip * H["pull_left"] >= worst, f"{grip * H['pull_left']:.2f} N*m")
     check("pressure on the shaft bore", press / (2 * r * (s1 - s0)) <= 25, f"{press / (2 * r * (s1 - s0)):.0f} MPa, limit 25")
-    head = H["screw_pull_n"] / (math.pi / 4 * (5.5 ** 2 - 3.4 ** 2))
-    check("pressure under the clamp screw heads", head <= 40, f"{head:.0f} MPa, limit 40, about two thirds of PLA's strength")
+    head = H["screw_pull_n"] / (math.pi / 4 * (7 ** 2 - 4.3 ** 2))
+    check("pressure under the clamp screw head", head <= 40, f"{head:.0f} MPa, limit 40, about two thirds of PLA's strength")
     # Tension and bending in the hinge, without the material the screw hole at 180 degrees takes away.
-    hinge = (H["radius_mm"] - r) * (s1 - s0) - 4 * 6.2 - (s1 - s0 - 4) * 3.4
+    hinge = (H["radius_mm"] - r) * (s1 - s0) - 5 * 8 - (s1 - s0 - 5) * 4.5
     print(f"        hinge pulled with {(press - screws) / hinge:.0f} MPa")
+    print(f"        each screw thread in the first gear's flange carries {worst * 1000 / 3 / (H['bolt_circle_mm'] / 2):.0f} N sideways")
     half = math.sqrt(r ** 2 - (M["shaft_across_flat_mm"] - r) ** 2)
     on_flat = s1 - (M["shaft_length_mm"] - M["shaft_flat_length_mm"])
     push = worst * 1000 / (2 / 3 * half) * 2 / (half * on_flat)
@@ -303,8 +304,8 @@ def draw_section(ax):
     box("hub", M["shaft_diameter_mm"] / 2, D["hub"]["radius_mm"], C["hub"])
     ax.add_patch(Rectangle((20, ORBIT - pin), 20, 2 * pin, fc=C["steel"], ec="#222", lw=0.8))
     ax.add_patch(Rectangle((43, ORBIT - pin), 40, 2 * pin, fc=C["steel"], ec="#222", lw=0.8))
-    ax.add_patch(Rectangle((38, -2.5), 40, 5, fc=C["steel"], ec="#222", lw=0.8))
-    ax.add_patch(Rectangle((80, -R["output_bolts"] - 2.5), 40, 5, fc=C["steel"], ec="#222", lw=0.8))
+    ax.add_patch(Rectangle((38, -2), 40, 4, fc=C["steel"], ec="#222", lw=0.8))
+    ax.add_patch(Rectangle((80, -R["output_bolts"] - 2), 40, 4, fc=C["steel"], ec="#222", lw=0.8))
     ax.plot([-90, 140], [0, 0], color="#c00", lw=0.7, ls="-.")
 
     notes = [("NEMA-23 motor", (-28, 12), (-28, 20)),
@@ -353,7 +354,7 @@ def draw_gears(ax):
             offset = (spin - tooth) - (a + math.pi)
             sun_spin = a - offset * zp / zs + math.pi / zs
     ax.fill(*turned(sun, sun_spin).T, fc="#f2c078", ec="#222", lw=0.8)
-    ax.add_patch(Circle((0, 0), 2.5, fc=C["steel"], ec="#222"))
+    ax.add_patch(Circle((0, 0), 2, fc=C["steel"], ec="#222"))
     ax.annotate("", (-55, -72), (55, -72), arrowprops=dict(arrowstyle="<->", lw=0.8))
     ax.text(0, -77, "110", ha="center", va="center", fontsize=9)
     for text, xy, at in (("Sun, 15 teeth", (4, 6), (-62, 72)), ("Planet, 30 teeth", (6, 38), (22, 72)),

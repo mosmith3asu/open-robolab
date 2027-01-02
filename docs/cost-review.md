@@ -29,13 +29,12 @@ The full list with shop links is in [`parts.csv`](../hardware/arm-parts/parts.cs
 
 ## What to buy first
 
-For the [shoulder test joint](test-joint.md), these are needed in the chosen design, about $75:
+For the [shoulder test joint](test-joint.md), order from [its own list](test-joint.md#parts-to-order), about $81. It no longer needs new screws, metal inserts, grease or a fan. From the arm's parts, it uses:
 
 | Part | Cost |
 |---|---|
 | Shoulder motor, 23HS22-2804D | $17.68 |
 | Two 6810 bearings, with shipping | $14.58 |
-| Screws in M2, M5 and M8, metal inserts, and grease | $39.59, partly estimated |
 | Angle sensor for the test | $3.50 |
 
 - **Don't order the SERVO57D ($17.69) or the CAN boards ($9.38).** The arm now uses simple step drivers.

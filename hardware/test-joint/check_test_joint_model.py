@@ -63,7 +63,7 @@ if __name__ == "__main__":
     print("3. First gear and hub")
     near = {k: v for k, v in parts.items() if k in ("stand", "centering ring", "carrier 1", "sun 1") or k.startswith("planet 1")}
     compare({"steel hub": steel_hub()}, {**near, "motor": extra["motor"]}, "steel hub instead of the printed one")
-    turning = {k: v for k, v in {**parts, **extra}.items() if k in ("motor hub", "sun 1") or k.startswith("M3x")}
+    turning = {k: v for k, v in {**parts, **extra}.items() if k in ("motor hub", "sun 1") or k.startswith(("M4x12", "M4x20"))}
     for angle in (30, 60):
         compare({k: Rot(0, 0, angle) * v for k, v in turning.items()}, {"stand": parts["stand"], "centering ring": parts["centering ring"]},
                 f"hub turned {angle} degrees")
@@ -72,9 +72,9 @@ if __name__ == "__main__":
 
     print("4. Lever turned")
     moving = {k: v for k, v in parts.items() if k in ("lever", "carrier 2 front")}
-    moving.update({k: v for k, v in extra.items() if k.startswith("M5x40 ") and k[-1].isdigit() and "flat" not in k})
+    moving.update({k: v for k, v in extra.items() if k.startswith("M4x40 ") and k[-1].isdigit() and "carrier" not in k})
     fixed = {k: v for k, v in parts.items() if k in ("stand", "ring", "front housing", "sensor bracket")}
-    fixed.update({k: v for k, v in extra.items() if k.startswith("M5x90") or k == "motor"})
+    fixed.update({k: v for k, v in extra.items() if k.startswith("M4x90") or k == "motor"})
     for angle in (-RANGE["stop_deg"] + 0.5, -RANGE["joint_limit_deg"], -45, 45, RANGE["joint_limit_deg"], RANGE["stop_deg"] - 0.5):
         compare({k: Rot(0, 0, angle) * v for k, v in moving.items()}, fixed, f"{angle:g} degrees")
     beyond = shared(Rot(0, 0, RANGE["stop_deg"] + 1) * parts["lever"], parts["front housing"])

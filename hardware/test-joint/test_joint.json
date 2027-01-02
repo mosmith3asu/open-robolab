@@ -2,7 +2,7 @@
   "about": "Approved sizes of the shoulder test joint. Millimeters, newton meters, degrees. Explained in docs/test-joint.md. 's' is the distance along the joint axis: 0 at the motor's mounting face, positive toward the lever.",
   "gears": {"module_mm": 1.25, "pressure_angle_deg": 20, "sun_teeth": 15, "planet_teeth": 30, "ring_teeth": 75, "planets": 3, "profile_shift_sun": 0.2, "backlash_per_mesh_mm": 0.15},
   "motor": {"size_mm": 57.3, "hole_spacing_mm": 47.14, "pilot_diameter_mm": 38.1, "pilot_height_mm": 1.6, "shaft_length_mm": 21, "shaft_diameter_mm": 8.0, "shaft_flat_length_mm": 15, "shaft_across_flat_mm": 7.5, "holding_nm": 1.2, "rated_current_a": 2.8, "resistance_ohm": 0.95, "body_length_mm": 56, "rear_shaft_length_mm": 13.5},
-  "hub": {"radius_mm": 17, "bolt_circle_mm": 24, "slit_mm": 2, "clamp_screw_x_mm": 9.5, "clamp_screw_s_mm": [5.2, 11.8], "clamp_screw_length_mm": 16, "clamp_head_y_mm": 7.5, "clamp_nut_y_mm": 5.8, "screw_pull_n": 500, "friction": 0.2, "pull_left": 0.25},
+  "hub": {"radius_mm": 17, "bolt_circle_mm": 24, "slit_mm": 2, "clamp_screw_x_mm": 9.7, "clamp_screw_s_mm": 8.5, "clamp_screw_length_mm": 20, "clamp_head_y_mm": 6.5, "clamp_nut_y_mm": 5.5, "screw_pull_n": 900, "friction": 0.2, "pull_left": 0.25},
   "driver": {"type": "A4988", "current_limits_a": [1.0, 1.5, 2.0], "sense_ohm": 0.1, "supply_v": 24},
   "along_axis_mm": {
     "stand upright": [0, 10],
