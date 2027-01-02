@@ -25,6 +25,8 @@ python firmware/joint/bench/bench_check.py --virtual
 
 ### 1. Wire it, with the power off
 
+The 24 V comes from the [bench supply](bench-supply.md). Finish its own checklist first, and connect it last, with the emergency stop pressed.
+
 | Control board (XIAO ESP32-S3) | To |
 |---|---|
 | D0 | Driver, STEP |

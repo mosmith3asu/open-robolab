@@ -1,0 +1,35 @@
+{
+  "note": "Wiring of the test joint's 24 V bench supply. Lengths in mm. 'source' says where a value comes from.",
+  "wires": [
+    {"id": 1, "from": "inlet ground pin", "to": "ground bolt", "color": "green", "label": "Ground", "size": "18 AWG"},
+    {"id": 2, "from": "ground bolt", "to": "supply ground terminal", "color": "green", "label": "Ground", "size": "18 AWG"},
+    {"id": 3, "from": "ground bolt", "to": "box door", "color": "green", "label": "Ground", "size": "18 AWG"},
+    {"id": 4, "from": "inlet live out", "to": "supply L", "color": "black", "label": "Live", "size": "18 AWG"},
+    {"id": 5, "from": "inlet neutral out", "to": "supply N", "color": "white", "label": "Neutral", "size": "18 AWG"},
+    {"id": 6, "from": "supply +V", "to": "fuse holder in", "color": "red", "label": "+24 V, not fused", "size": "18 AWG or thicker"},
+    {"id": 7, "from": "fuse holder out", "to": "stop NC in", "color": "red", "label": "+24 V, fused", "size": "18 AWG"},
+    {"id": 8, "from": "stop NC out", "to": "output plug +", "color": "red", "label": "+24 V, after the stop", "size": "18 AWG"},
+    {"id": 9, "from": "supply -V", "to": "output plug -", "color": "blue", "label": "24 V minus", "size": "18 AWG"}
+  ],
+  "contacts": [
+    {"name": "mains switch", "from": "inlet live pin", "to": "inlet switched live"},
+    {"name": "mains fuse", "from": "inlet switched live", "to": "inlet live out"},
+    {"name": "inlet neutral", "from": "inlet neutral pin", "to": "inlet neutral out"},
+    {"name": "24 V fuse", "from": "fuse holder in", "to": "fuse holder out"},
+    {"name": "stop", "from": "stop NC in", "to": "stop NC out"}
+  ],
+  "ground_metal": ["ground bolt", "supply ground terminal", "box door"],
+  "ratings_a": {
+    "24 V fuse": {"value": 3.0, "source": "choice"},
+    "supply output": {"value": 15.0, "source": "label"},
+    "stop contact at 24 V DC": {"value": 4.0, "source": "similar button's page (VIOX LA38), not this button's"},
+    "18 AWG wire": {"value": 6.0, "source": "Mean Well installation manual"},
+    "XT30 plug": {"value": 15.0, "source": "shop page"},
+    "mains fuse": {"value": 6.3, "source": "choice"},
+    "mains cord": {"value": 10.0, "source": "usual rating of an 18 AWG cord, read yours"}
+  },
+  "supply": {"length": 215, "width": 115, "height": 50, "efficiency": 0.88, "power_factor": 0.6, "source": "sizes of a similar S-360-24, efficiency of a Mean Well LRS-350-24, power factor estimated"},
+  "box": {"length": 297, "width": 198, "depth": 117, "plate_length": 249, "plate_width": 152, "outside": [305, 203, 152], "source": "shop page, VEVOR 12 x 8 x 6 in"},
+  "mains_v": 115,
+  "arm_current_a": 8.0
+}

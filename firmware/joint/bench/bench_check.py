@@ -398,7 +398,7 @@ class Check:
         if self.virtual:
             self.link.send("supply on")
         else:
-            self.person("Release the emergency stop and press the start button, so that 24 V is back")
+            self.person("Release the emergency stop, and press the start button if there is one, so that 24 V is back")
         time.sleep(0.5)
         state = self.link.state()
         need(state["state"] == "fault" and not state["motor"], "the motor switched itself on again")
