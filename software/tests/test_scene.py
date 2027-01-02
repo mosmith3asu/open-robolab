@@ -5,6 +5,7 @@ These run from the repository, because they read the files in hardware/.
 
 import json
 import sys
+import zlib
 from pathlib import Path
 
 import mujoco
@@ -37,7 +38,12 @@ def test_files_match_the_hardware_data(path):
 
 
 def test_the_hole_picture_matches_the_hardware_data():
-    assert build_scene.PICTURE.read_bytes() == build_scene.hole_picture(), "run software/scripts/build_scene.py"
+    def unpacked(png):  # the same picture can be packed in other bytes, as Python 3.15 does on Windows
+        size, packed = png[:33], png[33:]
+        return size, zlib.decompress(packed[8:8 + int.from_bytes(packed[:4], "big")])
+
+    saved, drawn = unpacked(build_scene.PICTURE.read_bytes()), unpacked(build_scene.hole_picture())
+    assert saved == drawn, "run software/scripts/build_scene.py"
 
 
 @pytest.mark.parametrize("parts", [{}, {"desk": None}, {"gripper": None}, {"gripper": None, "desk": None}])
