@@ -18,6 +18,11 @@ jl, mc = cs.jl, cs.mc
 # motor sits at the shoulder, and one 0.07 kg servo each drives J4, J5, J6 and the gripper.
 MASSES = {"J3 drive": [0.15, 0.20, 0.28], "J4 drive": [0.10, 0.13, 0.17],
           "J5 drive": [0.12, 0.15, 0.19], "J6 drive": [0.08, 0.11, 0.15]}
+# D-280: the shoulder motor bought. Its maker's 24 V graph (turns per second, N*m) and data sheet.
+mc.MAKER["23HS30-2804S2"] = {"holding_nm": 1.9, "points": [
+    (0.83, 1.85), (3.33, 1.56), (5, 1.05), (6.67, 0.90), (8.33, 0.75), (10, 0.60)]}
+cs.MOTORS["23HS30-2804S2"] = dict(cs.MOTORS["23HE22-2804S"], holding_nm=1.9, resistance_ohm=1.13, inductance_mh=4.8,
+                                  rotor_inertia_kg_m2=4.4e-5, curve_from="23HS30-2804S2")
 BELT, GEAR = 0.95, 0.80  # efficiency of one tight belt stage, and of a plain gear pair
 DESIGNS = {  # name: tags of the rows in the parts list that it uses besides "both"
     "Belts, NEMA-17 shoulder": {"simple", "nema17", "belts"},
@@ -32,6 +37,7 @@ BELT_DRIVES = [("J1", "17HS19-2004S1", 8, GEAR), ("J2", "17HS19-2004S1", 36, BEL
           ("J2", "23HS22-2804D", 36, BELT**2), ("J3", "17HS19-2004S1", 25, BELT**2), ("J3", "17HS19-2004S1", 36, BELT**2)]
 # With gears, the elbow motor stays at the elbow, with the mass in loads.json.
 GEAR_DRIVES = [("J1", "17HS19-2004S1", 8, GEAR), ("J2", "17HS19-2004S1", 45, GEAR), ("J2", "23HS22-2804D", 36, GEAR),
+               ("J2", "23HS30-2804S2", 36, GEAR),
                ("J3", "17HS19-2004S1", 36, GEAR)]
 
 
@@ -80,7 +86,7 @@ def evaluate(case):
         for joint, motor, ratio, efficiency in GEAR_DRIVES if gears else BELT_DRIVES:
             i = jl.JOINTS.index(joint)
             both = [(moving[i], slow[i]), (working[i], speed[i])]
-            limits = (0.54, 0.7, 0.85) if motor.startswith("23") else (0.5, 0.75, 0.85)
+            limits = (0.253, 0.354, 0.5) if motor == "23HS30-2804S2" else (0.54, 0.7, 0.85) if motor.startswith("23") else (0.5, 0.75, 0.85)
             text += f"\n    {joint} {motor} {ratio}:1  " + "  ".join(
                 f"{limit * cs.MOTORS[motor]['current_a']:.1f} A " + "/".join(
                     f"{mc.margin(cs.MOTORS[motor], ratio, both, efficiency, g, limit=limit):.2f}" for g in ("maker", "cross"))

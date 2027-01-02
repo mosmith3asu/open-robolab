@@ -31,7 +31,9 @@
 - **The shoulder sinks when power is lost** instead of falling, at about 3° per second by calculation.
 - **The elbow margin is 1.6 and 1.4** with heavy masses, against 1.8 and 1.6 with belts, because gears waste more power.
 - **Correction on December 31, 2026: the shoulder margins above are too high for an A4988 set to 1.5 A.** That limit is the peak of a sine, which gives about 70% of the torque assumed here. With heavy masses, the shoulder's margin becomes 1.0 and 1.4, or 1.3 and 1.9 at the driver's 2.0 A maximum. J1 stays above 1.9, and J3 is 1.5 and 1.4. The [test joint](test-joint.md#driver-cooling-and-relay) shows which driver the shoulder needs ([D-203](decisions.md)).
-- **An A4988 at 1.5 A runs the NEMA-23 below its 2.8 A rating.** At 1.0 A the margin falls to about 1.0, so cooling is a must. A larger driver at 2.0 A costs about $12 more and gives 1.9 and 2.5.
+- **Stronger shoulder motor since January 2, 2027: the 23HS30-2804S2** ([D-280](decisions.md)), for $0.58 more, which the table above leaves out. With heavy masses, its calculated margin on an A4988 is 1.5 at a 1.0 A peak and 2.0 at 1.4 A, from the [maker's graph][s2curve]. At full speed, a cross-check with another maker's motor gives only 1.1, so the test joint has to settle that.
+- **With that motor and an MG995 in the gripper** ([D-281](decisions.md)), the chosen arm adds up to about $282 all new, or $376 with power and safety, and $247 is left to buy.
+- **With the first motor, an A4988 at 1.5 A runs the NEMA-23 below its 2.8 A rating.** At 1.0 A the margin falls to about 1.0, so cooling is a must. A larger driver at 2.0 A costs about $12 more and gives 1.9 and 2.5.
 - **The $287 needs a printed hub on the shoulder motor.** [D-101](decisions.md) chose a steel one, so test a printed hub first. $279 also needs a new 45:1 gearbox.
 - **It assumes the [recommended savings](cost-review.md#recommended):** gear pins cut from an 8 mm rod, and one thin bearing at each joint with a small bearing opposite. The small J3 planets keep their bearings.
 - **Motor sensors added later cost about $46,** with the larger driver for the NEMA-23.
@@ -65,7 +67,8 @@ These points are the reason the [spec](spec.md#drivetrain) asks for before using
 | J1 base | 17HS19 motor, printed gears, 8:1, as planned |
 | J2 shoulder | 17HS19 motor, two belt steps, 45:1 |
 | J3 elbow | 17HS19 motor beside the shoulder, two belt steps, 36:1, the last along the upper arm |
-| J4, J5, J6 and gripper | One [Waveshare ST3215][st] servo each |
+| J4, J5 and J6 | One [Waveshare ST3215][st] servo each |
+| Gripper | An MG995 servo with its own 6 V converter, since January 2, 2027 ([D-281](decisions.md)) |
 | Control | One ESP32-S3 board and simple A4988 step drivers in the base. The servos share one data line |
 
 The parts and prices are in [`low_cost_arm.csv`](../hardware/arm-parts/low_cost_arm.csv).
@@ -132,6 +135,7 @@ What is uncertain:
 - **The belt lengths are not chosen,** and the price for each length was not checked.
 
 [drives]: https://howtomechatronics.com/how-it-works/what-is-the-best-3d-printed-drive-for-your-next-robotic-project/
+[s2curve]: https://files.omc-stepperonline.com/23HS30-2804S2_Torque_Curve.pdf
 [st]: https://www.waveshare.com/st3215-servo.htm?sku=22414
 [st-test]: https://robonine.com/testing-of-feetech-sts3215-servomotor-backlash-repeatability-and-torque/
 [gt2]: https://www.handsontec.com/dataspecs/gt2-belt-B.pdf

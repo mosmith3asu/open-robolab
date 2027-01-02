@@ -8,7 +8,9 @@ The choices are in [`drives.json`](../hardware/motor-choice/drives.json). Motor 
 
 ## Result
 
-> **Changed on 2026-12-30:** the shoulder motor is now the [23HS22-2804D](https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d) ([D-181](decisions.md)), because the 23HE22-2804S is closed at the back. The numbers below are still for the old motor. For the new one, the same calculation gives a margin of 1.6 (1.5 in the cross-check) with heavy masses, 29 to 37 N·m when blocked, and sinking at 4.3 to 6.0° per second without power. It borrows the old motor's torque graph, scaled by holding torque, and its rotor inertia.
+> **Changed again on 2027-01-02:** the shoulder motor is the 23HS30-2804S2 ([D-280](decisions.md)).
+
+> **Changed on 2026-12-30:** the shoulder motor became the [23HS22-2804D](https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d) ([D-181](decisions.md)), because the 23HE22-2804S is closed at the back. The numbers below are still for the old motor. For the new one, the same calculation gives a margin of 1.6 (1.5 in the cross-check) with heavy masses, 29 to 37 N·m when blocked, and sinking at 4.3 to 6.0° per second without power. It borrows the old motor's torque graph, scaled by holding torque, and its rotor inertia.
 
 > **Also changed on 2026-12-30:** the 17HS08-1004S is closed at the back too, so three joints change ([D-182](decisions.md)). This is calculated, and the space at the wrist isn't checked.
 >

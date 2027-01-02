@@ -31,7 +31,7 @@ M4_NUT = (7.2, 3.7)       # across flats, depth
 M4_THREAD = 3.5           # hole for a screw that cuts its own thread in the plastic
 TIP_RELIEF = 0.6          # chamfer on gear edges that lie on the bed
 
-SHAFT = 8.0               # 23HS22-2804D, D-181
+SHAFT = 8.0               # 23HS30-2804S2, D-280
 STEEL_HUB = {"flange": 32, "barrel": 16, "length": 13, "flange_thickness": 3, "hole_circle": 24}
 FIRST_GEAR_FLANGE = 16    # radius
 CLAMP_FIT = 0.15          # printed hub on the motor shaft, before the clamp screws close it
@@ -163,7 +163,7 @@ def sun_1():
     part -= cyl((SHAFT + SLIDE_FIT) / 2, s0 - 1, 23)
     for a in CORNERS:
         part -= cyl(M4_THREAD / 2, s0 - 1, top + 1, polar(H["bolt_circle_mm"] / 2, a))
-    return part + (gear(zs, xs, top, s1) - cyl((SHAFT + SLIDE_FIT) / 2, top - 1, 23))
+    return part + (gear(zs, xs, top, s1) - cyl((SHAFT + SLIDE_FIT) / 2, top - 1, D["motor"]["shaft_length_mm"] + 1.5))
 
 
 def motor_hub():

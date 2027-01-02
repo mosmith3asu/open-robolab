@@ -29,17 +29,16 @@ The full list with shop links is in [`parts.csv`](../hardware/arm-parts/parts.cs
 
 ## What to buy first
 
-For the [shoulder test joint](test-joint.md), order from [its own list](test-joint.md#parts-to-order), about $81. It no longer needs new screws, metal inserts, grease or a fan. From the arm's parts, it uses:
+For the [shoulder test joint](test-joint.md), order from [its own list](test-joint.md#parts-to-order). It no longer needs new screws, metal inserts, grease or a fan. From the arm's parts, it uses:
 
 | Part | Cost |
 |---|---|
-| Shoulder motor, 23HS22-2804D | $17.68 |
+| Shoulder motor, 23HS30-2804S2 ([D-280](decisions.md)) | $18.26 |
 | Two 6810 bearings, with shipping | $14.58 |
 | Angle sensor for the test | $3.50 |
 
 - **Don't order the SERVO57D ($17.69) or the CAN boards ($9.38).** The arm now uses simple step drivers.
 - **The 8 mm steel hub ($15.49) is a backup,** in case the printed one fails.
-- **The motor has a spare choice.** Two were in stock on December 30. The longer [23HS30-2804D][n23l] has the same 8 mm shafts, for $24.31, with 87 in stock.
 
 ## Ways to save
 
@@ -140,7 +139,6 @@ What is uncertain:
 
 [d42]: https://electropeak.com/mks-servo42d-nema17-closed-loop-stepper-motor-driver
 [abra]: https://abra-electronics.com/electromechanical/motors/motor-controllers/mot-servo42d-can-mks-servo42d-can-mb-closed-loop-stepper-motor-board-without-motor.html
-[n23l]: https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-9nm-269oz-in-2-8a-3-2v-57x57x76mm-4-wires-23hs30-2804d
 [xtcheap]: https://sologood.net/products/5-10pairs-amass-xt302-2-female-xt30pb2-2-male-gold-plated-plug-with-signal-pin-xt30u-aapter-for-rc-drone-aircraft-model
 [st]: https://www.waveshare.com/st3215-servo.htm?sku=22414
 [s3095]: https://aifitlab.com/products/feetech-sts3095-servo-motor

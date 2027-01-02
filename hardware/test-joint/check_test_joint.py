@@ -317,9 +317,9 @@ def draw_section(ax):
              ("Carrier 2, the output", (64, -34), (72, -84))]
     for text, xy, at in notes:
         ax.annotate(text, xy, at, ha="center", va="center", fontsize=9, arrowprops=dict(arrowstyle="-", lw=0.7, color="#333"))
-    for a, z, y in ((0, 106, -92), (106, 126, -92), (-56, 0, -92)):
+    for a, z, y in ((0, 106, -92), (106, 126, -92), (-M["body_length_mm"], 0, -92)):
         ax.annotate("", (a, y), (z, y), arrowprops=dict(arrowstyle="<->", lw=0.8))
-        ax.text((a + z) / 2, y - 5, f"{z - a}", ha="center", va="center", fontsize=9)
+        ax.text((a + z) / 2, y - 5, f"{z - a:g}", ha="center", va="center", fontsize=9)
     ax.set_xlim(-114, 172), ax.set_ylim(-102, 100)
     ax.set_aspect("equal"), ax.axis("off")
     ax.set_title("Section through the joint axis (mm). The lower half is cut through a carrier pillar", fontsize=12)
@@ -436,7 +436,7 @@ def views():
             ry("lever", x0 - hub, x0 + length + end, fill="#dcecf5"),
             {"rect": [x0 - 68, 0, 12, 56], "fill": "#f9dde4"},
             {"rect": [x0 - 68, 0, 80, 6], "fill": "#f9dde4"},
-            {"rect": [x0 - ghost_motor, y(0), 57.3, 56], "ghost": True},
+            {"rect": [x0 - ghost_motor, y(0), M["size_mm"], M["body_length_mm"]], "ghost": True},
         ],
         "dims": [
             {"from": [0, 0], "to": [0, size[1]], "side": "left", "status": "assumed", "name": "overall depth"},
@@ -457,11 +457,11 @@ def views():
             rs("front housing barrel", h - 40.5, h + 40.5),
             rs("lever", h - hub, h + hub, fill="#dcecf5"),
             {"rect": [0, h - 15, 6, 30], "fill": "#f9dde4"},
-            {"rect": [y(0), h - ghost_motor, 56, 57.3], "ghost": True},
+            {"rect": [y(0), h - ghost_motor, M["body_length_mm"], M["size_mm"]], "ghost": True},
         ],
         "dims": [
             {"from": [y(126), 0], "to": [y(0), 0], "side": "bottom", "status": "assumed", "name": "lever front to motor"},
-            {"from": [y(0), size[2]], "to": [y(-56), size[2]], "side": "top", "status": "given", "name": "motor"},
+            {"from": [y(0), size[2]], "to": [y(-M["body_length_mm"]), size[2]], "side": "top", "status": "given", "name": "motor"},
             {"from": [y(126), 0], "to": [y(106), 0], "side": "bottom", "level": 2, "status": "assumed", "name": "lever"},
         ]}
     for shape in front_view["shapes"] + top_view["shapes"] + right_view["shapes"]:

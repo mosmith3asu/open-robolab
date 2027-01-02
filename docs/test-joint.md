@@ -1,6 +1,6 @@
 # Shoulder test joint
 
-One full-size shoulder joint (J2) on a stand, to measure the printed gearbox before the arm is designed around it. **The owner approved the 2D design on 2026-12-25, and the 3D model and print files follow it.** On 2026-12-31 it got a printed motor hub and a simple A4988 driver, for the [$300 arm](low-cost-arm.md). On 2027-01-02 its screws became M4, without metal inserts. Only the holes in the other printed parts changed. Nothing has been printed, bought or measured yet.
+One full-size shoulder joint (J2) on a stand, to measure the printed gearbox before the arm is designed around it. **The owner approved the 2D design on 2026-12-25, and the 3D model and print files follow it.** On 2026-12-31 it got a printed motor hub and a simple A4988 driver, for the [$300 arm](low-cost-arm.md). On 2027-01-02 its screws became M4, without metal inserts. Only the holes in the other printed parts changed. The same day it got a stronger motor ([D-280](decisions.md)), which changed the first gear and the hub slightly. Nothing has been printed, bought or measured yet.
 
 ![The test joint](images/test-joint-model.png)
 
@@ -44,11 +44,11 @@ Blue sizes come from the motor's drawing. Orange ones with a question mark are o
 ![First gear, hub with its screws, and motor](images/test-joint-hub.png)
 
 - **It is a split clamp.** One M4 screw squeezes it onto the shaft and onto the shaft's flat.
-- **The clamp has to do the work.** By calculation it grips with 2.8 N·m when tight, and with 0.7 N·m if the plastic relaxes until a quarter of the tension is left. The motor gives at most 0.6 N·m on this driver. This assumes 900 N in the screw and a friction of 0.2, both our estimates.
-- **The flat alone isn't enough.** It would press on the plastic with about 54 MPa, close to what PLA can take.
+- **The clamp has to do the work.** By calculation it grips with 2.8 N·m when tight, and with 0.7 N·m if the plastic relaxes until a quarter of the tension is left. The motor gives at most 0.67 N·m at the 1.4 A limit below. This assumes 900 N in the screw and a friction of 0.2, both our estimates.
+- **The flat alone isn't enough.** It would press on the plastic with about 49 MPa, close to what PLA can take.
 - **A [steel hub][hub8] is the fallback.** It has the same length. Its screw holes may differ, so the first gear is printed again to match.
 
-**It passes if it hasn't slipped after all of this,** first at a 1.0 A limit with 3.7 kg, then at 1.5 A:
+**It passes if it hasn't slipped after all of this,** first at a 1.0 A limit with 3.7 kg, then at 1.4 A:
 
 1. Before assembly, draw a thin line across the motor shaft and the hub's rear face.
 2. Lift and lower 4.6 kg at 200 mm thirty times.
@@ -64,14 +64,15 @@ Lost motor steps look the same as a slipping hub while it runs, so only the line
 
 | Current limit | Motor torque | Joint can lift, 200 mm from the axis | Blocked, a scale there reads at most | Cooling |
 |---|---|---|---|---|
-| 1.0 A | 0.30 N·m | 8.7 N·m, 4.4 kg | 6 kg | Heat sink |
-| 1.5 A | 0.45 N·m | 13.1 N·m, 6.6 kg | 8 kg | Heat sink and fan |
-| 2.0 A, the [most it can do][a4988] | 0.61 N·m | 17.5 N·m, 8.8 kg | 11 kg | Heat sink and fan, untested |
+| 1.0 A | 0.48 N·m | 13.8 N·m, 7.0 kg | 9 kg | Heat sink |
+| 1.25 A | 0.60 N·m | 17.3 N·m, 8.7 kg | 11 kg | Heat sink and fan |
+| 1.4 A, **the most to use with the printed hub** | 0.67 N·m | 19.3 N·m, 9.8 kg | 12 kg | Heat sink and fan |
 
 These are calculated at low speed, with 80% gearbox efficiency.
 
+- **Don't go above 1.4 A until the printed hub has passed its test.** The driver [could give 2.0 A][a4988], but then a clamp that has relaxed would slip. At the motor's full rated current, a blocked joint could break its teeth.
 - **The limit is a peak.** In small steps the driver shapes the current like a sine wave, so the motor gets about 70% of the torque that the same number means in the motor's data.
-- **Set the limit before connecting the motor.** Measure the voltage between the small adjusting screw and ground. It is 8 × limit × sense resistor, so 0.80 V for 1.0 A and 1.20 V for 1.5 A with 0.1 Ω resistors. Read the two resistors next to the chip: R100 means 0.1 Ω, R050 0.05 Ω and R068 0.068 Ω.
+- **Set the limit before connecting the motor.** Measure the voltage between the small adjusting screw and ground. It is 8 × limit × sense resistor, so 0.80 V for 1.0 A and 1.12 V for 1.4 A with 0.1 Ω resistors. Read the two resistors next to the chip: R100 means 0.1 Ω, R050 0.05 Ω and R068 0.068 Ω.
 - **Cooling:** stick the heat sink on the chip, touching nothing else, and point a small fan at it from close by. Check the voltage on its label: a 24 V fan can run from the same 24 V as the driver, a 12 V or 5 V fan needs its own supply. Start the fan before the motor.
 - **If the chip overheats, it switches off by itself and doesn't report it,** then on again once it has cooled. The lever falls meanwhile. Test every higher limit with the lever supported first.
 - **Power the driver's logic (VDD) from 3.3 V,** also on the CNC shield, where it is the pin marked 5V. With 5 V it needs [at least 3.5 V][a4988d] on its inputs, so it may not recognize the control board's signals.
@@ -110,7 +111,7 @@ Build and check the [bench supply](bench-supply.md) first. The control board run
 These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joint was designed for up to 13 N·m, from the earlier 0.75 kg payload, so its gears have room to spare.
 
 - **A water container on a kitchen scale** makes a cheap adjustable weight. Hang it on at least 250 mm of cord, and keep the lever within about 60° of level, so that it can't hit the gearbox.
-- **For the blocked test,** hold the lever with a luggage scale. It should read no more than 8 kg at 200 mm with a 1.5 A limit.
+- **For the blocked test,** hold the lever with a luggage scale. It should read no more than 12 kg at 200 mm with a 1.4 A limit.
 - **Keep hands and feet clear of the lever and weight.** The lever can fall if a gear breaks or the power goes. Wear eye protection.
 
 ## Print
@@ -136,7 +137,7 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 
 | Part | Count | Cost |
 |---|---|---|
-| Motor, [23HS22-2804D][motor], with an 8 mm shaft | 1 | $17.68 |
+| Motor, [23HS30-2804S2][motor], with one 8 mm shaft, 76.5 mm long | 1 | $18.26 |
 | [6810 bearings][b6810], 50 × 65 × 7 mm | 2 | $14.58 with shipping |
 | AS5600 board with a 6 × 2.5 mm magnet | 1 | $3.50 |
 | 12 V relay with **two** changeover contacts, such as the [G2RL-2][relay], with a 12 V, 1 W Zener diode, a 1N4007 diode, an NPN transistor such as a 2N2222, and resistors: 1 kΩ and two of 10 kΩ | 1 set | $8, estimate |
@@ -188,7 +189,7 @@ These follow the [$300 arm's loads](low-cost-arm.md#how-it-was-checked). The joi
 
 ## What this means for the arm
 
-- **The gearbox is long.** From the motor's face to the lever's front it is 126 mm, and with the motor and its rear shaft about 195 mm. The [joint layout](joint-layout.md#lengths) puts the arm in the middle of the base, so most of that length would stick out on one side. The base and shoulder design has to shorten it or move the arm sideways.
+- **The gearbox is long.** From the motor's face to the lever's front it is 126 mm, and with the motor about 203 mm. The [joint layout](joint-layout.md#lengths) puts the arm in the middle of the base, so most of that length would stick out on one side. The base and shoulder design has to shorten it or move the arm sideways.
 - **It is 110 mm across, or about 130 mm at its bolts.** The desk layout assumed a 60 mm radius for the base.
 
 ## How it was checked
@@ -225,7 +226,7 @@ What is not settled:
 
 [hub8]: https://www.walmart.com/ip/710290168
 [b6810]: https://www.ebay.com/itm/385461738198
-[motor]: https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d
+[motor]: https://www.omc-stepperonline.com/nema-23-bipolar-1-9nm-269-06oz-in-2-8a-57x57x76mm-4-wires-8mm-shaft-23hs30-2804s2
 [relay]: https://www.digikey.ca/en/products/detail/omron-electronics-inc-emc-div/G2RL-2-DC12/368870
 [a4988d]: https://cdn.shopify.com/s/files/1/0903/0218/5736/files/A4988.pdf
 [a4988]: https://www.pololu.com/product/1182

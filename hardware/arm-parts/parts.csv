@@ -1,5 +1,5 @@
 group,part,used_for,needed,pack,pack_usd,basis,on_hand,when,source,note
-Motors,23HS22-2804D NEMA-23 with rear shaft,J2,1,1,17.68,priced,no,now,https://www.omc-stepperonline.com/dual-shaft-nema-23-bipolar-1-2nm-169-9oz-in-2-8a-57x57x56mm-4-wires-23hs22-2804d,"Two in stock on 2026-12-30. Backup: 23HS30-2804D, $24.31, 87 in stock"
+Motors,23HS30-2804S2 NEMA-23 with one 8 mm shaft,J2,1,1,18.26,priced,no,now,https://www.omc-stepperonline.com/nema-23-bipolar-1-9nm-269-06oz-in-2-8a-57x57x76mm-4-wires-8mm-shaft-23hs30-2804s2,"Chosen 2027-01-02 (D-280). Saved shop page: 180 in stock in China, 12 in the US for $4.27 more"
 Motors,17HS19-2004S1 NEMA-17,J1 J3 J4,3,1,9.62,priced,yes,,https://omc-stepperonline.com/nema-17-bipolar-59ncm-84oz-in-2a-42x48mm-4-wires-w-1m-cable-and-connector.html,
 Motors,17HS4401 NEMA-17,J5,1,1,9.13,priced,yes,,https://www.omc-stepperonline.com/nema-17-bipolar-45ncm-64ozin-2a-42x40mm-4wires-w-1m-cable-and-connector-17hs16-2004s1,Price of the similar 17HS16-2004S1
 Motors,17HS08-1004S pancake NEMA-17,J6,1,1,7.99,priced,no,after wrist decision,https://www.omc-stepperonline.com/nema-17-bipolar-1-8deg-16ncm-22-6oz-in-1a-3-7v-42x42x20mm-4-wires.html,

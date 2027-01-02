@@ -1,14 +1,16 @@
 group,part,used_for,design,packs,pack_usd,basis,on_hand,source
 Motors and drivers,17HS19-2004S1 NEMA-17,J1 J3,both,2,9.62,priced,yes,parts.csv
 Motors and drivers,17HS19-2004S1 NEMA-17,J2,nema17,1,9.62,priced,yes,parts.csv
-Motors and drivers,23HS22-2804D NEMA-23,J2,nema23,1,17.68,priced,no,parts.csv
+Motors and drivers,23HS30-2804S2 NEMA-23,J2,nema23,1,18.26,priced,no,parts.csv
 Motors and drivers,CNC shield with four A4988 drivers,J1 J2 J3,simple,1,11.89,priced,yes,https://www.walmart.com/c/kp/cnc-stepper-driver
 Motors and drivers,MKS SERVO42D CAN,J1 J2 J3,sensors,3,11.79,priced,no,parts.csv
 Motors and drivers,CAN board,Control board,sensors,1,4.69,priced,no,parts.csv
 Motors and drivers,XIAO ESP32-S3 control board,All,both,1,7.00,priced,yes,parts.csv
 Motors and drivers,"Lever switches, pack of 10",Homing J1 J2 J3,both,1,6.92,priced,yes,parts.csv
 Motors and drivers,Power-loss relays and Zener diodes,J2 J3,both,1,10.00,estimate,no,
-Servos,Waveshare ST3215 12 V,J4 J5 J6 gripper,both,4,20.63,priced,no,https://www.waveshare.com/st3215-servo.htm?sku=22414
+Servos,Waveshare ST3215 12 V,J4 J5 J6,both,3,20.63,priced,no,https://www.waveshare.com/st3215-servo.htm?sku=22414
+Servos,MG995 servo,Gripper,both,1,8.00,estimate,yes,
+Servos,24 V to 6 V converter,Gripper,both,1,7.49,priced,no,https://www.newegg.com/p/2B7-003A-00009
 Servos,Bus servo adapter,Servos,both,1,4.99,priced,no,https://www.waveshare.com/st3215-servo.htm?sku=22414
 Servos,24 V to 12 V converter,Servos,both,1,8.00,estimate,no,
 Bearings and drives,"608 bearings, pack of 10",J2 J3 and belt shafts,both,1,6.97,priced,yes,parts.csv

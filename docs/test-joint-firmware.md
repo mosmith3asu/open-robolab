@@ -80,7 +80,7 @@ Leave out `--bare` once the motor is in the joint. It asks before the steps that
 2. **Press the emergency stop** while it holds. The same must happen.
 3. **Hold the weight for 30 minutes,** and check the temperatures as in the [test joint's guide](test-joint.md#the-printed-hub). An overheated driver lets go without a warning.
 
-Repeat everything after raising the limit to 1.5 A.
+Repeat everything after raising the limit to 1.4 A.
 
 ## Commands
 

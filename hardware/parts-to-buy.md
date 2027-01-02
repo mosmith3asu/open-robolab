@@ -1,5 +1,7 @@
 # Parts to buy
 
+> **Out of date since December 30, 2026.** Use the [test joint's order list](../docs/test-joint.md#parts-to-order) and the [$300 arm](../docs/low-cost-arm.md). The shoulder motor is now the 23HS30-2804S2 ([D-280](../docs/decisions.md)).
+
 Candidate purchases, **provisional and not ordered**. Quantities follow the [motor choice](../docs/motor-choice.md). Parts [on hand](parts-on-hand.md) are not repeated here. Prices were read from the shop pages on December 24, 2026, in US dollars. Nothing here has been tested.
 
 | Part | Count | Unit price | Total | Why this one |
