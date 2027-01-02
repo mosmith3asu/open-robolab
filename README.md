@@ -2,18 +2,22 @@
 
 An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-joint arm with interchangeable modules, a matching simulation, and demos that run with or without the hardware. Its main uses are teleoperation, vision-language-action (VLA) models and digital twins.
 
-![The VLA model before and after the work on its jitter, side by side in the same two simulated scenes](docs/images/vla-side-by-side.gif)
+![The VLA model before and after the work on its jitter, side by side in the same two simulated scenes inside the pegboard enclosure](docs/images/vla-side-by-side.gif)
 
-*Left: a VLA model that I fine-tuned on my own demonstrations. Right: the model after my work on its jitter. The numbers come from 40 scenes that neither model saw in training. Of the two shown, scene 1021 was picked because the first model failed in it: it takes the block instead of the cylinder.*
+*Left: a VLA model that I fine-tuned on my own 48 demonstrations. Right: the present model, after my work on its jitter. The numbers come from 40 scenes that neither model saw in training. Of the two shown, scene 1021 was picked because the first model failed in it: it takes the block instead of the cylinder.*
 
-**Status:** the arm works in simulation and does its first tasks with a fine-tuned VLA. Its jitter is down by about a fifth, and I am still working on it. The physical arm is being designed and isn't built yet.
+**Status:** in simulation, the arm follows typed commands with a fine-tuned VLA. It finished all 40 unseen test scenes, with a fifth less jitter than the first version. The [trained model](https://huggingface.co/mosmith3/open-robolab-smolvla) is public. The physical arm is being designed and isn't built yet.
+
+**Watch the [demo video](https://youtu.be/M4iC0jjBtzQ)** (2 minutes): steering the arm, typed commands, and the work on the jitter.
+
+<a href="https://youtu.be/M4iC0jjBtzQ"><img src="docs/images/demo-video.jpg" alt="Demo video on YouTube: I type it, the arm does it" width="480"></a>
 
 ## Fine-tuning a VLA on demonstrations
 
-The arm follows a typed command, "put the red block on the yellow square" (green since the arm changed) or "put the blue cylinder on the yellow square". The model sees two camera pictures and the positions of the joints and fingers. The whole path runs on one laptop:
+The arm follows a typed command, "put the green block on the yellow square" or "put the blue cylinder on the yellow square". The model sees two camera pictures and the positions of the joints and fingers. The whole path runs on one laptop:
 
-1. **Demonstrate:** I steered the arm by keyboard through 48 numbered scenes, saved in [LeRobot](https://github.com/huggingface/lerobot) format. A [program checks](docs/session-check.md) each recording.
-2. **Fine-tune:** I trained [SmolVLA](docs/vla-model.md), an open model with 450 million parameters, on them. [Training](docs/vla-training.md) took 1 hour 41 minutes on a laptop RTX 3080 with 8 GB.
+1. **Demonstrate:** I steered the arm by keyboard through 48 numbered scenes, saved in [LeRobot](https://github.com/huggingface/lerobot) format. A [program checks](docs/session-check.md) each recording. For the present model, a script made 300 smoother demonstrations.
+2. **Fine-tune:** I trained [SmolVLA](docs/vla-model.md), an open model with 450 million parameters, once on each set. The first [training](docs/vla-training.md) took 1 hour 41 minutes on a laptop RTX 3080 with 8 GB.
 3. **Run:** the model drives the arm through the [same interface](docs/robot-interface.md) that the real arm will use, inside its speed, joint and collision limits.
 
 ![Four moments of a task, from the scene camera and the wrist camera](docs/images/vla-tasks.png)
@@ -22,7 +26,7 @@ The arm follows a typed command, "put the red block on the yellow square" (green
 
 ### Results so far
 
-| In 40 unseen scenes | My 48 demonstrations | The same, with joined answers | Trained again, with all four changes |
+| In 40 unseen scenes | First model, my 48 demonstrations | The same, with joined answers | Present model, 300 automatic ones and all four changes |
 |---|---|---|---|
 | Tasks finished | 35 | 38 | 40 |
 | Missed grasps | 8 of 44 | 6 of 44 | 0 of 40 |
@@ -70,8 +74,8 @@ The arm is designed for a 500 mm reach and a 0.5 kg payload. The parts for the w
 |---|---|
 | Simulated arm, desk, cameras and browser view | Done |
 | Teleoperation, recording and playback | Done |
-| VLA fine-tuned on demonstrations, in simulation | Works, jitter being reduced |
-| Simulation release, with a trained model | Next |
+| VLA fine-tuned on demonstrations, in simulation | Done, [model](https://huggingface.co/mosmith3/open-robolab-smolvla) public, jitter still to improve |
+| First numbered release of the simulation | Next |
 | Printed shoulder joint | Designed, to be built and measured |
 | Full arm and leader arm | Planned |
 | Teleoperation, VLA and digital twin on the real arm, with a ROS 2 layer | Planned |
