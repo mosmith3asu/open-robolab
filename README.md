@@ -8,9 +8,9 @@ An open-source, low-cost desktop robotics testbed: an original 3D-printed 6-join
 
 **Status:** in simulation, the arm follows typed commands with a fine-tuned VLA. It finished all 40 unseen test scenes, with a fifth less jitter than the first version. The [trained model](https://huggingface.co/mosmith3/open-robolab-smolvla) is public. The physical arm is being designed and isn't built yet.
 
-**Watch the [demo video](https://youtu.be/M4iC0jjBtzQ)** (2 minutes): steering the arm, typed commands, and the work on the jitter.
+**Demo video** (2 minutes, also [on YouTube](https://youtu.be/M4iC0jjBtzQ)): steering the arm, typed commands, and the work on the jitter.
 
-<a href="https://youtu.be/M4iC0jjBtzQ"><img src="docs/images/demo-video.jpg" alt="Demo video on YouTube: I type it, the arm does it" width="480"></a>
+https://github.com/user-attachments/assets/a4809977-1ef8-469e-a577-7bd00accfd34
 
 ## Fine-tuning a VLA on demonstrations
 
