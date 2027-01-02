@@ -73,7 +73,7 @@ Colors are for North America. In most 230 V countries live is brown, neutral is 
 
 - [ ] The cord isn't plugged in. Keep the plug where you can see it.
 - [ ] The label on the supply says 24 V, 15 A, and lists your mains voltage.
-- [ ] If the supply has a 115/230 V switch, often behind a slot in its side, it is set to your voltage. The wrong setting can destroy it. Some have no switch and take 90 to 265 V.
+- [ ] If the supply has a 115/230 V switch, often behind a slot in its side, it is set to your voltage. The wrong setting can destroy it. Look for the switch even if the label or a shop page gives one wide range, such as 90 to 265 V: one [similar supply][hs] lists that and still has a switch.
 - [ ] Supply and inlet fit the box, with room for the wires and with the vents and fan clear.
 - [ ] All holes are drilled and smoothed, and no metal chips are left, before the supply goes in. Holes you don't use are plugged.
 
@@ -147,8 +147,9 @@ It passed on 2027-01-02 on Linux. It goes through all 32 combinations of switche
 
 | Point | Source | What it says |
 |---|---|---|
-| Terminals and ground | [Mean Well's installation manual][install] and [LRS-350-24 data][lrs], a similar supply | L, N, FG, −V, +V. FG must be connected to ground |
-| Names on a 360-24 | [Manual of one S-360-24][s360] | L, N, \#, +V, −V. Set its 110/220 V switch first |
+| Terminals, size and ground | [Data sheet of one S-360-24][hs], with a connection diagram | L, N, ground, three −V, three +V, as in the box drawing. 215 × 115 × 50 mm, 110/230 V switch on the side next to L. It must be grounded through a 3-pin plug |
+| The same | [Mean Well's installation manual][install] and [LRS-350-24 data][lrs] | The same order. The ground terminal must be connected to ground |
+| The same | [Manual of another S-360-24][s360] | L, N, \#, +V, −V. Set its 110/220 V switch first |
 | Wire size | Mean Well's installation manual | 18 AWG up to 6 A |
 | 3 A fuse | [Littelfuse data][fuse] | 32 V DC. Opens within 0.5 s at 3.5 times its rating. The supply can give 5 times |
 | Stop contact | [A similar 22 mm button][viox] | 4 A at 24 V DC |
@@ -170,6 +171,7 @@ Calculated, with an estimated power factor and heat transfer: at the fuse's limi
 [box2]: https://www.homedepot.com/p/VEVOR-Electrical-Enclosure-12-in-x-8-in-x-6-in-NEMA-4X-Carbon-Steel-IP66-Waterproof-Junction-Box-for-Outdoor-Indoor-DQXJSTCFS30X20X15V0/320666806
 [fuse]: https://www.mouser.com/catalog/specsheets/littelfuse_littelfuse_atof_datasheet.pdf
 [install]: https://www.meanwell.com/Upload/PDF/Enclosed_Type_EN.pdf
+[hs]: https://www.handsontec.com/dataspecs/power%20supply/360W-24V-15A-SMPS.pdf
 [lrs]: https://www.led-card.com/PDF/LRS-350-24.pdf
 [s360]: https://manuals.plus/asin/B0FHGPSKJB
 [viox]: https://viox.com/product/la38-22mm-industrial-push-button-switches/

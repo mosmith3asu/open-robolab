@@ -28,7 +28,7 @@
     "mains fuse": {"value": 6.3, "source": "choice"},
     "mains cord": {"value": 10.0, "source": "usual rating of an 18 AWG cord, read yours"}
   },
-  "supply": {"length": 215, "width": 115, "height": 50, "efficiency": 0.88, "power_factor": 0.6, "source": "sizes of a similar S-360-24, efficiency of a Mean Well LRS-350-24, power factor estimated"},
+  "supply": {"length": 215, "width": 115, "height": 50, "efficiency": 0.88, "power_factor": 0.6, "source": "sizes of a similar S-360-24 (Handson Technology), efficiency of a Mean Well LRS-350-24, power factor estimated"},
   "box": {"length": 297, "width": 198, "depth": 117, "plate_length": 249, "plate_width": 152, "outside": [305, 203, 152], "source": "shop page, VEVOR 12 x 8 x 6 in"},
   "mains_v": 115,
   "arm_current_a": 8.0

@@ -208,10 +208,11 @@ def draw_wiring():
 def draw_box():
     b, s = DATA["box"], DATA["supply"]
     fig, ax = plt.subplots(figsize=(12, 8.6), dpi=150)
-    ax.set(xlim=(-75, 375), ylim=(-62, 262), aspect="equal")
+    ax.set(xlim=(-75, 375), ylim=(262, -66), aspect="equal")
     ax.axis("off")
-    ax.text(-70, 250, "Inside the box, seen from above with the door open", fontsize=16, weight="bold", color=INK, va="center")
-    ax.text(-70, 236, "To scale, in mm, for a 12 × 8 × 6 inch steel box. Supply sizes are from a similar model, so measure yours.",
+    # y runs downward, because L is the lowest terminal when the supply lies on its back with its terminals on the left
+    ax.text(-70, -52, "Inside the box, seen from above with the door open", fontsize=16, weight="bold", color=INK, va="center")
+    ax.text(-70, -38, "To scale, in mm, for a 12 × 8 × 6 inch steel box. Supply sizes are from a similar model, so measure yours.",
             fontsize=10.5, color=MUTED, va="center")
     ax.add_patch(Rectangle((-4, -4), b["length"] + 8, b["width"] + 8, fc="#8c8c86", ec=INK, lw=1.2))
     ax.add_patch(Rectangle((0, 0), b["length"], b["width"], fc="white", ec=INK, lw=1))
@@ -219,8 +220,8 @@ def draw_box():
     ax.add_patch(Rectangle((0, sy + 52), sx, b["width"] - sy - 52, fc=MAINS, ec="none"))
     ax.add_patch(Rectangle((0, 0), sx, sy + 52, fc=LOW, ec="none"))
     ax.add_patch(Rectangle((sx, sy), s["length"], s["width"], fc="#f4f4f1", ec=INK, lw=1.6, zorder=3))
-    ax.text(sx + 125, sy + 62, f"24 V supply\n{s['length']} × {s['width']} × {s['height']}", ha="center", va="center", fontsize=12, weight="bold", zorder=4)
-    ax.text(sx + 125, sy + 30, "screwed to the mounting plate,\nvents and fan clear", ha="center", va="center", fontsize=10, color=MUTED, zorder=4)
+    ax.text(sx + 125, sy + 42, f"24 V supply\n{s['length']} × {s['width']} × {s['height']}", ha="center", va="center", fontsize=12, weight="bold", zorder=4)
+    ax.text(sx + 125, sy + 72, "screwed to the mounting plate,\nvents and fan clear", ha="center", va="center", fontsize=10, color=MUTED, zorder=4)
     names = ["L", "N", "FG", "−V", "−V", "−V", "+V", "+V", "+V"]
     spots = [sy + s["width"] - 10 - 11.8 * i for i in range(9)]
     for name, y in zip(names, spots):
@@ -253,9 +254,9 @@ def draw_box():
     ax.annotate("3 A fuse,\nin its holder", (45, 40), (-70, 40), fontsize=10, va="center", arrowprops={"arrowstyle": "-", "color": INK}, zorder=9)
     ax.text(48, -18, "cable grip, 24 V cable to the emergency stop", fontsize=10, va="center")
     ax.text(-20, 165, "cord\nplugs in", fontsize=10, ha="right", va="center")
-    ax.text(312, 150, "Mains wires\nstay up here", fontsize=10.5, color="#a61f19", weight="bold", va="center")
-    ax.text(312, 55, "24 V wires\nstay down here", fontsize=10.5, color="#1b5ea8", weight="bold", va="center")
-    ax.text(-70, -40, "The order of the terminals is the Mean Well LRS-350-24's. Yours may differ: follow the letters on your supply, not their place here.\n"
+    ax.text(312, 150, "Mains wires\nstay down here", fontsize=10.5, color="#a61f19", weight="bold", va="center")
+    ax.text(312, 55, "24 V wires\nstay up here", fontsize=10.5, color="#1b5ea8", weight="bold", va="center")
+    ax.text(-70, 238, "The order of the terminals is from the data sheets of two similar supplies. Yours may differ: follow the letters on your supply.\n"
             "The inlet must have room behind it. Tie the two groups of wires down separately, so a loose one can't reach the other group.",
             fontsize=10, color=MUTED, va="center")
     fig.savefig(ROOT / "docs/images/bench-supply-box.png", bbox_inches="tight", facecolor="white")
